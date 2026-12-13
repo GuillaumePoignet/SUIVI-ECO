@@ -174,7 +174,7 @@
     {
       "domain": "Monnaie et banques",
       "page": "vue-densemble.html",
-      "path": "ECO/series/M1_TAUX_BCE_MENSUEL_1999-2026.csv",
+      "path": "ECO/series/M1_TAUX_BCE_MENSUEL.csv",
       "freq": "mensuel",
       "label": "Taux de dépôt BCE",
       "filters": {
@@ -186,7 +186,7 @@
     {
       "domain": "Monnaie et banques",
       "page": "vue-densemble.html",
-      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL_1986-2026.csv",
+      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL.csv",
       "freq": "mensuel",
       "label": "Taux souverain France à 10 ans",
       "filters": {
@@ -198,7 +198,7 @@
     {
       "domain": "Monnaie et banques",
       "page": "vue-densemble.html",
-      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL_1986-2026.csv",
+      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL.csv",
       "freq": "mensuel",
       "label": "Taux des nouveaux crédits aux entreprises",
       "filters": {
@@ -210,7 +210,7 @@
     {
       "domain": "Monnaie et banques",
       "page": "vue-densemble.html",
-      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL_1986-2026.csv",
+      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL.csv",
       "freq": "mensuel",
       "label": "Taux des nouveaux crédits à l’habitat",
       "filters": {
@@ -270,7 +270,7 @@
     {
       "domain": "Emploi et travail",
       "page": "population.html",
-      "path": "ECO/series/M3_CHOMAGE_TRIM_1975-2026.csv",
+      "path": "ECO/series/M3_CHOMAGE_TRIM.csv",
       "freq": "trimestriel",
       "label": "Chômage BIT (France métropolitaine)",
       "filters": {
@@ -544,7 +544,7 @@
     {
       "domain": "Patrimoine et capital",
       "page": "capital.html",
-      "path": "ECO/series/M7_PATRIMOINE_SECTEURS_1995-2025.csv",
+      "path": "ECO/series/M7_PATRIMOINE_SECTEURS.csv",
       "freq": "annuel",
       "label": "Patrimoine net des ménages",
       "filters": {
@@ -556,7 +556,7 @@
     {
       "domain": "Monnaie et banques",
       "page": "capital.html",
-      "path": "ECO/series/M7_CREDIT_ENCOURS_MENSUEL_1997-2026.csv",
+      "path": "ECO/series/M7_CREDIT_ENCOURS_MENSUEL.csv",
       "freq": "mensuel",
       "label": "Encours de crédit aux ménages",
       "filters": {
@@ -568,7 +568,7 @@
     {
       "domain": "Monnaie et banques",
       "page": "capital.html",
-      "path": "ECO/series/M7_CREDIT_ENCOURS_MENSUEL_1997-2026.csv",
+      "path": "ECO/series/M7_CREDIT_ENCOURS_MENSUEL.csv",
       "freq": "mensuel",
       "label": "Encours de crédit aux entreprises non financières",
       "filters": {
@@ -1001,7 +1001,7 @@
     {
       "domain": "Fiscalité",
       "page": "finances-publiques.html",
-      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "path": "ECO/series/M6_IMPOTS_APU.csv",
       "freq": "annuel",
       "label": "TVA reçue par les administrations publiques",
       "filters": {
@@ -1013,7 +1013,7 @@
     {
       "domain": "Fiscalité",
       "page": "finances-publiques.html",
-      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "path": "ECO/series/M6_IMPOTS_APU.csv",
       "freq": "annuel",
       "label": "Impôts sur les produits",
       "filters": {
@@ -1025,7 +1025,7 @@
     {
       "domain": "Fiscalité",
       "page": "finances-publiques.html",
-      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "path": "ECO/series/M6_IMPOTS_APU.csv",
       "freq": "annuel",
       "label": "Autres impôts sur la production",
       "filters": {
@@ -1037,7 +1037,7 @@
     {
       "domain": "Fiscalité",
       "page": "finances-publiques.html",
-      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "path": "ECO/series/M6_IMPOTS_APU.csv",
       "freq": "annuel",
       "label": "Impôts en capital reçus par les APU",
       "filters": {
@@ -1049,7 +1049,7 @@
     {
       "domain": "Fiscalité",
       "page": "finances-publiques.html",
-      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "path": "ECO/series/M6_IMPOTS_APU.csv",
       "freq": "annuel",
       "label": "Cotisations effectives des employeurs reçues par les APU",
       "filters": {
@@ -1061,7 +1061,7 @@
     {
       "domain": "Fiscalité",
       "page": "finances-publiques.html",
-      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "path": "ECO/series/M6_IMPOTS_APU.csv",
       "freq": "annuel",
       "label": "Cotisations effectives des salariés reçues par les APU",
       "filters": {
