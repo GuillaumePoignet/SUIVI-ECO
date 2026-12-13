@@ -14,17 +14,23 @@
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
 <script src="assets/commun.js?v=20261213b"></script>
 <script src="assets/ui.js?v=20261213b"></script>
+<script src="assets/ratios.js?v=20261213b"></script>
 <script>
 pageRubrique({
   id:'finances',
   titre:'Finances publiques',
   sous:'Le solde, les grands impôts et le partage entre État, collectivités et Sécurité sociale, lus tels quels dans les fichiers du socle.',
   fichiers:{
+    budgetUE:'ECO/series/M6_BUDGET_UE_FLUX_2000-2025.csv',
+    fonctions:'ECO/series/M6_DEPENSES_FONCTIONS_1995-2024.csv',
+    axesCofog:'ECO/series/M6_FONCTIONS_COFOG.csv',
+    pib:'ECO/series/M1_PIB_FRANCE_1949-2025.csv',
     compte:'ECO/series/M6_COMPTE_APU_1949-2025.csv',
     sousSecteurs:'ECO/series/M6_APU_SOUS_SECTEURS_1959-2025.csv',
     impots:'ECO/series/M6_IMPOTS_APU_1949-2024.csv',
     flechage:'ECO/series/M6_FLECHAGE_RECETTES_1959-2025.csv'
   },
+  axes:{fonctions:'axesCofog'},
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'compte',motif:'capacite_besoin',et:'Solde public'},
@@ -44,12 +50,18 @@ pageRubrique({
      quoi:'Toutes les grandeurs du compte depuis 1949 : choisis celle que tu veux suivre.'},
     {type:'explorer',fichier:'flechage',prefMotif:'',
      titre:'Fléchage des recettes par sous-secteur, 1959-2025',
-     quoi:'Le fléchage des recettes publiques tel que le fichier le décrit, depuis 1959.'}
+     quoi:'Le fléchage des recettes publiques tel que le fichier le décrit, depuis 1959.'},
+    {type:'multi',fichier:'budgetUE',champ:'grandeur',debut:2000,uniteY:'en milliards d’euros courants',valeurs:['contribution_nationale','depenses_ue_affectees','depenses_ngeu_affectees','ressources_propres_traditionnelles'],libelles:{contribution_nationale:'Contribution versée par l’État',depenses_ue_affectees:'Dépenses de l’Union en France',depenses_ngeu_affectees:'Plan de relance européen en France',ressources_propres_traditionnelles:'Droits de douane reversés'},titre:'La France et le budget de l’Union européenne, 2000-2025',quoi:'Ce que l’État verse au budget de l’Union et ce que l’Union dépense en France. L’écart entre les deux premières courbes est le solde net le plus courant : 6,6 milliards d’euros en 2025. Le plan de relance, financé par l’emprunt européen, s’y ajoute de 2021 à 2025.'},
+    {type:'multi',fichier:'fonctions',champ:'code',debut:1995,fixe:{niveau:null},uniteY:'en milliards d’euros courants',valeurs:['GF02','GF0107','GF09','GF07'],libelles:{GF02:'Défense',GF0107:'Intérêts de la dette',GF09:'Enseignement',GF07:'Santé'},titre:'Défense, intérêts, enseignement, santé : la dépense publique par fonction, 1995-2024',quoi:'Quatre fonctions de la dépense publique sur un même graphique, selon la classification internationale des fonctions. La charge de la dette, passée sous la défense de 2019 à 2021, la dépasse de nouveau depuis 2022 : 58,9 milliards contre 54,2 en 2024.'},
+    {type:'ratio',titre:'Dépense de défense rapportée au PIB, 1995-2024',quoi:'La dépense publique de défense, toutes administrations, rapportée au produit intérieur brut. Le rapport n’est pas gravé : la page le calcule à partir de deux fichiers.',num:{fichier:'fonctions',grandeur:'depenses_totales',code:'GF02'},den:{fichier:'pib',colonne:'pib_courant_MEUR'},formule:'dépense de défense (COFOG GF02) ÷ PIB courant de M1',libelle:'Défense rapportée au PIB'},
+    {type:'classement',fichier:'fonctions',prefMotif:'depenses_totales',titre:'Classement des fonctions de la dépense publique',quoi:'Les dix divisions et leurs groupes, classés à l’année choisie. La liste mêle les deux niveaux et le total : la part additionne donc des périmètres emboîtés.'}
   ],
   reserves:[
     'Les grandeurs « emplois totaux » et « ressources totales » de ce fichier ne sont PAS la dépense et la recette publiques au sens de la publication courante : elles suivent la définition large de la séquence complète des comptes du secteur, environ 530 milliards d’euros plus haut. L’en-tête du fichier interdit de les citer comme la dépense publique, et la page ne les met donc pas en carte ; l’explorateur les porte sous leur vrai nom.',
     'Le solde public affiché est le besoin de financement des administrations, la grandeur que le fichier donne pour le déficit.',
-    'Les sous-secteurs publics sont emboîtés — l’État et les organismes divers forment les administrations centrales : additionner deux niveaux de rang différent compterait deux fois les mêmes euros.'
+    'Les sous-secteurs publics sont emboîtés — l’État et les organismes divers forment les administrations centrales : additionner deux niveaux de rang différent compterait deux fois les mêmes euros.',
+    'Le solde net de la France avec le budget de l’Union dépend de la définition : avec ou sans droits de douane, avec ou sans plan de relance, il varie de plusieurs milliards. Les quatre flux sont gravés, pas le solde.',
+    'La dépense par fonction vient d’Eurostat et s’arrête en 2024, année encore provisoire ; la charge d’intérêts de référence reste celle du compte des administrations (INSEE).'
   ]
 });
 </script>
