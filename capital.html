@@ -8,17 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20260808c">
+<link rel="stylesheet" href="assets/commun.css?v=20261213a">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20260808c"></script>
-<script src="assets/ui.js?v=20260808c"></script>
+<script src="assets/commun.js?v=20261213a"></script>
+<script src="assets/ui.js?v=20261213a"></script>
 <script>
 pageRubrique({
   id:'capital',
   titre:'Capital & patrimoine',
-  sous:'Ce que le pays poss\u00e8de et ce qu\u2019il doit : dette publique, patrimoine des secteurs, investissement, cr\u00e9dits et capacit\u00e9 de financement, lus tels quels dans les fichiers du socle.',
+  sous:'Ce que le pays possède et ce qu’il doit : dette publique, patrimoine des secteurs, investissement, crédits et capacité de financement, lus tels quels dans les fichiers du socle.',
   fichiers:{
     dette:'ECO/series/M7_DETTE_PUBLIQUE_1978-2024.csv',
     patrimoine:'ECO/series/M7_PATRIMOINE_SECTEURS_1995-2025.csv',
@@ -36,38 +36,35 @@ pageRubrique({
       {fichier:'dette',motif:'dette_brute_maastricht',et:'Dette publique brute'},
       {fichier:'patrimoine',motif:'patrimoine_net_national',et:'Patrimoine national'},
       {fichier:'fbcf',motif:'formation',et:'Investissement (FBCF)'},
-      {fichier:'credit',motif:'credits_menages',et:'Cr\u00e9dits aux m\u00e9nages'}
+      {fichier:'credit',motif:'credits_menages',et:'Crédits aux ménages'}
     ]},
+    {type:'texte',titre:'Définitions : dette, patrimoine, investissement',chapeau:'Cette page parle de stocks — ce qu’on possède et ce qu’on doit à une date — et des flux qui les font bouger chaque année.',definitions:[['Dette au sens de Maastricht','La dette brute des administrations publiques telle que l’Union européenne la mesure : en valeur nominale, consolidée — ce qu’une administration doit à une autre s’annule — et sans déduire ce qu’elles possèdent.'],['Dette nette','La dette brute diminuée de certains actifs financiers des administrations, comme leur trésorerie. Elle dit mieux ce qui reste à rembourser ; l’en-tête du fichier donne la définition retenue.'],['Patrimoine net','Ce que possède un secteur — logements, terrains, machines, placements — moins ce qu’il doit. Pour le pays entier, c’est le patrimoine national.'],['Formation brute de capital fixe','L’investissement : bâtiments, machines, logiciels et logements neufs, achetés pour servir plus d’un an. « Brute » : l’usure du capital existant n’est pas déduite.'],['Capacité ou besoin de financement','Ce qu’un secteur épargne de plus qu’il n’investit — il prête alors aux autres — ou de moins — il emprunte. Pour le pays entier, c’est ce que la France prête au reste du monde ou lui emprunte.'],['Encours de crédit','Le total de ce qui reste dû à une date, tous prêts confondus. Il monte quand on emprunte plus qu’on ne rembourse.']]},
     {type:'classement',fichier:'patrimoine',prefMotif:'patrimoine_net',
      titre:'Patrimoine par secteur institutionnel, 1995-2025',
-     quoi:'Qui d\u00e9tient quoi \u00e0 l\u2019ann\u00e9e choisie. Attention : les secteurs sont emboît\u00e9s \u2014 l\u2019\u00e9conomie nationale contient les m\u00e9nages, les entreprises et les administrations \u2014 donc la part n\u2019a de sens qu\u2019entre postes de m\u00eame rang.'},
+     quoi:'Qui détient quoi à l’année choisie. Attention : les secteurs sont emboîtés — l’économie nationale contient les ménages, les entreprises et les administrations — donc la part n’a de sens qu’entre postes de même rang.'},
     {type:'classement',fichier:'fbcf',prefMotif:'formation',
      titre:'Investissement par branche, 21 postes, 1949-2025',
-     quoi:'La formation brute de capital fixe, branche par branche, \u00e0 l\u2019ann\u00e9e choisie.'},
+     quoi:'La formation brute de capital fixe, branche par branche, à l’année choisie.'},
     {type:'explorer',fichier:'dette',prefMotif:'dette_brute_maastricht',
      titre:'Dette publique au sens de Maastricht, 1978-2024',
-     quoi:'Niveau, part du produit int\u00e9rieur brut et d\u00e9compositions du fichier de la dette, de 1978 \u00e0 2024.'},
-    {type:'explorer',fichier:'credit',prefMotif:'credits_menages',
-     titre:'Encours de cr\u00e9dit, mensuel, 1997-2026',
-     quoi:'Les encours de cr\u00e9dit du fichier mensuel, depuis 1997 : m\u00e9nages, habitat, entreprises, administrations.'},
+     quoi:'Niveau, part du produit intérieur brut et décompositions du fichier de la dette, de 1978 à 2024.'},
+    {type:'multi',fichier:'credit',champ:'grandeur',debut:1997,uniteY:'en milliards d’euros',valeurs:['encours_credits_menages','encours_credits_habitat_menages','encours_credits_societes_non_financieres','encours_credits_administrations_publiques'],libelles:{encours_credits_menages:'Ménages, tous crédits',encours_credits_habitat_menages:'dont crédit à l’habitat',encours_credits_societes_non_financieres:'Entreprises non financières',encours_credits_administrations_publiques:'Administrations publiques'},titre:'Encours de crédit par emprunteur, mensuel, 1997-2026',quoi:'Ce que doivent aux banques les ménages, les entreprises et les administrations, mois par mois. Le crédit à l’habitat est une partie du crédit aux ménages : ces deux courbes ne s’additionnent pas.'},
     {type:'explorer',fichier:'stocks',prefMotif:'variation_stocks',
      titre:'Variations de stocks et objets de valeur, 1949-2025',
-     quoi:'Ce que les entreprises mettent en stock ou y puisent chaque ann\u00e9e, depuis 1949, et les acquisitions d\u2019objets de valeur. Une valeur n\u00e9gative n\u2019est pas une anomalie : elle dit qu\u2019on a puis\u00e9 dans les stocks.'},
+     quoi:'Ce que les entreprises mettent en stock ou y puisent chaque année, depuis 1949, et les acquisitions d’objets de valeur. Une valeur négative n’est pas une anomalie : elle dit qu’on a puisé dans les stocks.'},
     {type:'explorer',fichier:'financiers',prefMotif:'',
      titre:'Comptes financiers par secteur et instrument, 1996-2025',
-     quoi:'Encours d\u2019actifs et de passifs, flux et patrimoine financier net, par secteur et par instrument, de 1996 \u00e0 2025.'},
-    {type:'explorer',fichier:'bce',prefMotif:'',
-     titre:'Taux directeurs de la BCE, mensuel, 1999-2026',
-     quoi:'Les trois taux directeurs en fin de mois, depuis 1999.'},
+     quoi:'Encours d’actifs et de passifs, flux et patrimoine financier net, par secteur et par instrument, de 1996 à 2025.'},
+    {type:'multi',fichier:'bce',champ:'grandeur',debut:1999,uniteY:'en %',valeurs:['taux_facilite_depot','taux_refinancement_principal','taux_facilite_pret_marginal'],libelles:{taux_facilite_depot:'Facilité de dépôt',taux_refinancement_principal:'Refinancement',taux_facilite_pret_marginal:'Prêt marginal'},titre:'Taux directeurs de la BCE, mensuel, 1999-2026',quoi:'Les trois taux directeurs en fin de mois, superposés : ils commandent le coût des crédits suivis plus haut.'},
     {type:'explorer',fichier:'capfi',prefMotif:'',
-     titre:'Capacit\u00e9 ou besoin de financement par secteur, 1949-2024',
-     quoi:'Qui pr\u00eate et qui emprunte, secteur par secteur, depuis 1949, tel que le fichier le porte.'}
+     titre:'Capacité ou besoin de financement par secteur, 1949-2024',
+     quoi:'Qui prête et qui emprunte, secteur par secteur, depuis 1949, tel que le fichier le porte.'}
   ],
   reserves:[
-    'Les variations de stocks bouclent l\u2019\u00e9quilibre du produit int\u00e9rieur brut \u00e0 0,004 % pr\u00e8s sur 76 ann\u00e9es, une fois les objets de valeur comptés avec elles. Leur d\u00e9tail par branche n\u2019est pas grav\u00e9 : la grille de la source ne s\u2019agr\u00e8ge pas vers les branches du d\u00e9p\u00f4t.',
-    'Les codes de secteur du patrimoine et de la dette sont emboît\u00e9s : S13 contient S1311, qui contient lui-m\u00eame S13111. Les additionner compterait plusieurs fois les m\u00eames euros \u2014 les cartes retiennent donc un seul poste et le nomment.',
-    'Le point 2025 de la dette est absent du fichier : la source publiait une baisse de 210 milliards en un an, invraisemblable et non expliqu\u00e9e, et le d\u00e9p\u00f4t a pr\u00e9f\u00e9r\u00e9 ne pas la graver.',
-    'La d\u00e9coupe en branches de l\u2019investissement suit la table A21 du d\u00e9p\u00f4t, qui appartient au module des branches : elle est r\u00e9f\u00e9renc\u00e9e ici sans duplication.'
+    'Les variations de stocks bouclent l’équilibre du produit intérieur brut à 0,004 % près sur 76 années, une fois les objets de valeur comptés avec elles. Leur détail par branche n’est pas gravé : la grille de la source ne s’agrège pas vers les branches du dépôt.',
+    'Les codes de secteur du patrimoine et de la dette sont emboîtés : S13 contient S1311, qui contient lui-même S13111. Les additionner compterait plusieurs fois les mêmes euros — les cartes retiennent donc un seul poste et le nomment.',
+    'Le point 2025 de la dette est absent du fichier : la source publiait une baisse de 210 milliards en un an, invraisemblable et non expliquée, et le dépôt a préféré ne pas la graver.',
+    'La découpe en branches de l’investissement suit la table A21 du dépôt, qui appartient au module des branches : elle est référencée ici sans duplication.'
   ]
 });
 </script>
