@@ -154,7 +154,7 @@ function installer(){
  const reg=n('details',null,'agReglages');reg.id='agReglages';reg.append(n('summary','Réglages : clé d’API Claude et modèle'));
  const lc=n('label','Clé d’API Claude');const ic=n('input');ic.type='password';ic.autocomplete='new-password';ic.name='cle-api-anthropic';ic.setAttribute('data-lpignore','true');ic.spellcheck=false;ic.placeholder=cleClaude()?'Clé en mémoire':'sk-ant-…';lc.append(ic);
  const enr=n('button','Enregistrer la clé','btnPlein');enr.type='button';enr.className='btnPlein agEnr';
- const lg=n('label',null,'case');const cg=n('input');cg.type='checkbox';cg.checked=!!localStorage.getItem('se_cle_claude');lg.append(cg,document.createTextNode(' Garder la clé dans ce navigateur (sinon, dans cet onglet seulement)'));
+ const lg=n('label',null,'case');const cg=n('input');cg.type='checkbox';cg.checked=true;lg.append(cg,document.createTextNode(' Garder la clé dans ce navigateur (à décocher sur un ordinateur partagé)'));
  const ef=n('button','Effacer la clé','lienbtn');ef.type='button';
  const lm=n('label','Modèle');const sm=n('select');sm.id='agModele';for(const [v,l] of MODELES){const o=n('option',l);o.value=v;sm.append(o);}lm.append(sm);
  reg.append(lc,enr,lg,lm,ef,n('p','Les questions et les extraits lus partent chez Anthropic, avec ta clé. Fixe un plafond de dépense mensuel sur console.anthropic.com.','agPetit'));
