@@ -173,7 +173,7 @@ function afficher(M,R,out){
  }
  /* branches qui tournent */
  const h2=el('h3','Les branches qui produisent, en France','simH');out.append(h2);
- const tab=el('table',null,'simTab');const th=el('tr');['Produit','Production entraînée','Emplois (ETP)','dont achat direct'].forEach(t=>th.append(el('th',t)));tab.append(th);
+ const tab=el('table',null,'simTab');const th=el('tr');['Produit','Production entraînée','Emplois (ETP)','dont commandé directement'].forEach(t=>th.append(el('th',t)));tab.append(th);
  const ord=R.dx.map((v,i)=>i).sort((a,b)=>R.dx[b]-R.dx[a]).slice(0,12);
  for(const i of ord){const tr=el('tr');tr.append(el('td',M.libP[M.P[i]]||M.P[i]),el('td',md(R.dx[i])),el('td',nf0.format(R.dx[i]*M.coefEmp[i])),el('td',md(R.d[i]*(M.invTot[i]?M.invDom[i]/M.invTot[i]:1))));tab.append(tr);}
  out.append(tab);
