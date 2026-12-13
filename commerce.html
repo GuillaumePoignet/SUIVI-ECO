@@ -8,19 +8,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20261213a">
+<link rel="stylesheet" href="assets/commun.css?v=20261213b">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261213a"></script>
-<script src="assets/ui.js?v=20261213a"></script>
-<script src="assets/ratios.js?v=20261213a"></script>
-<script src="assets/carte.js?v=20261213a"></script>
-<script src="assets/fonds/monde.js?v=20261213a"></script>
+<script src="assets/commun.js?v=20261213b"></script>
+<script src="assets/ui.js?v=20261213b"></script>
+<script src="assets/ratios.js?v=20261213b"></script>
+<script src="assets/carte.js?v=20261213b"></script>
+<script src="assets/fonds/monde.js?v=20261213b"></script>
 <script>
 pageRubrique({
   id:'commerce',
-  titre:'Commerce extérieur',
+  titre:'Échanges et liens avec chaque pays',
   sous:'Ce que la France vend et achète, pays par pays et produit par produit, marchandises et services — la carte est jointe par le code à deux lettres que la source européenne porte elle-même.',
   fichiers:{
     axesPays:'ECO/series/M5_PAYS.csv',
@@ -29,9 +29,11 @@ pageRubrique({
     services:'ECO/series/M5_SERVICES_PAYS_2010-2025.csv',
     produits:'ECO/series/M5_ECHANGES_PRODUITS_HS2_1988-2025.csv',
     comptes:'ECO/series/M2_ECHANGES_PRODUITS_A17_1949-2025.csv',
-    pib:'ECO/series/M1_PIB_FRANCE_1949-2025.csv'
+    pib:'ECO/series/M1_PIB_FRANCE_1949-2025.csv',
+    axesIso3:'ECO/series/M5_PAYS_ISO3.csv',
+    dettePays:'ECO/series/M5_DETTE_PAR_PAYS_2001-2025.csv'
   },
-  axes:{echanges:'axesPays',services:'axesPays',produits:'axesHs2'},
+  axes:{echanges:'axesPays',services:'axesPays',produits:'axesHs2',dettePays:'axesIso3'},
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'echanges',motif:'exportations',code:'WORLD',et:'Exportations de marchandises'},
@@ -84,9 +86,13 @@ pageRubrique({
      quoi:'Les mêmes séries pour les services, depuis 2010.'},
     {type:'explorer',fichier:'produits',prefMotif:'importations',
      titre:'Échanges d’un produit, 1988-2025',
-     quoi:'Exportations et importations par chapitre de produit, depuis 1988.'}
+     quoi:'Exportations et importations par chapitre de produit, depuis 1988.'},
+    {type:'classement',fichier:'dettePays',prefMotif:'titres_francais_detenus_par_le_pays',rang:'code',
+     titre:'Qui détient les titres de dette français, par pays, 2001-2025',
+     quoi:'Les titres de dette émis en France, par l’État, les banques et les entreprises, selon le pays de leur détenteur, en millions de dollars. Choisis la grandeur pour ne voir que les titres publics, ou l’inverse : les titres de chaque pays que la France détient. TX093 désigne les banques centrales et organisations internationales, G001 le monde.'}
   ],
   reserves:[
+    'Qui détient la dette de qui : le pays du détenteur est celui du titulaire du compte, pas de l’épargnant final. Luxembourg, Irlande et îles Caïmans abritent des fonds dont les porteurs sont ailleurs. Seuls 24 pays déclarent la part publique des titres français qu’ils détiennent : la plus grande partie des détenteurs étrangers de la dette publique reste non identifiée.',
     'Le fond de carte est le Natural Earth au 110e millionième : il ne porte pas les micro-États ni la plupart des territoires ultramarins, et il ignore trois entités sans code ISO3 stable — Kosovo, Somaliland, Chypre du Nord. Environ 170 des 275 codes du fichier trouvent un contour ; les autres sont nommés sous la carte.',
     'La somme des pays ne refait pas le total monde des services : il manque le non alloué de la balance des paiements, environ 4,7 % des exportations en 2024. L’en-tête du fichier interdit de reconstituer le monde en sommant les pays.',
     'Les échanges de marchandises viennent de la source européenne corrigée et ne se raccordent pas aux biens des comptes nationaux : l’écart était de 61,6 milliards d’euros sur les exportations de 2024, et il est suivi, pas gommé.',

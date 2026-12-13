@@ -421,10 +421,13 @@ function pExplorer(zone,cfg,D){
 /* ---------- gabarit, sources, reserves, heures ---------- */
 function gabarit(config){
   document.title='Économie française — '+config.titre;
+  const estIci=n=>n[0]===config.id||(n[3]||[]).some(s=>s[0]===config.id);
   const ong=NAV.map(function(n){
-    if(n[2])return '<a '+(n[0]===config.id?'class="actif" ':'')+'href="'+n[2]+'">'+ech(n[1])+'</a>';
+    if(n[2])return '<a '+(estIci(n)?'class="actif" ':'')+'href="'+n[2]+'">'+ech(n[1])+'</a>';
     return '<span title="à venir">'+ech(n[1])+'</span>';
   }).join('');
+  const mod=NAV.find(estIci);
+  const sections=(mod&&mod[3])?'<nav class="sections" aria-label="Sections">'+mod[3].map(s=>'<a '+(s[0]===config.id?'class="actif" ':'')+'href="'+s[2]+'">'+ech(s[1])+'</a>').join('')+'</nav>':'';
   document.body.innerHTML=
   '<div id="auth" class="plein" hidden><form id="formAuth" class="carteAuth">'+
     '<p class="eyebrow">SUIVI ECO</p><h1>Économie française</h1>'+
@@ -442,7 +445,7 @@ function gabarit(config){
     '</div></header>'+
     '<div class="cadre">'+
       '<section class="hero">'+
-      '<h1>'+ech(config.titre)+'</h1><p class="sous">'+ech(config.sous||'')+'</p>'+
+      sections+'<h1>'+ech(config.titre)+'</h1><p class="sous">'+ech(config.sous||'')+'</p>'+
       '<p class="heures" id="heures"></p></section>'+
       '<div id="zone"></div>'+
       '<section class="panneau"><div class="pan-tete"><div><h2>Sources et contrôles</h2>'+
@@ -589,6 +592,7 @@ function derniereAnnee(pts){
 }
 function pTexte(zone,cfg,D){
   const sec=document.createElement('details');sec.className='panneau explic';
+  if(cfg.ouvert)sec.open=true;
   let h='<summary><span class="lib">'+ech(cfg.titre)+'</span></summary>';
   if(cfg.chapeau)h+='<p class="chapeau">'+ech(cfg.chapeau)+'</p>';
   if(cfg.definitions&&cfg.definitions.length){

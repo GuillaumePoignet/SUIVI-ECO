@@ -9,18 +9,21 @@
 
 const DEPOT='GuillaumePoignet/DEPOT-AGENT-ECO';
 const AUJ=new Date().toISOString().slice(0,10);
+/* Menu MECE (PLAN.md, 13/12/2026) : une entrée par module. Le quatrième
+   élément liste les sections d'une entrée, quand une page trop lourde a été
+   séparée : la section appartient à son module, elle n'a pas d'entrée. */
 const NAV=[
   ['vue-densemble','Vue d’ensemble','vue-densemble.html'],
-  ['branches','Production par branche','branches.html'],
-  ['population','Population & territoire','population.html'],
-  ['communes','Communes','communes.html'],
+  ['branches','Production et branches','branches.html'],
+  ['population','Population et territoires','population.html',[['population','Population et emploi','population.html'],['communes','Communes','communes.html']]],
   ['menages','Ménages','menages.html'],
-  ['commerce','Commerce extérieur','commerce.html'],
+  ['commerce','Échanges et pays','commerce.html'],
   ['finances','Finances publiques','finances-publiques.html'],
-  ['capital','Capital & patrimoine','capital.html'],
-  ['dependances','Dépendances','dependances.html'],
-  ['monde','Monde & conjoncture','monde.html'],
-  ['notes','Notes & études','notes.html']
+  ['capital','Financement et dette','capital.html'],
+  ['monde','Monde','monde.html',[['monde','Conjoncture','monde.html'],['dependances','Dépendances','dependances.html']]],
+  ['services','Logement, social, éducation','services.html'],
+  ['environnement','Environnement et énergie','environnement.html'],
+  ['notes','Notes et études','notes.html']
 ];
 
 /* ---------- outils ---------- */
@@ -65,7 +68,7 @@ function periodeX(t){
 }
 /* Les noms de grandeurs viennent des fichiers, en minuscules et sans accents :
    on les rend presentables sans jamais en changer le sens. */
-const MOTS={pib:'PIB',ipc:'IPC',tva:'TVA',apu:'APU',fbcf:'FBCF',etp:'ETP',pct:'%',meur:'',eur:'euros',
+const MOTS={detenue:'détenue',detenus:'détenus',detenues:'détenues',detenteurs:'détenteurs',echeance:'échéance',residuelle:'résiduelle',francais:'français',france:'France',a:'à',numeraire:'numéraire',pib:'PIB',ipc:'IPC',tva:'TVA',apu:'APU',fbcf:'FBCF',etp:'ETP',pct:'%',meur:'',eur:'euros',
   etat:'État',menages:'ménages',depot:'dépôt',interet:'intérêt',salaries:'salariés',reel:'réel',reelle:'réelle',energie:'énergie','economie':'économie',societes:'sociétés','annee':'année',
   ca:'chiffre d’affaires',bce:'BCE',oat:'OAT',hs2:'HS2',iso3:'ISO3',pcs:'PCS',coicop:'COICOP',
   activite:'activité',agregat:'agrégat',ajoutee:'ajoutée',ajuste:'ajusté',capacite:'capacité',capacites:'capacités',chomage:'chômage',creance:'créance',creations:'créations',credit:'crédit',credits:'crédits',deces:'décès',decile:'décile',depense:'dépense',depots:'dépôts',duree:'durée',emission:'émission',epargne:'épargne',etablissements:'établissements',excedent:'excédent',exportes:'exportés',exterieure:'extérieure',exterieur:'extérieur',facilite:'facilité',financiere:'financière',financieres:'financières',importes:'importés',impots:'impôts',imputees:'imputées',interdecile:'interdécile',interets:'intérêts',interieur:'intérieur',intermediaire:'intermédiaire',intermediaires:'intermédiaires',legales:'légales',manufactures:'manufacturés',matiere:'matière',matieres:'matières',median:'médian',miniere:'minière',numeraire:'numéraire',pauvrete:'pauvreté',pondere:'pondéré',pret:'prêt',propriete:'propriété',recues:'reçues',recus:'reçus',region:'région',regions:'régions',remuneration:'rémunération',remunerations:'rémunérations',renovation:'rénovation',residences:'résidences',salarie:'salarié',travaillees:'travaillées',unites:'unités',versees:'versées',verses:'versés',categorie:'catégorie',categories:'catégories',securite:'sécurité',fiscalite:'fiscalité',periode:'période',generale:'générale',depenses:'dépenses',ppa:'PPA',cvs:'CVS',gini:'Gini',mfn:'NPF',vie:'de vie'};
@@ -102,6 +105,11 @@ function fmtU(v,u){
        lecteur sans rien lui apprendre. */
     if(Math.abs(v)>=1000)return {court:nf1.format(v/1000)+' Md€',exact:null};
     return {court:nf2.format(v/1000)+' Md€',exact:null};
+  }
+  if(/^musd$/.test(ul)){
+    /* Millions de dollars, comme les millions d'euros : en milliards. */
+    if(Math.abs(v)>=1000)return {court:nf1.format(v/1000)+' Md$',exact:null};
+    return {court:nf2.format(v/1000)+' Md$',exact:null};
   }
   if(/pct|%/.test(ul))return {court:(Math.abs(v)<10?nf2:nf1).format(v)+' %',exact:null};
   if(/millier/.test(ul))return {court:nf0.format(Math.round(v))+' milliers',exact:null};
@@ -199,7 +207,7 @@ function axeDe(parsed){
 }
 /* Le monde entier est un total comme un autre : classe parmi les pays, il
    ecrasait le premier rang et faussait toutes les parts. */
-function estTotal(code,lib){return /^(TOT|TOTAL|ENS|_T|MONDE|WORLD|WLD)$/i.test(String(code))||/total|ensemble/i.test(String(lib||''));}
+function estTotal(code,lib){return /^(TOT|TOTAL|ENS|_T|MONDE|WORLD|WLD|G001)$/i.test(String(code))||/total|ensemble/i.test(String(lib||''));}
 /* Un axe peut etre une table unique (champ code) ou un jeu de tables, une par
    champ - code, code2, code3 - quand le fichier croise plusieurs nomenclatures. */
 function axePour(axe,champ){
