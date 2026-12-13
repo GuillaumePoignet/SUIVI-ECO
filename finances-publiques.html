@@ -8,17 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20260808c">
+<link rel="stylesheet" href="assets/commun.css?v=20261213a">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20260808c"></script>
-<script src="assets/ui.js?v=20260808c"></script>
+<script src="assets/commun.js?v=20261213a"></script>
+<script src="assets/ui.js?v=20261213a"></script>
 <script>
 pageRubrique({
   id:'finances',
   titre:'Finances publiques',
-  sous:'Le solde, les grands imp\u00f4ts et le partage entre \u00c9tat, collectivit\u00e9s et S\u00e9curit\u00e9 sociale, lus tels quels dans les fichiers du socle.',
+  sous:'Le solde, les grands impôts et le partage entre État, collectivités et Sécurité sociale, lus tels quels dans les fichiers du socle.',
   fichiers:{
     compte:'ECO/series/M6_COMPTE_APU_1949-2025.csv',
     sousSecteurs:'ECO/series/M6_APU_SOUS_SECTEURS_1959-2025.csv',
@@ -28,27 +28,30 @@ pageRubrique({
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'compte',motif:'capacite_besoin',et:'Solde public'},
-      {fichier:'compte',motif:'impots_courants',et:'Imp\u00f4ts sur le revenu et le patrimoine'},
+      {fichier:'compte',motif:'impots_courants',et:'Impôts sur le revenu et le patrimoine'},
       {fichier:'compte',motif:'cotisations_sociales',et:'Cotisations sociales'},
-      {fichier:'compte',motif:'prestations_sociales',et:'Prestations vers\u00e9es'}
+      {fichier:'compte',motif:'prestations_sociales',et:'Prestations versées'}
     ]},
+    {type:'multi',fichier:'compte',champ:'grandeur',debut:1949,uniteY:'en milliards d’euros courants',valeurs:['impots_production_importation_recus','impots_courants_revenu_patrimoine_recus','cotisations_sociales_recues'],libelles:{impots_production_importation_recus:'Impôts sur la production et les importations',impots_courants_revenu_patrimoine_recus:'Impôts sur le revenu et le patrimoine',cotisations_sociales_recues:'Cotisations sociales'},titre:'Les trois grands prélèvements, 1949-2025',quoi:'Ce que les administrations publiques reçoivent de chacune des trois grandes familles de prélèvements, sur un même graphique. Prix courants.'},
+    {type:'multi',fichier:'compte',champ:'grandeur',debut:1949,uniteY:'en milliards d’euros courants',valeurs:['prestations_sociales_versees','remunerations_versees','investissement_brut','interets_verses'],libelles:{prestations_sociales_versees:'Prestations sociales',remunerations_versees:'Rémunération des agents publics',investissement_brut:'Investissement',interets_verses:'Intérêts versés'},titre:'Quatre grands postes de dépense des administrations, 1949-2025',quoi:'Prestations, rémunération des agents, investissement et intérêts sur un même graphique. Ce sont quatre postes du compte, pas la dépense publique entière.'},
+    {type:'texte',titre:'Définitions : solde, prélèvements, administrations publiques',chapeau:'Les comptes publics suivent la comptabilité nationale, pas le budget de l’État : ils couvrent toutes les administrations et enregistrent chaque opération l’année où elle est due, pas celle où elle est payée.',definitions:[['Administrations publiques','L’État, les organismes divers d’administration centrale — universités, agences —, les collectivités locales et les administrations de sécurité sociale. C’est le périmètre du déficit et de la dette au sens européen.'],['Besoin de financement','Ce qui manque aux administrations pour couvrir leurs dépenses de l’année avec leurs recettes : c’est le déficit public. Négatif, le chiffre est un besoin ; positif, une capacité de financement.'],['Impôts sur la production et les importations','Les impôts dus parce qu’on produit, vend ou importe, que l’on fasse un bénéfice ou non : la TVA d’abord, les taxes sur les carburants, les droits de douane, les impôts fonciers des entreprises.'],['Impôts sur le revenu et le patrimoine','L’impôt sur le revenu, l’impôt sur les sociétés, la CSG et la CRDS : ce que l’on paie sur ce que l’on gagne ou ce que l’on possède.'],['Cotisations sociales','Ce que salariés, employeurs et indépendants versent pour financer retraites, maladie, chômage et famille. Elles ouvrent des droits, ce qui les distingue d’un impôt.'],['Prestations sociales','Retraites, remboursements de soins, allocations familiales, chômage et logement, minima sociaux, versés en argent ou en nature.'],['Emplois et ressources totaux','Les deux lignes les plus larges du compte : elles additionnent toutes les opérations de la séquence et ne sont ni la dépense ni la recette publiques que l’on cite d’habitude. La page ne les met jamais en avant.']]},
     {type:'classement',fichier:'impots',prefMotif:'',
-     titre:'Imp\u00f4ts et cotisations par nature, 1949-2024',
-     quoi:'Chaque imp\u00f4t ou cotisation class\u00e9 \u00e0 l\u2019ann\u00e9e choisie, tel que le fichier le d\u00e9compose. La part est un simple rapport \u00e0 la somme des lignes affich\u00e9es.'},
+     titre:'Impôts et cotisations par nature, 1949-2024',
+     quoi:'Chaque impôt ou cotisation classé à l’année choisie, tel que le fichier le décompose. La part est un simple rapport à la somme des lignes affichées.'},
     {type:'classement',fichier:'sousSecteurs',prefMotif:'',
      titre:'Comptes par sous-secteur public, 1959-2025',
-     quoi:'Le partage entre sous-secteurs des administrations pour la grandeur choisie, \u00e0 l\u2019ann\u00e9e choisie. Attention : ces sous-secteurs sont emboît\u00e9s, ils ne s\u2019additionnent pas librement.'},
+     quoi:'Le partage entre sous-secteurs des administrations pour la grandeur choisie, à l’année choisie. Attention : ces sous-secteurs sont emboîtés, ils ne s’additionnent pas librement.'},
     {type:'explorer',fichier:'compte',prefMotif:'capacite_besoin',
      titre:'Compte des administrations publiques, 1949-2025',
      quoi:'Toutes les grandeurs du compte depuis 1949 : choisis celle que tu veux suivre.'},
     {type:'explorer',fichier:'flechage',prefMotif:'',
-     titre:'Fl\u00e9chage des recettes par sous-secteur, 1959-2025',
-     quoi:'Le fl\u00e9chage des recettes publiques tel que le fichier le d\u00e9crit, depuis 1959.'}
+     titre:'Fléchage des recettes par sous-secteur, 1959-2025',
+     quoi:'Le fléchage des recettes publiques tel que le fichier le décrit, depuis 1959.'}
   ],
   reserves:[
-    'Les grandeurs \u00ab emplois totaux \u00bb et \u00ab ressources totales \u00bb de ce fichier ne sont PAS la d\u00e9pense et la recette publiques au sens de la publication courante : elles suivent la d\u00e9finition large de la s\u00e9quence compl\u00e8te des comptes du secteur, environ 530 milliards d\u2019euros plus haut. L\u2019en-t\u00eate du fichier interdit de les citer comme la d\u00e9pense publique, et la page ne les met donc pas en carte ; l\u2019explorateur les porte sous leur vrai nom.',
-    'Le solde public affich\u00e9 est le besoin de financement des administrations, la grandeur que le fichier donne pour le d\u00e9ficit.',
-    'Les sous-secteurs publics sont emboît\u00e9s \u2014 l\u2019\u00c9tat et les organismes divers forment les administrations centrales : additionner deux niveaux de rang diff\u00e9rent compterait deux fois les m\u00eames euros.'
+    'Les grandeurs « emplois totaux » et « ressources totales » de ce fichier ne sont PAS la dépense et la recette publiques au sens de la publication courante : elles suivent la définition large de la séquence complète des comptes du secteur, environ 530 milliards d’euros plus haut. L’en-tête du fichier interdit de les citer comme la dépense publique, et la page ne les met donc pas en carte ; l’explorateur les porte sous leur vrai nom.',
+    'Le solde public affiché est le besoin de financement des administrations, la grandeur que le fichier donne pour le déficit.',
+    'Les sous-secteurs publics sont emboîtés — l’État et les organismes divers forment les administrations centrales : additionner deux niveaux de rang différent compterait deux fois les mêmes euros.'
   ]
 });
 </script>
