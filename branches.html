@@ -8,19 +8,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20260808d">
+<link rel="stylesheet" href="assets/commun.css?v=20261213a">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20260808d"></script>
-<script src="assets/ui.js?v=20260808d"></script>
-<script src="assets/tableau.js?v=20260808d"></script>
-<script src="assets/ratios.js?v=20260808d"></script>
+<script src="assets/commun.js?v=20261213a"></script>
+<script src="assets/ui.js?v=20261213a"></script>
+<script src="assets/tableau.js?v=20261213a"></script>
+<script src="assets/ratios.js?v=20261213a"></script>
 <script>
 pageRubrique({
   id:'branches',
   titre:'Production par branche',
-  sous:'Qui produit quoi en France : la richesse cr\u00e9\u00e9e par chaque secteur d\u2019activit\u00e9, les emplois qu\u2019il fait vivre, ce qu\u2019il vend \u00e0 l\u2019\u00e9tranger. Chaque chiffre est lu tel quel dans les fichiers du socle et garde sa source, sa date et son mill\u00e9sime.',
+  sous:'Qui produit quoi en France : la richesse créée par chaque secteur d’activité, les emplois qu’il fait vivre, ce qu’il vend à l’étranger. Chaque chiffre est lu tel quel dans les fichiers du socle et garde sa source, sa date et son millésime.',
   fichiers:{
     axes:'ECO/series/M2_BRANCHES_A17.csv',
     comptes:'ECO/series/M2_COMPTES_BRANCHES_A17_VUES_1949-2025.csv',
@@ -42,19 +42,68 @@ pageRubrique({
         tes:'axes',comptes38:'axes38',emploi38:'axes38',echanges38:'axes38',comptes88:'axes88'},
   panneaux:[
     {type:'cartes',prefs:[
-      {fichier:'comptes',motif:'valeur_ajout',et:'Richesse cr\u00e9\u00e9e'},
+      {fichier:'comptes',motif:'valeur_ajout',et:'Richesse créée'},
       {fichier:'comptes',motif:'production',et:'Production'},
       {fichier:'emploi',motif:'emploi_total',et:'Personnes en emploi'},
-      {fichier:'capacites',motif:'taux_utilisation',et:'Usines : taux d\u2019utilisation'}
+      {fichier:'capacites',motif:'taux_utilisation',et:'Usines : taux d’utilisation'}
     ]},
+    {type:'classement',fichier:'comptes',prefMotif:'valeur_ajout',
+     titre:'Classement des branches, 17 postes',
+     quoi:'Les 17 branches classées pour la grandeur et l’année choisies. La part rapporte chaque branche à la somme des branches affichées.'},
+    {type:'explorer',fichier:'comptes',prefMotif:'valeur_ajout',
+     titre:'Comptes de branche, 1949-2025',
+     quoi:'Production, consommations intermédiaires et valeur ajoutée, branche par branche, en valeur, en volume ou en prix.'},
+    {type:'texte',titre:'Définitions : production, valeur ajoutée, marge',
+     chapeau:'Cinq mots reviennent partout sur cette page. Ils ont un sens précis en comptabilité nationale, souvent différent du sens courant.',
+     definitions:[
+       ['Branche, ou secteur','Un regroupement d’activités qui produisent la même chose : l’agriculture, la construction, les transports. Une entreprise peut relever de plusieurs branches si elle exerce plusieurs métiers. Le découpage existe en 17, 38 ou 88 postes selon la finesse voulue.'],
+       ['Production','La valeur totale de ce qui a été fabriqué ou fourni dans l’année, avant déduction de quoi que ce soit. Elle compte donc plusieurs fois la même matière quand elle traverse plusieurs secteurs : le blé, puis la farine, puis le pain.'],
+       ['Consommations intermédiaires','Ce que le secteur a dû acheter à d’autres pour produire : matières, énergie, services. Sur l’ensemble de l’économie française, elles représentent 51 % de la production — plus de la moitié du prix final est de l’achat à d’autres.'],
+       ['Valeur ajoutée','La production moins ces achats : la richesse réellement créée par le secteur. C’est elle qu’on additionne pour obtenir le produit intérieur brut, et elle seule — additionner les productions compterait plusieurs fois la même chose.'],
+       ['Excédent brut d’exploitation','Ce qui reste de la valeur ajoutée une fois payés les salaires, les cotisations et les IMPÔTS SUR LA PRODUCTION — ceux qu’on doit qu’on gagne de l’argent ou non : taxe foncière, cotisation foncière, versement mobilité. Il reste en revanche à en tirer l’impôt sur les bénéfices, les intérêts, les dividendes et le remplacement des machines : le mot « brut » dit justement que l’amortissement n’est pas déduit. Pour les indépendants, il se mêle au revenu de leur travail : la comptabilité nationale ne sait pas les séparer et parle alors de revenu mixte.'],
+       ['Valeur ajoutée et produit intérieur brut','Ils ne sont pas égaux, et l’écart n’est pas une erreur. La somme des valeurs ajoutées de toutes les branches valait 2 624,9 milliards d’euros en 2024, le PIB 2 935,2 : il manque 310,3 milliards, soit les IMPÔTS SUR LES PRODUITS nets des subventions — 328,8 milliards de TVA, taxes sur les carburants, droits de douane et accises, moins 18,4 milliards de subventions. Le PIB les compte parce qu’il mesure ce que les acheteurs paient ; la valeur ajoutée ne les compte pas parce qu’elle mesure ce que les producteurs reçoivent. Ces impôts pèsent 10,6 % du PIB, et le contrôle ferme à l’euro.'],
+       ['Les trois vues','En VALEUR, aux prix de l’année. En VOLUME, en retirant l’effet des prix pour ne garder que les quantités. En PRIX, l’évolution des prix seule. Les volumes ne s’additionnent pas entre secteurs : la somme des branches ne fait pas le total, et l’écart atteint 58 milliards d’euros.']
+     ]},
+    {type:'ratio',titre:'Taux de marge, ensemble des branches, 1949-2024',
+     quoi:'Excédent brut d’exploitation rapporté à la valeur ajoutée. Il se mesure APRÈS les salaires, les cotisations et les impôts sur la production — taxe foncière, cotisation foncière des entreprises, versement mobilité, 129,9 milliards d’euros en 2024 — mais AVANT l’impôt sur les bénéfices, les intérêts d’emprunt, les dividendes et l’amortissement des machines. C’est donc ce qui reste pour payer tout cela et investir.',
+     num:{fichier:'tes',grandeur:'excedent_brut'},den:{fichier:'tes',grandeur:'valeur_ajoutee'},
+     libelle:'Taux de marge, ensemble des branches'},
+    {type:'explorer',fichier:'tes',prefMotif:'',
+     titre:'Partage de la valeur ajoutée, 1949-2024',
+     quoi:'Branche par branche : rémunérations, impôts sur la production, subventions reçues et excédent brut d’exploitation. Ces quatre postes font exactement la valeur ajoutée.'},
+    {type:'explorer',fichier:'emploi',prefMotif:'emploi_total',
+     titre:'Emploi par branche, 1949-2025',
+     quoi:'Effectifs totaux et salariés, en personnes et en équivalents temps plein, durée annuelle du travail, heures travaillées.'},
+    {type:'explorer',fichier:'capacites',prefMotif:'taux_utilisation',
+     titre:'Taux d’utilisation des capacités industrielles, 1976-2026',
+     quoi:'Part des capacités effectivement utilisées, déclarée chaque trimestre par les entreprises industrielles. Moyenne de longue période : 82,6 %. Champ manufacturier seulement.'},
+    {type:'explorer',fichier:'echanges',prefMotif:'export',
+     titre:'Échanges extérieurs par produit, 1949-2025',
+     quoi:'Exportations et importations par produit. Le classement est par produit échangé, non par branche productrice : les deux grilles ne se superposent pas.'},
+    {type:'classement',fichier:'comptes38',prefMotif:'valeur_ajout',
+     titre:'Classement des branches, 38 postes',
+     quoi:'La découpe intermédiaire : 37 postes. L’industrie manufacturière s’y sépare en dix branches.'},
+    {type:'explorer',fichier:'comptes38',prefMotif:'valeur_ajout',
+     titre:'Comptes de branche, 38 postes, 1949-2025',
+     quoi:'Les mêmes grandeurs qu’en 17 postes, dans la découpe intermédiaire.'},
+    {type:'explorer',fichier:'comptes88',prefMotif:'valeur_ajout',
+     titre:'Comptes de branche, 88 postes, 1999-2024',
+     quoi:'86 postes, le plus grand détail publié par les comptes nationaux. La série ne couvre que 1999-2024.'},
+    {type:'explorer',fichier:'emploi38',prefMotif:'emploi_total',
+     titre:'Emploi par branche, 38 postes, 1949-2025',quoi:'Les mêmes mesures d’emploi, dans la découpe intermédiaire.'},
+    {type:'explorer',fichier:'echanges38',prefMotif:'export',
+     titre:'Échanges extérieurs, 38 produits, 1949-2025',quoi:'Exportations et importations dans la découpe intermédiaire des produits.'},
+    {type:'classement',fichier:'esane',prefMotif:'chiffre_affaires',
+     titre:'Chiffre d’affaires par activité fine, 2021-2022',
+     quoi:'La seule mesure d’activité disponible en dessous des 88 postes : le chiffre d’affaires des branches d’entreprises, jusqu’à la sous-classe. Choisis le niveau de détail — A272, A615 ou A732 — puis l’année. Il ne se raccorde pas à la production des comptes nationaux : ce sont deux mesures différentes, sur des champs différents.'},
     {type:'tableau',fichier:'axes88',page:100,repliable:true,
      joindre:[{colonne:'poste_a38',table:'axes38',titre:'poste38'},
               {colonne:'poste_a38',table:'axes38',champ:'poste_a17',titre:'code17'},
               {colonne:'code17',table:'axes',titre:'branche17'}],
      colonnes:['code','libelle','poste38','branche17'],
-     entetes:{code:'Code',libelle:'Activit\u00e9 (88 postes)',poste38:'Poste (38)',branche17:'Branche (17)'},
+     entetes:{code:'Code',libelle:'Activité (88 postes)',poste38:'Poste (38)',branche17:'Branche (17)'},
      titre:'Correspondance des nomenclatures : 88, 38 et 17 postes',
-     quoi:'Une ligne par activit\u00e9 \u00e9l\u00e9mentaire, avec le poste interm\u00e9diaire et la branche auxquels elle appartient. Cherche un mot pour savoir o\u00f9 classer une activit\u00e9, ou trie par branche pour voir tout ce qu\u2019elle contient.'},
+     quoi:'Une ligne par activité élémentaire, avec le poste intermédiaire et la branche auxquels elle appartient. Cherche un mot pour savoir où classer une activité, ou trie par branche pour voir tout ce qu’elle contient.'},
     {type:'tableau',fichier:'naf',page:60,repliable:true,
      filtre:{colonne:'niveau',valeur:'SOUS_CLASSE'},
      joindre:[{colonne:'parent',table:'naf',champ:'parent',titre:'c_groupe'},
@@ -64,70 +113,17 @@ pageRubrique({
               {colonne:'c_division',table:'naf',champ:'parent',titre:'c_section'},
               {colonne:'c_section',table:'naf',titre:'l_section'}],
      colonnes:['code','libelle','l_groupe','l_division','l_section'],
-     entetes:{code:'Code',libelle:'Activit\u00e9 (sous-classe)',l_groupe:'Groupe',l_division:'Division (= poste 88)',l_section:'Section'},
-     titre:'Correspondance d\u00e9taill\u00e9e : les 732 sous-classes et leur filiation',
-     quoi:'Chaque activit\u00e9 \u00e9l\u00e9mentaire avec son groupe, sa division et sa section. La division est exactement le poste en 88 du tableau pr\u00e9c\u00e9dent, ce qui relie ce d\u00e9tail aux branches. Cherche « boulangerie », « notaire » ou « ferroviaire » pour retrouver une activit\u00e9 pr\u00e9cise. Les comptes nationaux ne descendent pas sous la division : cette table sert \u00e0 classer et \u00e0 chercher.'},
-    {type:'classement',fichier:'esane',prefMotif:'chiffre_affaires',
-     titre:'Chiffre d\u2019affaires par activit\u00e9 fine, 2021-2022',
-     quoi:'La seule mesure d\u2019activit\u00e9 disponible en dessous des 88 postes : le chiffre d\u2019affaires des branches d\u2019entreprises, jusqu\u2019\u00e0 la sous-classe. Choisis le niveau de d\u00e9tail \u2014 A272, A615 ou A732 \u2014 puis l\u2019ann\u00e9e. Il ne se raccorde pas \u00e0 la production des comptes nationaux : ce sont deux mesures diff\u00e9rentes, sur des champs diff\u00e9rents.'},
-    {type:'explorer',fichier:'esane',prefMotif:'chiffre_affaires',
-     titre:'Suivre une activit\u00e9 fine, 2021-2022',
-     quoi:'Deux points seulement : le millesime 2022 et le 2021 recalcul\u00e9 sur le m\u00eame champ. La s\u00e9rie ne remonte pas plus loin sous cette forme.'},
-    {type:'texte',titre:'D\u00e9finitions : production, valeur ajout\u00e9e, marge',
-     chapeau:'Cinq mots reviennent partout sur cette page. Ils ont un sens pr\u00e9cis en comptabilit\u00e9 nationale, souvent diff\u00e9rent du sens courant.',
-     definitions:[
-       ['Branche, ou secteur','Un regroupement d\u2019activit\u00e9s qui produisent la m\u00eame chose : l\u2019agriculture, la construction, les transports. Une entreprise peut relever de plusieurs branches si elle exerce plusieurs m\u00e9tiers. Le d\u00e9coupage existe en 17, 38 ou 88 postes selon la finesse voulue.'],
-       ['Production','La valeur totale de ce qui a \u00e9t\u00e9 fabriqu\u00e9 ou fourni dans l\u2019ann\u00e9e, avant d\u00e9duction de quoi que ce soit. Elle compte donc plusieurs fois la m\u00eame mati\u00e8re quand elle traverse plusieurs secteurs : le bl\u00e9, puis la farine, puis le pain.'],
-       ['Consommations interm\u00e9diaires','Ce que le secteur a d\u00fb acheter \u00e0 d\u2019autres pour produire : mati\u00e8res, \u00e9nergie, services. Sur l\u2019ensemble de l\u2019\u00e9conomie fran\u00e7aise, elles repr\u00e9sentent 51 % de la production \u2014 plus de la moiti\u00e9 du prix final est de l\u2019achat \u00e0 d\u2019autres.'],
-       ['Valeur ajout\u00e9e','La production moins ces achats : la richesse r\u00e9ellement cr\u00e9\u00e9e par le secteur. C\u2019est elle qu\u2019on additionne pour obtenir le produit int\u00e9rieur brut, et elle seule \u2014 additionner les productions compterait plusieurs fois la m\u00eame chose.'],
-       ['Exc\u00e9dent brut d\u2019exploitation','Ce qui reste de la valeur ajout\u00e9e une fois pay\u00e9s les salaires, les cotisations et les IMP\u00d4TS SUR LA PRODUCTION \u2014 ceux qu\u2019on doit qu\u2019on gagne de l\u2019argent ou non : taxe fonci\u00e8re, cotisation fonci\u00e8re, versement mobilit\u00e9. Il reste en revanche \u00e0 en tirer l\u2019imp\u00f4t sur les b\u00e9n\u00e9fices, les int\u00e9r\u00eats, les dividendes et le remplacement des machines : le mot \u00ab brut \u00bb dit justement que l\u2019amortissement n\u2019est pas d\u00e9duit. Pour les ind\u00e9pendants, il se m\u00eale au revenu de leur travail : la comptabilit\u00e9 nationale ne sait pas les s\u00e9parer et parle alors de revenu mixte.'],
-       ['Valeur ajout\u00e9e et produit int\u00e9rieur brut','Ils ne sont pas \u00e9gaux, et l\u2019\u00e9cart n\u2019est pas une erreur. La somme des valeurs ajout\u00e9es de toutes les branches valait 2 624,9 milliards d\u2019euros en 2024, le PIB 2 935,2 : il manque 310,3 milliards, soit les IMP\u00d4TS SUR LES PRODUITS nets des subventions \u2014 328,8 milliards de TVA, taxes sur les carburants, droits de douane et accises, moins 18,4 milliards de subventions. Le PIB les compte parce qu\u2019il mesure ce que les acheteurs paient ; la valeur ajout\u00e9e ne les compte pas parce qu\u2019elle mesure ce que les producteurs re\u00e7oivent. Ces imp\u00f4ts p\u00e8sent 10,6 % du PIB, et le contr\u00f4le ferme \u00e0 l\u2019euro.'],
-       ['Les trois vues','En VALEUR, aux prix de l\u2019ann\u00e9e. En VOLUME, en retirant l\u2019effet des prix pour ne garder que les quantit\u00e9s. En PRIX, l\u2019\u00e9volution des prix seule. Les volumes ne s\u2019additionnent pas entre secteurs : la somme des branches ne fait pas le total, et l\u2019\u00e9cart atteint 58 milliards d\u2019euros.']
-     ]},
-    {type:'ratio',titre:'Taux de marge, ensemble des branches, 1949-2024',
-     quoi:'Exc\u00e9dent brut d\u2019exploitation rapport\u00e9 \u00e0 la valeur ajout\u00e9e. Il se mesure APR\u00c8S les salaires, les cotisations et les imp\u00f4ts sur la production \u2014 taxe fonci\u00e8re, cotisation fonci\u00e8re des entreprises, versement mobilit\u00e9, 129,9 milliards d\u2019euros en 2024 \u2014 mais AVANT l\u2019imp\u00f4t sur les b\u00e9n\u00e9fices, les int\u00e9r\u00eats d\u2019emprunt, les dividendes et l\u2019amortissement des machines. C\u2019est donc ce qui reste pour payer tout cela et investir.',
-     num:{fichier:'tes',grandeur:'excedent_brut'},den:{fichier:'tes',grandeur:'valeur_ajoutee'},
-     libelle:'Taux de marge, ensemble des branches'},
-    {type:'classement',fichier:'comptes',prefMotif:'valeur_ajout',
-     titre:'Classement des branches, 17 postes',
-     quoi:'Les 17 branches class\u00e9es pour la grandeur et l\u2019ann\u00e9e choisies. La part rapporte chaque branche \u00e0 la somme des branches affich\u00e9es.'},
-    {type:'explorer',fichier:'comptes',prefMotif:'valeur_ajout',
-     titre:'Comptes de branche, 1949-2025',
-     quoi:'Production, consommations interm\u00e9diaires et valeur ajout\u00e9e, branche par branche, en valeur, en volume ou en prix.'},
-    {type:'explorer',fichier:'emploi',prefMotif:'emploi_total',
-     titre:'Emploi par branche, 1949-2025',
-     quoi:'Effectifs totaux et salari\u00e9s, en personnes et en \u00e9quivalents temps plein, dur\u00e9e annuelle du travail, heures travaill\u00e9es.'},
-    {type:'explorer',fichier:'capacites',prefMotif:'taux_utilisation',
-     titre:'Taux d\u2019utilisation des capacit\u00e9s industrielles, 1976-2026',
-     quoi:'Part des capacit\u00e9s effectivement utilis\u00e9es, d\u00e9clar\u00e9e chaque trimestre par les entreprises industrielles. Moyenne de longue p\u00e9riode : 82,6 %. Champ manufacturier seulement.'},
-    {type:'explorer',fichier:'echanges',prefMotif:'export',
-     titre:'\u00c9changes ext\u00e9rieurs par produit, 1949-2025',
-     quoi:'Exportations et importations par produit. Le classement est par produit \u00e9chang\u00e9, non par branche productrice : les deux grilles ne se superposent pas.'},
-    {type:'classement',fichier:'comptes38',prefMotif:'valeur_ajout',
-     titre:'Classement des branches, 38 postes',
-     quoi:'La d\u00e9coupe interm\u00e9diaire : 37 postes. L\u2019industrie manufacturi\u00e8re s\u2019y s\u00e9pare en dix branches.'},
-    {type:'explorer',fichier:'comptes38',prefMotif:'valeur_ajout',
-     titre:'Comptes de branche, 38 postes, 1949-2025',
-     quoi:'Les m\u00eames grandeurs qu\u2019en 17 postes, dans la d\u00e9coupe interm\u00e9diaire.'},
-    {type:'explorer',fichier:'comptes88',prefMotif:'valeur_ajout',
-     titre:'Comptes de branche, 88 postes, 1999-2024',
-     quoi:'86 postes, le plus grand d\u00e9tail publi\u00e9 par les comptes nationaux. La s\u00e9rie ne couvre que 1999-2024.'},
-    {type:'explorer',fichier:'emploi38',prefMotif:'emploi_total',
-     titre:'Emploi par branche, 38 postes, 1949-2025',quoi:'Les m\u00eames mesures d\u2019emploi, dans la d\u00e9coupe interm\u00e9diaire.'},
-    {type:'explorer',fichier:'echanges38',prefMotif:'export',
-     titre:'\u00c9changes ext\u00e9rieurs, 38 produits, 1949-2025',quoi:'Exportations et importations dans la d\u00e9coupe interm\u00e9diaire des produits.'},
-    {type:'explorer',fichier:'tes',prefMotif:'',
-     titre:'Partage de la valeur ajout\u00e9e, 1949-2024',
-     quoi:'Branche par branche : r\u00e9mun\u00e9rations, imp\u00f4ts sur la production, subventions re\u00e7ues et exc\u00e9dent brut d\u2019exploitation. Ces quatre postes font exactement la valeur ajout\u00e9e.'}
+     entetes:{code:'Code',libelle:'Activité (sous-classe)',l_groupe:'Groupe',l_division:'Division (= poste 88)',l_section:'Section'},
+     titre:'Correspondance détaillée : les 732 sous-classes et leur filiation',
+     quoi:'Chaque activité élémentaire avec son groupe, sa division et sa section. La division est exactement le poste en 88 du tableau précédent, ce qui relie ce détail aux branches. Cherche « boulangerie », « notaire » ou « ferroviaire » pour retrouver une activité précise. Les comptes nationaux ne descendent pas sous la division : cette table sert à classer et à chercher.'}
   ],
   reserves:[
-    'Le chiffre d\u2019affaires Esane et la production des comptes nationaux ne s\u2019\u00e9galent jamais : le premier somme des comptes d\u2019entreprises sur le champ marchand non agricole et non financier, le second corrige, int\u00e8gre l\u2019\u00e9conomie non observ\u00e9e et couvre le non marchand. Aucune r\u00e9conciliation n\u2019est grav\u00e9e.',
-    '217 valeurs d\u2019Esane sont couvertes par le secret statistique, faute d\u2019assez d\u2019entreprises dans la case. Elles sont vides, jamais z\u00e9ro : sommer les sous-classes pour reconstituer un total donnerait un chiffre faux.',
-    'La page lit la d\u00e9coupe en 17 branches ; les fichiers en 38 et 88 branches sont au d\u00e9p\u00f4t et viendront dans une vue d\u00e9taill\u00e9e.',
-    'Le taux d\u2019utilisation des capacit\u00e9s ne couvre que l\u2019industrie manufacturi\u00e8re et ses grandes branches, comme le fichier source ; la carte en montre un seul poste, nomm\u00e9 sous le chiffre, car des taux ne s\u2019additionnent pas.',
-    'Le niveau en 88 branches s\u2019arr\u00eate en 2024 et ne remonte qu\u2019\u00e0 1999 : c\u2019est la couverture de la source, pas un choix de la page.',
-    'Deux fichiers portent le compte des branches : celui des trois vues fait foi en cas de divergence avec celui tir\u00e9 du tableau des entr\u00e9es-sorties, comme l\u2019en-t\u00eate du d\u00e9p\u00f4t le pr\u00e9cise.',
-    'Les volumes aux prix cha\u00een\u00e9s ne s\u2019additionnent pas : sur la vue en volume, aucune somme de branches ne ferme, et c\u2019est une propri\u00e9t\u00e9 du cha\u00eenage, pas une anomalie.'
+    'Le chiffre d’affaires Esane et la production des comptes nationaux ne s’égalent jamais : le premier somme des comptes d’entreprises sur le champ marchand non agricole et non financier, le second corrige, intègre l’économie non observée et couvre le non marchand. Aucune réconciliation n’est gravée.',
+    '217 valeurs d’Esane sont couvertes par le secret statistique, faute d’assez d’entreprises dans la case. Elles sont vides, jamais zéro : sommer les sous-classes pour reconstituer un total donnerait un chiffre faux.',
+    'Le taux d’utilisation des capacités ne couvre que l’industrie manufacturière et ses grandes branches, comme le fichier source ; la carte en montre un seul poste, nommé sous le chiffre, car des taux ne s’additionnent pas.',
+    'Le niveau en 88 branches s’arrête en 2024 et ne remonte qu’à 1999 : c’est la couverture de la source, pas un choix de la page.',
+    'Deux fichiers portent le compte des branches : celui des trois vues fait foi en cas de divergence avec celui tiré du tableau des entrées-sorties, comme l’en-tête du dépôt le précise.',
+    'Les volumes aux prix chaînés ne s’additionnent pas : sur la vue en volume, aucune somme de branches ne ferme, et c’est une propriété du chaînage, pas une anomalie.'
   ]
 });
 </script>
