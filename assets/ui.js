@@ -490,8 +490,14 @@ function pageRubrique(config){
   D.axeFor=function(cle){
     const a=config.axes&&config.axes[cle];
     if(!a)return null;
-    if(typeof a==='string')return D[a]?D[a].axeMap:null;
-    const jeu={};for(const champ in a){if(D[a[champ]])jeu[champ]=D[a[champ]].axeMap;}
+    /* Une liste de fichiers de codes se fusionne : le premier qui nomme un code l'emporte. */
+    const carte=function(n){
+      if(typeof n==='string')return D[n]?D[n].axeMap:null;
+      const m={};n.forEach(function(k){const x=D[k]&&D[k].axeMap;if(x)for(const c in x){if(!(c in m))m[c]=x[c];}});
+      return m;
+    };
+    if(typeof a==='string'||Array.isArray(a))return carte(a);
+    const jeu={};for(const champ in a){const x=carte(a[champ]);if(x)jeu[champ]=x;}
     return jeu;
   };
   async function charger(){

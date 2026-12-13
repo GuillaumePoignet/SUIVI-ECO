@@ -295,7 +295,9 @@ function carteValeur(s,axe,motif,codeVoulu){
     const vs=s.vals[f];
     let choisi=null;
     if(estCodeFacette(f)){
-      if(codeVoulu&&vs.indexOf(codeVoulu)>=0)choisi=codeVoulu;
+      /* codeVoulu : un code, ou un objet par facette ({code:'TOTAL',code2:'N11N'}). */
+      const voulu=(codeVoulu&&typeof codeVoulu==='object')?codeVoulu[f]:codeVoulu;
+      if(voulu&&vs.indexOf(voulu)>=0)choisi=voulu;
       if(!choisi)choisi=vs.find(cc=>estTotal(cc,libCode(s,axe,cc)))||null;
     }
     if(!choisi){
