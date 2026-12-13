@@ -14,6 +14,7 @@
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
 <script src="assets/commun.js?v=20261213b"></script>
 <script src="assets/ui.js?v=20261213b"></script>
+<script src="assets/ratios.js?v=20261213b"></script>
 <script src="assets/carte.js?v=20261213b"></script>
 <script src="assets/fonds/monde.js?v=20261213b"></script>
 <script>
@@ -22,6 +23,8 @@ pageRubrique({
   titre:'Monde & conjoncture',
   sous:'La conjoncture de tous les pays — croissance, prix, taux, fret et matières premières. La carte est jointe par le code ISO3 que le fond porte lui-même.',
   fichiers:{
+    fpUE:'ECO/series/M8_FINANCES_PUBLIQUES_UE_1995-2025.csv',
+    procedures:'ECO/series/M8_PROCEDURES_UE.csv',
     axesPays:'ECO/series/M5_PAYS_ISO3.csv',
     conj:'ECO/series/M8_CONJONCTURE_MONDE_2000-2025.csv',
     directeurs:'ECO/series/M8_TAUX_DIRECTEURS_MENSUEL_1945-2026.csv',
@@ -33,7 +36,7 @@ pageRubrique({
     pibInfra:'ECO/series/M8_PIB_INFRANATIONAL_2021-2022.csv',
     fret:'ECO/series/M8_PRIX_FRET_1988-2026.csv'
   },
-  axes:{conj:'axesPays',prix:'axesProduits',pibEurope:'axesRegions',pibInfra:{code:'axesPays'}},
+  axes:{fpUE:'axesPays',conj:'axesPays',prix:'axesProduits',pibEurope:'axesRegions',pibInfra:{code:'axesPays'}},
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'conj',motif:'croissance_pib_volume',code:'WLD',et:'Croissance mondiale'},
@@ -68,7 +71,11 @@ pageRubrique({
     {type:'multi',fichier:'fret',champ:'grandeur',debut:1988,uniteY:'indice, base juin 1988',valeurs:['indice_prix_fret_maritime','indice_prix_transport_maritime_marchandises','indice_prix_fret_routier_longue_distance'],libelles:{indice_prix_fret_maritime:'Fret maritime au long cours',indice_prix_transport_maritime_marchandises:'Transport maritime de marchandises',indice_prix_fret_routier_longue_distance:'Camionnage longue distance'},titre:'Indices de prix du fret et du transport, 1988-2026',quoi:'Trois indices de prix à la production américains sur un même graphique, au mois depuis 1988 : un indice dit de combien un prix a bougé, pas ce qu’il vaut.'},
     {type:'explorer',fichier:'prix',prefMotif:'',
      titre:'Prix des produits de base, mensuel, 1960-2025',
-     quoi:'Soixante et onze produits de base en dollars, au mois, de 1960 à 2025.'}
+     quoi:'Soixante et onze produits de base en dollars, au mois, de 1960 à 2025.'},
+    {type:'ratio',titre:'Dette publique de l’Espagne rapportée au PIB, 1995-2025',quoi:'La dette publique espagnole au sens de Maastricht rapportée à son PIB : 119,3 % en 2020, 100,5 % en 2025. La dette a pourtant augmenté en euros ; c’est le PIB qui a crû plus vite.',num:{fichier:'fpUE',grandeur:'dette_publique',code:'ESP'},den:{fichier:'fpUE',grandeur:'pib_courant',code:'ESP'},formule:'dette publique ÷ PIB courant, Espagne, Eurostat',libelle:'Dette de l’Espagne rapportée au PIB'},
+    {type:'ratio',titre:'Dette publique de la France rapportée au PIB, 1995-2025',quoi:'Le même rapport pour la France, aux mêmes sources : 114,9 % en 2020, 115,7 % en 2025.',num:{fichier:'fpUE',grandeur:'dette_publique',code:'FRA'},den:{fichier:'fpUE',grandeur:'pib_courant',code:'FRA'},formule:'dette publique ÷ PIB courant, France, Eurostat',libelle:'Dette de la France rapportée au PIB'},
+    {type:'explorer',fichier:'fpUE',prefMotif:'capacite_besoin_financement',titre:'Finances publiques des pays de l’Union, 1995-2025',quoi:'Déficit, dette, charge d’intérêts et PIB de chacun des 27 pays, de l’Union et de la zone euro, en millions d’euros.'},
+    {type:'tableau',fichier:'procedures',titre:'Procédures pour déficit excessif et clause dérogatoire pour la défense',quoi:'Les décisions du Conseil depuis la réforme des règles en 2024 : ouvertures, échéances, clôtures, et les dix-huit pays autorisés à dépenser plus pour leur défense. La France ne l’a pas demandé.'}
   ],
   reserves:[
     'Les montants de ce module sont en DOLLARS et ne se comparent pas directement aux fichiers français en euros.',
@@ -77,7 +84,8 @@ pageRubrique({
     'Chaque banque centrale définit son taux directeur à sa façon, et les séries longues portent des ruptures de définition ; les valeurs extrêmes ne sont pas des erreurs — 103 484 % au Brésil en 1989 est un taux d’hyperinflation réel.',
     'Le prix du fret est un substitut nommé comme tel : ce sont des prix américains à la production, pas des taux spot mondiaux, les indices de référence étant sous licence. Ils captent les grands cycles, pas le prix d’une route précise.',
     'Trois codages de régions coexistent dans le dépôt — l’Île-de-France est 11 pour l’INSEE, FR10 pour Eurostat, FR1 pour l’OCDE — et aucune correspondance n’est gravée : ne jamais joindre deux fichiers régionaux de sources différentes.',
-    'Le fichier des taux souverains mêle trois producteurs aux conventions différentes : les niveaux sont comparables, pas les centièmes.'
+    'Le fichier des taux souverains mêle trois producteurs aux conventions différentes : les niveaux sont comparables, pas les centièmes.',
+    'Les finances publiques des pays de l’Union sont celles d’Eurostat ; pour la France, les valeurs de référence restent celles des pages Finances publiques et Financement et dette.'
   ]
 });
 </script>

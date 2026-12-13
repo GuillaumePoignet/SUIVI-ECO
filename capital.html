@@ -20,6 +20,7 @@ pageRubrique({
   titre:'Financement, dette et patrimoine',
   sous:'Qui finance l’État et à quel prix, ce que les ménages épargnent et où, ce que le pays possède et ce qu’il doit : dette publique et ses détenteurs, placements, crédit, investissement et patrimoine.',
   fichiers:{
+    eurosys:'ECO/series/M7_EUROSYSTEME_BDF_MENSUEL_2008-2026.csv',
     dette:'ECO/series/M7_DETTE_PUBLIQUE_1978-2024.csv',
     detenteurs:'ECO/series/M7_DETTE_DETENTEURS_1995-2025.csv',
     titres:'ECO/series/M7_TITRES_APU_DETENTEURS_TRIM_1996-2026.csv',
@@ -34,7 +35,7 @@ pageRubrique({
     bce:'ECO/series/M1_TAUX_BCE_MENSUEL_1999-2026.csv',
     stocks:'ECO/series/M7_STOCKS_1949-2025.csv'
   },
-  axes:{fbcf:'axesA21',detenteurs:'axesSecteurs',titres:'axesSecteurs',placements:'axesSecteurs'},
+  axes:{eurosys:'axesSecteurs',fbcf:'axesA21',detenteurs:'axesSecteurs',titres:'axesSecteurs',placements:'axesSecteurs'},
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'detenteurs',motif:'dette_detenue',code:'TOT',et:'Dette publique'},
@@ -66,7 +67,9 @@ pageRubrique({
     {type:'multi',fichier:'bce',champ:'grandeur',debut:1999,uniteY:'en %',valeurs:['taux_facilite_depot','taux_refinancement_principal','taux_facilite_pret_marginal'],libelles:{taux_facilite_depot:'Facilité de dépôt',taux_refinancement_principal:'Refinancement',taux_facilite_pret_marginal:'Prêt marginal'},titre:'Taux directeurs de la BCE, mensuel, 1999-2026',quoi:'Les trois taux directeurs en fin de mois, superposés : ils commandent le coût des crédits suivis plus haut.'},
     {type:'explorer',fichier:'capfi',prefMotif:'',
      titre:'Capacité ou besoin de financement par secteur, 1949-2024',
-     quoi:'Qui prête et qui emprunte, secteur par secteur, depuis 1949, tel que le fichier le porte.'}
+     quoi:'Qui prête et qui emprunte, secteur par secteur, depuis 1949, tel que le fichier le porte.'},
+    {type:'multi',fichier:'eurosys',champ:'grandeur',debut:2008,uniteY:'en milliards d’euros',valeurs:['solde_target'],libelles:{solde_target:'Solde TARGET de la Banque de France'},titre:'Le solde TARGET de la Banque de France, 2008-2026',quoi:'Ce que la Banque de France doit au reste de l’Eurosystème (négatif) ou ce qu’il lui doit (positif), en fin de mois. Il se creuse quand les paiements sortent de France vers le reste de la zone euro : −222,7 milliards d’euros fin octobre 2026.'},
+    {type:'multi',fichier:'eurosys',champ:'grandeur',debut:2016,uniteY:'en milliards d’euros',valeurs:['refinancement_politique_monetaire','titres_politique_monetaire','facilite_depot'],libelles:{refinancement_politique_monetaire:'Prêts aux banques',titres_politique_monetaire:'Titres achetés pour la politique monétaire',facilite_depot:'Dépôts des banques à la Banque de France'},titre:'La Banque de France et les banques, 2016-2026',quoi:'Trois postes du bilan de la Banque de France : ce qu’elle prête aux banques, les titres qu’elle a achetés pour la politique monétaire, et ce que les banques déposent chez elle. Les titres couvrent toute la zone euro, pas seulement la dette française.'}
   ],
   reserves:[
     'Les variations de stocks bouclent l’équilibre du produit intérieur brut à 0,004 % près sur 76 années, une fois les objets de valeur comptés avec elles. Leur détail par branche n’est pas gravé : la grille de la source ne s’agrège pas vers les branches du dépôt.',
@@ -74,7 +77,8 @@ pageRubrique({
     'Le point 2025 manque au fichier de la dette de l’INSEE, qui publiait une baisse de 210 milliards en un an. La BCE et Eurostat donnent 3 460 milliards fin 2025 : c’est le chiffre du graphique des détenteurs.',
     'Les détenteurs étrangers de la dette publique ne sont pas connus pays par pays : la page Échanges et pays donne ce que les pays déclarent, une petite partie seulement.',
     'La découpe en branches de l’investissement suit la table A21 du dépôt, qui appartient au module des branches : elle est référencée ici sans duplication.',
-    'Le crédit aux administrations publiques gravé le 3 août 2026 était faux, à plus de 3 000 milliards d’euros. Corrigé le 13 décembre 2026, il porte les prêts des banques résidentes aux administrations résidentes : 220,5 milliards en juin 2026.'
+    'Le crédit aux administrations publiques gravé le 3 août 2026 était faux, à plus de 3 000 milliards d’euros. Corrigé le 13 décembre 2026, il porte les prêts des banques résidentes aux administrations résidentes : 220,5 milliards en juin 2026.',
+    'Le bilan de la Banque de France n’est publié par la BCE au format de données que depuis juin 2016 ; le solde TARGET remonte à mai 2008.'
   ]
 });
 </script>
