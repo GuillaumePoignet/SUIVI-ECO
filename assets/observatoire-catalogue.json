@@ -1,0 +1,769 @@
+{
+  "version": 1,
+  "domains": [
+    {
+      "label": "Macroéconomie",
+      "page": "vue-densemble.html",
+      "scope": "PIB, RNB, revenu national disponible, croissance, déflateurs, productivité, comptes intégrés, demande, prévisions et révisions"
+    },
+    {
+      "label": "Production",
+      "page": "branches.html",
+      "scope": "Production, valeur ajoutée, consommations intermédiaires, TES, emplois-ressources, chaînes de valeur, productivité, investissements, stocks"
+    },
+    {
+      "label": "Entreprises",
+      "page": "branches.html",
+      "scope": "Démographie, bilan, résultat, EBE, dividendes, actionnariat, concentration, CA, exportateurs, tailles et groupes"
+    },
+    {
+      "label": "Industrie",
+      "page": "branches.html",
+      "scope": "IPI, commandes, capacités, sites, production physique, coûts, stocks, investissements, branches fines"
+    },
+    {
+      "label": "Emploi et travail",
+      "page": "population.html",
+      "scope": "Emploi, chômage, halo, sous-emploi, activité, temps de travail, métiers, qualifications, accidents, conditions"
+    },
+    {
+      "label": "Salaires et revenus",
+      "page": "menages.html",
+      "scope": "Salaires bruts/nets, coût du travail, retraites, revenus d’activité, de transfert et du capital, distribution"
+    },
+    {
+      "label": "Population",
+      "page": "population.html",
+      "scope": "Effectifs, âges, sexe, natalité, mortalité, migrations, ménages, projections"
+    },
+    {
+      "label": "Ménages",
+      "page": "menages.html",
+      "scope": "Comptes, consommation, épargne, dette, équipement, pouvoir d’achat, budgets par catégorie"
+    },
+    {
+      "label": "Inégalités",
+      "page": "menages.html",
+      "scope": "Pauvreté, privations, déciles, centiles, Gini, patrimoine, mobilité, écarts territoriaux et sociaux"
+    },
+    {
+      "label": "Prix",
+      "page": "vue-densemble.html",
+      "scope": "IPC, IPCH, prix de production et importation, prix des actifs, loyers, prix par poste et produit"
+    },
+    {
+      "label": "Patrimoine et capital",
+      "page": "capital.html",
+      "scope": "Comptes de patrimoine, actifs/passifs, immobilier, titres, FBCF, amortissement, stocks, détention"
+    },
+    {
+      "label": "Monnaie et banques",
+      "page": "capital.html",
+      "scope": "Agrégats monétaires, dépôts, crédit, taux, bilans bancaires, assurance, placements, paiements"
+    },
+    {
+      "label": "Finances publiques",
+      "page": "finances-publiques.html",
+      "scope": "Recettes/dépenses au sens officiel, solde, dette, intérêts, fonctions COFOG, sous-secteurs, flux"
+    },
+    {
+      "label": "Fiscalité",
+      "page": "finances-publiques.html",
+      "scope": "Impôts par assiette, taux, contribuables, dépenses fiscales, cotisations, aides et exonérations"
+    },
+    {
+      "label": "Protection sociale",
+      "page": "finances-publiques.html",
+      "scope": "Prestations et ressources, retraites, chômage, santé, minima sociaux, bénéficiaires"
+    },
+    {
+      "label": "Commerce extérieur",
+      "page": "commerce.html",
+      "scope": "Biens, services, partenaires, produits, volumes/prix, balance des paiements, IDE, position extérieure"
+    },
+    {
+      "label": "Agriculture et alimentation",
+      "page": "",
+      "scope": "Surfaces, rendements, production physique, cheptel, revenus agricoles, prix, bilans alimentaires"
+    },
+    {
+      "label": "Énergie",
+      "page": "",
+      "scope": "Bilan énergétique, capacités, production, consommation, coûts, réseaux, importations, intensité"
+    },
+    {
+      "label": "Écologie et ressources",
+      "page": "dependances.html",
+      "scope": "Matières, eau, émissions, empreinte, déchets, biodiversité, artificialisation, ressources critiques"
+    },
+    {
+      "label": "Logement et immobilier",
+      "page": "",
+      "scope": "Parc, construction, prix, loyers, propriété, vacance, précarité, financement"
+    },
+    {
+      "label": "Transports et logistique",
+      "page": "",
+      "scope": "Fret, flux voyageurs, infrastructures, modes, coûts, ports, corridors, émissions"
+    },
+    {
+      "label": "Services publics",
+      "page": "",
+      "scope": "Santé, éducation, recherche, justice, administration, effectifs, capacité, accès et dépenses"
+    },
+    {
+      "label": "Territoires",
+      "page": "communes.html",
+      "scope": "Régions, départements, communes, EPCI, outre-mer, emploi, PIB régional, équipements"
+    },
+    {
+      "label": "Économie internationale",
+      "page": "monde.html",
+      "scope": "PIB, croissance, prix, dette, emploi, taux, commerce, dépendances, chaînes, données régionales"
+    }
+  ],
+  "indicators": [
+    {
+      "domain": "Macroéconomie",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_PIB_FRANCE_1949-2025.csv",
+      "freq": "annuel",
+      "label": "PIB nominal",
+      "column": "pib_courant_MEUR",
+      "unit": "MEUR"
+    },
+    {
+      "domain": "Macroéconomie",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_PIB_FRANCE_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Croissance réelle",
+      "column": "croissance_volume_pct",
+      "unit": "pct"
+    },
+    {
+      "domain": "Macroéconomie",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_PIB_FRANCE_1949-2025.csv",
+      "freq": "annuel",
+      "label": "PIB par habitant",
+      "column": "pib_par_hab_courant_EUR",
+      "unit": "EUR"
+    },
+    {
+      "domain": "Macroéconomie",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_PIB_FRANCE_1949-2025.csv",
+      "freq": "annuel",
+      "label": "PIB en volume (prix chaînés 2020)",
+      "column": "pib_volume_MEUR2020",
+      "unit": "MEUR_2020"
+    },
+    {
+      "domain": "Prix",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_INFLATION_1997-2026.csv",
+      "freq": "mensuel",
+      "label": "Inflation sur un an",
+      "filters": {
+        "code": "FR",
+        "grandeur": "inflation_glissement_annuel",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Monnaie et banques",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_TAUX_BCE_MENSUEL_1999-2026.csv",
+      "freq": "mensuel",
+      "label": "Taux de dépôt BCE",
+      "filters": {
+        "code": "XM",
+        "grandeur": "taux_facilite_depot",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Monnaie et banques",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL_1986-2026.csv",
+      "freq": "mensuel",
+      "label": "Taux souverain France à 10 ans",
+      "filters": {
+        "code": "FR",
+        "grandeur": "emprunt_etat_10ans",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Monnaie et banques",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL_1986-2026.csv",
+      "freq": "mensuel",
+      "label": "Taux des nouveaux crédits aux entreprises",
+      "filters": {
+        "code": "FR",
+        "grandeur": "credit_entreprises",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Monnaie et banques",
+      "page": "vue-densemble.html",
+      "path": "ECO/series/M1_TAUX_FRANCE_MENSUEL_1986-2026.csv",
+      "freq": "mensuel",
+      "label": "Taux des nouveaux crédits à l’habitat",
+      "filters": {
+        "code": "FR",
+        "grandeur": "credit_habitat",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Population",
+      "page": "population.html",
+      "path": "ECO/series/M3_POPULATION_1901-2026.csv",
+      "freq": "annuel",
+      "label": "Population au 1er janvier",
+      "filters": {
+        "code": "FR",
+        "grandeur": "population_1er_janvier",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Population",
+      "page": "population.html",
+      "path": "ECO/series/M3_POPULATION_1901-2026.csv",
+      "freq": "annuel",
+      "label": "Naissances vivantes",
+      "filters": {
+        "code": "FR",
+        "grandeur": "naissances_vivantes",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Population",
+      "page": "population.html",
+      "path": "ECO/series/M3_POPULATION_1901-2026.csv",
+      "freq": "annuel",
+      "label": "Décès",
+      "filters": {
+        "code": "FR",
+        "grandeur": "deces",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Population",
+      "page": "population.html",
+      "path": "ECO/series/M3_POPULATION_1901-2026.csv",
+      "freq": "annuel",
+      "label": "Solde migratoire",
+      "filters": {
+        "code": "FR",
+        "grandeur": "solde_migratoire",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "population.html",
+      "path": "ECO/series/M3_CHOMAGE_TRIM_1975-2026.csv",
+      "freq": "trimestriel",
+      "label": "Chômage BIT (France métropolitaine)",
+      "filters": {
+        "code": "FM",
+        "code2": "ENS",
+        "code3": "ENS",
+        "grandeur": "taux_chomage",
+        "vue": "cvs"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "population.html",
+      "path": "ECO/series/M3_MARCHE_TRAVAIL_1975-2025.csv",
+      "freq": "annuel",
+      "label": "Personnes en emploi",
+      "filters": {
+        "code": "FR",
+        "code2": "ENS",
+        "code3": "ENS",
+        "grandeur": "emploi",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "population.html",
+      "path": "ECO/series/M3_MARCHE_TRAVAIL_1975-2025.csv",
+      "freq": "annuel",
+      "label": "Population active",
+      "filters": {
+        "code": "FR",
+        "code2": "ENS",
+        "code3": "ENS",
+        "grandeur": "population_active",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "population.html",
+      "path": "ECO/series/M3_MARCHE_TRAVAIL_1975-2025.csv",
+      "freq": "annuel",
+      "label": "Halo autour du chômage",
+      "filters": {
+        "code": "FR",
+        "code2": "ENS",
+        "code3": "ENS",
+        "grandeur": "halo_autour_chomage",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "population.html",
+      "path": "ECO/series/M3_MARCHE_TRAVAIL_1975-2025.csv",
+      "freq": "annuel",
+      "label": "Sous-emploi",
+      "filters": {
+        "code": "FR",
+        "code2": "ENS",
+        "code3": "ENS",
+        "grandeur": "sous_emploi",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Revenu disponible brut",
+      "filters": {
+        "code": "FR",
+        "grandeur": "revenu_disponible_brut",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Consommation finale",
+      "filters": {
+        "code": "FR",
+        "grandeur": "depense_consommation_finale",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Épargne brute",
+      "filters": {
+        "code": "FR",
+        "grandeur": "epargne_brute",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Rémunérations reçues",
+      "filters": {
+        "code": "FR",
+        "grandeur": "remunerations_recues",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Revenus de la propriété reçus",
+      "filters": {
+        "code": "FR",
+        "grandeur": "revenus_propriete_recus",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Inégalités",
+      "page": "menages.html",
+      "path": "ECO/series/M4_NIVEAU_VIE_1975-2024.csv",
+      "freq": "annuel",
+      "label": "Niveau de vie médian (métropole)",
+      "filters": {
+        "code": "FM",
+        "grandeur": "niveau_vie_median",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Inégalités",
+      "page": "menages.html",
+      "path": "ECO/series/M4_NIVEAU_VIE_1975-2024.csv",
+      "freq": "annuel",
+      "label": "Pauvreté à 60 % (métropole)",
+      "filters": {
+        "code": "FM",
+        "grandeur": "taux_pauvrete_seuil_60",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Inégalités",
+      "page": "menages.html",
+      "path": "ECO/series/M4_NIVEAU_VIE_1975-2024.csv",
+      "freq": "annuel",
+      "label": "Indice de Gini (métropole)",
+      "filters": {
+        "code": "FM",
+        "grandeur": "indice_gini",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Inégalités",
+      "page": "menages.html",
+      "path": "ECO/series/M4_NIVEAU_VIE_1975-2024.csv",
+      "freq": "annuel",
+      "label": "Rapport D9/D1 (métropole)",
+      "filters": {
+        "code": "FM",
+        "grandeur": "rapport_interdecile_D9_D1",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_COMPTE_APU_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Solde public",
+      "filters": {
+        "code": "S13",
+        "grandeur": "capacite_besoin_financement",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_COMPTE_APU_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Impôts courants sur revenu et patrimoine",
+      "filters": {
+        "code": "S13",
+        "grandeur": "impots_courants_revenu_patrimoine_recus",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_COMPTE_APU_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Cotisations sociales reçues",
+      "filters": {
+        "code": "S13",
+        "grandeur": "cotisations_sociales_recues",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_COMPTE_APU_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Prestations sociales versées",
+      "filters": {
+        "code": "S13",
+        "grandeur": "prestations_sociales_versees",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_COMPTE_APU_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Intérêts versés par les APU",
+      "filters": {
+        "code": "S13",
+        "grandeur": "interets_verses",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_COMPTE_APU_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Investissement brut des APU",
+      "filters": {
+        "code": "S13",
+        "grandeur": "investissement_brut",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "capital.html",
+      "path": "ECO/series/M7_DETTE_PUBLIQUE_1978-2024.csv",
+      "freq": "annuel",
+      "label": "Dette publique Maastricht",
+      "filters": {
+        "code": "S13",
+        "grandeur": "dette_brute_maastricht",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "capital.html",
+      "path": "ECO/series/M7_DETTE_PUBLIQUE_1978-2024.csv",
+      "freq": "annuel",
+      "label": "Dette publique / PIB",
+      "filters": {
+        "code": "S13",
+        "grandeur": "dette_brute_maastricht_part_pib",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Patrimoine et capital",
+      "page": "capital.html",
+      "path": "ECO/series/M7_PATRIMOINE_SECTEURS_1995-2025.csv",
+      "freq": "annuel",
+      "label": "Patrimoine net des ménages",
+      "filters": {
+        "code": "S14",
+        "grandeur": "patrimoine_net",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Monnaie et banques",
+      "page": "capital.html",
+      "path": "ECO/series/M7_CREDIT_ENCOURS_MENSUEL_1997-2026.csv",
+      "freq": "mensuel",
+      "label": "Encours de crédit aux ménages",
+      "filters": {
+        "code": "FR",
+        "grandeur": "encours_credits_menages",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Monnaie et banques",
+      "page": "capital.html",
+      "path": "ECO/series/M7_CREDIT_ENCOURS_MENSUEL_1997-2026.csv",
+      "freq": "mensuel",
+      "label": "Encours de crédit aux entreprises non financières",
+      "filters": {
+        "code": "FR",
+        "grandeur": "encours_credits_societes_non_financieres",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Production",
+      "page": "branches.html",
+      "path": "ECO/series/M2_COMPTES_BRANCHES_A17_VUES_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Production totale",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "production",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Production",
+      "page": "branches.html",
+      "path": "ECO/series/M2_COMPTES_BRANCHES_A17_VUES_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Consommations intermédiaires",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "consommation_intermediaire",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Production",
+      "page": "branches.html",
+      "path": "ECO/series/M2_COMPTES_BRANCHES_A17_VUES_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Valeur ajoutée totale",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "valeur_ajoutee",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Patrimoine et capital",
+      "page": "capital.html",
+      "path": "ECO/series/M7_FBCF_A21_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Investissement (FBCF)",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "formation_brute_capital_fixe",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Commerce extérieur",
+      "page": "commerce.html",
+      "path": "ECO/series/M2_ECHANGES_PRODUITS_A17_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Exportations de biens et services",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "exportations",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Commerce extérieur",
+      "page": "commerce.html",
+      "path": "ECO/series/M2_ECHANGES_PRODUITS_A17_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Importations de biens et services",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "importations",
+        "vue": "courant"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "INSEE",
+      "url": "https://catalogue-donnees.insee.fr/",
+      "scope": "Comptes nationaux, démographie, prix, entreprises, emploi",
+      "method": "Mélodi / BDM"
+    },
+    {
+      "name": "Banque de France",
+      "url": "https://webstat.banque-france.fr/",
+      "scope": "Monnaie, crédit, balance des paiements",
+      "method": "Webstat"
+    },
+    {
+      "name": "BCE",
+      "url": "https://data.ecb.europa.eu/",
+      "scope": "Taux, monnaie, finance",
+      "method": "SDMX"
+    },
+    {
+      "name": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/databrowser/",
+      "scope": "Statistiques harmonisées européennes",
+      "method": "SDMX / API"
+    },
+    {
+      "name": "DARES",
+      "url": "https://dares.travail-emploi.gouv.fr/",
+      "scope": "Travail, emploi, salaires",
+      "method": "Fichiers / catalogue"
+    },
+    {
+      "name": "DREES",
+      "url": "https://data.drees.solidarites-sante.gouv.fr/",
+      "scope": "Santé et protection sociale",
+      "method": "Catalogue"
+    },
+    {
+      "name": "SDES",
+      "url": "https://www.statistiques.developpement-durable.gouv.fr/",
+      "scope": "Énergie, environnement, transport, logement",
+      "method": "Catalogue"
+    },
+    {
+      "name": "Douanes",
+      "url": "https://www.douane.gouv.fr/",
+      "scope": "Commerce de marchandises",
+      "method": "Fichiers"
+    },
+    {
+      "name": "DGFiP",
+      "url": "https://www.impots.gouv.fr/",
+      "scope": "Fiscalité et comptes locaux",
+      "method": "Fichiers"
+    },
+    {
+      "name": "Agreste",
+      "url": "https://agreste.agriculture.gouv.fr/",
+      "scope": "Agriculture et alimentation",
+      "method": "Catalogue"
+    },
+    {
+      "name": "RTE",
+      "url": "https://www.rte-france.com/",
+      "scope": "Électricité",
+      "method": "Catalogue"
+    },
+    {
+      "name": "OCDE",
+      "url": "https://data-explorer.oecd.org/",
+      "scope": "Comparaisons internationales",
+      "method": "SDMX"
+    },
+    {
+      "name": "Banque mondiale",
+      "url": "https://data.worldbank.org/",
+      "scope": "Développement et économie mondiale",
+      "method": "API"
+    },
+    {
+      "name": "FMI",
+      "url": "https://data.imf.org/",
+      "scope": "Macroéconomie et finance internationale",
+      "method": "Catalogue"
+    },
+    {
+      "name": "BIS / BRI",
+      "url": "https://data.bis.org/",
+      "scope": "Banques, crédit, taux",
+      "method": "SDMX"
+    },
+    {
+      "name": "ONU",
+      "url": "https://data.un.org/",
+      "scope": "Statistiques mondiales",
+      "method": "Catalogue"
+    },
+    {
+      "name": "ILOSTAT",
+      "url": "https://ilostat.ilo.org/",
+      "scope": "Travail international",
+      "method": "Catalogue"
+    },
+    {
+      "name": "FAOSTAT",
+      "url": "https://www.fao.org/faostat/",
+      "scope": "Agriculture et alimentation",
+      "method": "Catalogue"
+    },
+    {
+      "name": "data.gouv.fr",
+      "url": "https://www.data.gouv.fr/",
+      "scope": "Inventaire des publications administratives",
+      "method": "API catalogue"
+    }
+  ]
+}
