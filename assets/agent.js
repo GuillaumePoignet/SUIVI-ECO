@@ -108,6 +108,17 @@ async function appeler(corps){
 
 const $a=id=>document.getElementById(id);
 
+/* Le modele ecrit parfois du markdown : les **gras** deviennent du gras, les
+   # de titre disparaissent. Construit en noeuds DOM, jamais en HTML. */
+function afficher(el,texte){
+ el.replaceChildren();
+ const t=String(texte).replace(/^#+\s*/gm,'');
+ for(const part of t.split(/(\*\*[^*\n]+\*\*)/)){
+  if(/^\*\*[^*\n]+\*\*$/.test(part))el.append(n('strong',part.slice(2,-2)));
+  else if(part)el.append(document.createTextNode(part));
+ }
+}
+
 async function demander(){
  if(A.occupe)return;
  const q=$a('agQuestion').value.trim();
@@ -128,7 +139,7 @@ async function demander(){
    A.messages.push({role:'assistant',content:j.content});
    const textes=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
    const appels=(j.content||[]).filter(b=>b.type==='tool_use');
-   if(!appels.length||j.stop_reason!=='tool_use'){rep.textContent=textes||'(réponse vide)';break;}
+   if(!appels.length||j.stop_reason!=='tool_use'){afficher(rep,textes||'(réponse vide)');break;}
    const res=[];
    for(const c of appels){
     const i=c.input||{};
@@ -137,7 +148,7 @@ async function demander(){
     res.push({type:'tool_result',tool_use_id:c.id,content:String(contenu)});
    }
    A.messages.push({role:'user',content:res});
-   if(tour===MAX_TOURS-1)rep.textContent=(textes?textes+'\n\n':'')+'(Arrêté après '+MAX_TOURS+' étapes : précise la question.)';
+   if(tour===MAX_TOURS-1)afficher(rep,(textes?textes+'\n\n':'')+'(Arrêté après '+MAX_TOURS+' étapes : précise la question.)');
   }
   $a('agEtat').textContent='';
  }catch(e){rep.textContent='Échec : '+e.message;$a('agEtat').textContent='';A.messages=A.messages.slice(0,avant);}
