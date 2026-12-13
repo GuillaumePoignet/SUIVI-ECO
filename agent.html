@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>&Eacute;conomie fran&ccedil;aise &mdash; Agent Eco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/commun.css?v=20261213c">
+</head>
+<body>
+<noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
+<script src="assets/commun.js?v=20261213c"></script>
+<script src="assets/ui.js?v=20261213c"></script>
+<script>
+pageRubrique({
+ "id": "agent",
+ "titre": "Agent Eco",
+ "sous": "Pose une question sur l’économie : l’agent cherche dans tout le dépôt, lit les fichiers utiles et répond en citant chaque chiffre avec sa source.",
+ "fichiers": {},
+ "panneaux": [
+  {
+   "type": "texte",
+   "titre": "Comment travaille l’agent",
+   "chapeau": "L’agent est l’IA Claude d’Anthropic, appelée depuis ce navigateur avec ta clé d’API. Il est réservé au propriétaire du dépôt.",
+   "definitions": [
+    [
+     "Ce qu’il lit",
+     "Le catalogue du dépôt, puis les fichiers de séries, les notes, les études et le plan, à sa demande, avec ta clé GitHub. La liste des fichiers lus s’affiche sous chaque réponse."
+    ],
+    [
+     "Ce qu’il s’interdit",
+     "Donner un chiffre qu’il n’a pas lu au dépôt. Chaque chiffre porte son fichier, sa source et sa période ; ce qu’il calcule est marqué « calculé »."
+    ],
+    [
+     "Où partent les données",
+     "Tes questions et les extraits lus partent chez Anthropic, société américaine. Ta clé reste dans ce navigateur."
+    ],
+    [
+     "Ce que ça coûte",
+     "Chaque question est facturée sur ton compte Anthropic selon le nombre de mots lus et écrits ; la consommation s’affiche en bas du panneau. Un plafond mensuel se fixe sur console.anthropic.com."
+    ]
+   ]
+  }
+ ]
+});
+</script>
+<script src="assets/agent.js?v=20261213c"></script>
+</body>
+</html>
