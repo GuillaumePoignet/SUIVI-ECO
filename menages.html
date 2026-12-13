@@ -8,17 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20260808c">
+<link rel="stylesheet" href="assets/commun.css?v=20261213a">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20260808c"></script>
-<script src="assets/ui.js?v=20260808c"></script>
+<script src="assets/commun.js?v=20261213a"></script>
+<script src="assets/ui.js?v=20261213a"></script>
 <script>
 pageRubrique({
   id:'menages',
-  titre:'M\u00e9nages',
-  sous:'Les revenus, la consommation, l\u2019\u00e9pargne et le niveau de vie des m\u00e9nages, lus tels quels dans les fichiers du socle.',
+  titre:'Ménages',
+  sous:'Les revenus, la consommation, l’épargne et le niveau de vie des ménages, lus tels quels dans les fichiers du socle.',
   fichiers:{
     axesCoicop:'ECO/series/M4_FONCTIONS_COICOP.csv',
     axesPcs:'ECO/series/M4_PCS.csv',
@@ -32,26 +32,29 @@ pageRubrique({
     {type:'cartes',prefs:[
       {fichier:'compte',motif:'revenu_disponible_brut',et:'Revenu disponible brut'},
       {fichier:'compte',motif:'depense_consommation',et:'Consommation'},
-      {fichier:'compte',motif:'epargne',et:'\u00c9pargne brute'},
-      {fichier:'niveau',motif:'niveau_vie_median',et:'Niveau de vie m\u00e9dian'}
+      {fichier:'compte',motif:'epargne',et:'Épargne brute'},
+      {fichier:'niveau',motif:'niveau_vie_median',et:'Niveau de vie médian'}
     ]},
+    {type:'multi',fichier:'compte',champ:'grandeur',debut:1949,uniteY:'en milliards d’euros courants',valeurs:['revenu_disponible_brut','depense_consommation_finale','epargne_brute'],libelles:{revenu_disponible_brut:'Revenu disponible brut',depense_consommation_finale:'Dépense de consommation',epargne_brute:'Épargne brute'},titre:'Revenu, consommation et épargne des ménages, 1949-2024',quoi:'Les trois grandeurs du compte qui se lisent ensemble : ce que les ménages ont pour vivre, ce qu’ils dépensent et ce qu’ils mettent de côté. Prix courants.'},
+    {type:'texte',titre:'Définitions : revenu disponible, épargne, niveau de vie',chapeau:'Le compte des ménages et le niveau de vie ne mesurent pas la même chose : le premier additionne tous les ménages du pays, le second regarde comment le revenu se répartit entre eux.',definitions:[['Revenu disponible brut','Ce qui reste aux ménages pour consommer et épargner : les revenus d’activité et du patrimoine, plus les prestations sociales reçues, moins les impôts sur le revenu et le patrimoine et les cotisations versés.'],['Dépense de consommation finale','Ce que les ménages paient eux-mêmes pour leurs achats de biens et de services. Elle ne compte pas ce que la collectivité finance pour eux — soins remboursés, école —, que la consommation « effective » ajoute.'],['Épargne brute','Le revenu disponible qui n’est pas consommé, après prise en compte des droits à pension. Elle finance d’abord l’achat de logements, puis les placements.'],['Niveau de vie','Le revenu disponible d’un ménage divisé par son nombre d’unités de consommation : 1 pour le premier adulte, 0,5 pour chaque autre personne de 14 ans ou plus, 0,3 pour chaque enfant de moins de 14 ans. Il permet de comparer des ménages de tailles différentes.'],['Médiane et déciles','La médiane partage la population en deux moitiés : l’une vit avec moins, l’autre avec plus. Le premier décile est le niveau de vie sous lequel vivent les 10 % les plus modestes ; le neuvième, celui au-dessus duquel vivent les 10 % les plus aisés.'],['Taux de pauvreté','La part des personnes dont le niveau de vie est inférieur à 60 % de la médiane, le seuil de référence en Europe. Le fichier donne aussi le seuil à 50 %.'],['Indice de Gini','Une mesure des inégalités entre 0 et 1 : 0 si tout le monde a le même niveau de vie, 1 si une seule personne a tout.']]},
     {type:'classement',fichier:'conso',prefMotif:'',
-     titre:'Consommation des m\u00e9nages par fonction, 1949-2025',
-     quoi:'Les fonctions de consommation class\u00e9es \u00e0 l\u2019ann\u00e9e choisie, selon la nomenclature du d\u00e9p\u00f4t. La part est un simple rapport \u00e0 la somme des fonctions affich\u00e9es.'},
+     titre:'Consommation des ménages par fonction, 1949-2025',
+     quoi:'Les fonctions de consommation classées à l’année choisie, selon la nomenclature du dépôt. La part est un simple rapport à la somme des fonctions affichées.'},
     {type:'explorer',fichier:'compte',prefMotif:'revenu_disponible_brut',
-     titre:'Compte des m\u00e9nages, 1949-2024',
-     quoi:'Revenus, transferts, consommation et \u00e9pargne dans le temps : dix-sept grandeurs depuis 1949.'},
+     titre:'Compte des ménages, 1949-2024',
+     quoi:'Revenus, transferts, consommation et épargne dans le temps : dix-sept grandeurs depuis 1949.'},
+    {type:'multi',fichier:'niveau',champ:'grandeur',debut:1975,uniteY:'en euros par an',valeurs:['niveau_vie_decile_1','niveau_vie_median','niveau_vie_decile_9'],libelles:{niveau_vie_decile_1:'10 % les plus modestes (1er décile)',niveau_vie_median:'Médiane',niveau_vie_decile_9:'10 % les plus aisés (9e décile)'},titre:'Le bas, le milieu et le haut de l’échelle des niveaux de vie, 1975-2024',quoi:'Le premier décile, la médiane et le neuvième décile sur un même graphique : l’écart entre les courbes est l’inégalité. France métropolitaine ; l’en-tête du fichier précise la base des euros.'},
     {type:'explorer',fichier:'niveau',prefMotif:'niveau_vie_median',
-     titre:'Niveau de vie et in\u00e9galit\u00e9s, 1975-2024',
-     quoi:'M\u00e9diane, d\u00e9ciles, indice de Gini et taux de pauvret\u00e9, tels que le fichier les porte, depuis 1975.'},
+     titre:'Niveau de vie et inégalités, 1975-2024',
+     quoi:'Médiane, déciles, indice de Gini et taux de pauvreté, tels que le fichier les porte, depuis 1975.'},
     {type:'explorer',fichier:'niveauPcs',prefMotif:'niveau_vie_median',
-     titre:'Niveau de vie par cat\u00e9gorie sociale, 1996-2024',
-     quoi:'Les m\u00eames indicateurs, d\u00e9coup\u00e9s par cat\u00e9gorie socioprofessionnelle depuis 1996.'}
+     titre:'Niveau de vie par catégorie sociale, 1996-2024',
+     quoi:'Les mêmes indicateurs, découpés par catégorie socioprofessionnelle depuis 1996.'}
   ],
   reserves:[
-    'Le compte des m\u00e9nages et le niveau de vie ne couvrent pas le m\u00eame champ : le second porte sur la France m\u00e9tropolitaine et les personnes en m\u00e9nage ordinaire, et ne se compare donc pas au compte.',
-    'Les cinq cat\u00e9gories sociales ne se somment pas \u00e0 un ensemble : la source publie un agr\u00e9g\u00e9 suppl\u00e9mentaire dont la d\u00e9finition n\u2019a pas pu \u00eatre \u00e9tablie, et le d\u00e9p\u00f4t ne l\u2019a pas grav\u00e9.',
-    'Les d\u00e9coupes \u2014 fonctions de consommation, cat\u00e9gories sociales \u2014 suivent les tables d\u2019axes du d\u00e9p\u00f4t, visibles dans \u00ab Sources et contr\u00f4les \u00bb.'
+    'Le compte des ménages et le niveau de vie ne couvrent pas le même champ : le second porte sur la France métropolitaine et les personnes en ménage ordinaire, et ne se compare donc pas au compte.',
+    'Les cinq catégories sociales ne se somment pas à un ensemble : la source publie un agrégé supplémentaire dont la définition n’a pas pu être établie, et le dépôt ne l’a pas gravé.',
+    'Les découpes — fonctions de consommation, catégories sociales — suivent les tables d’axes du dépôt, visibles dans « Sources et contrôles ».'
   ]
 });
 </script>
