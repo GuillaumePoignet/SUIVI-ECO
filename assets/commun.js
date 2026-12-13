@@ -9,18 +9,21 @@
 
 const DEPOT='GuillaumePoignet/DEPOT-AGENT-ECO';
 const AUJ=new Date().toISOString().slice(0,10);
+/* Menu MECE (PLAN.md, 13/12/2026) : une entrée par module. Le quatrième
+   élément liste les sections d'une entrée, quand une page trop lourde a été
+   séparée : la section appartient à son module, elle n'a pas d'entrée. */
 const NAV=[
   ['vue-densemble','Vue d’ensemble','vue-densemble.html'],
-  ['branches','Production par branche','branches.html'],
-  ['population','Population & territoire','population.html'],
-  ['communes','Communes','communes.html'],
+  ['branches','Production et branches','branches.html'],
+  ['population','Population et territoires','population.html',[['population','Population et emploi','population.html'],['communes','Communes','communes.html']]],
   ['menages','Ménages','menages.html'],
-  ['commerce','Commerce extérieur','commerce.html'],
+  ['commerce','Échanges et pays','commerce.html'],
   ['finances','Finances publiques','finances-publiques.html'],
-  ['capital','Capital & patrimoine','capital.html'],
-  ['dependances','Dépendances','dependances.html'],
-  ['monde','Monde & conjoncture','monde.html'],
-  ['notes','Notes & études','notes.html']
+  ['capital','Financement et dette','capital.html'],
+  ['monde','Monde','monde.html',[['monde','Conjoncture','monde.html'],['dependances','Dépendances','dependances.html']]],
+  ['services','Logement, social, éducation','services.html'],
+  ['environnement','Environnement et énergie','environnement.html'],
+  ['notes','Notes et études','notes.html']
 ];
 
 /* ---------- outils ---------- */
@@ -199,7 +202,7 @@ function axeDe(parsed){
 }
 /* Le monde entier est un total comme un autre : classe parmi les pays, il
    ecrasait le premier rang et faussait toutes les parts. */
-function estTotal(code,lib){return /^(TOT|TOTAL|ENS|_T|MONDE|WORLD|WLD)$/i.test(String(code))||/total|ensemble/i.test(String(lib||''));}
+function estTotal(code,lib){return /^(TOT|TOTAL|ENS|_T|MONDE|WORLD|WLD|G001)$/i.test(String(code))||/total|ensemble/i.test(String(lib||''));}
 /* Un axe peut etre une table unique (champ code) ou un jeu de tables, une par
    champ - code, code2, code3 - quand le fichier croise plusieurs nomenclatures. */
 function axePour(axe,champ){
