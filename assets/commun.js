@@ -10,17 +10,17 @@
 const DEPOT='GuillaumePoignet/DEPOT-AGENT-ECO';
 const AUJ=new Date().toISOString().slice(0,10);
 const NAV=[
-  ['vue-densemble','Vue d\u2019ensemble','vue-densemble.html'],
+  ['vue-densemble','Vue d’ensemble','vue-densemble.html'],
   ['branches','Production par branche','branches.html'],
   ['population','Population & territoire','population.html'],
   ['communes','Communes','communes.html'],
-  ['menages','M\u00e9nages','menages.html'],
-  ['commerce','Commerce ext\u00e9rieur','commerce.html'],
+  ['menages','Ménages','menages.html'],
+  ['commerce','Commerce extérieur','commerce.html'],
   ['finances','Finances publiques','finances-publiques.html'],
   ['capital','Capital & patrimoine','capital.html'],
-  ['dependances','D\u00e9pendances','dependances.html'],
+  ['dependances','Dépendances','dependances.html'],
   ['monde','Monde & conjoncture','monde.html'],
-  ['notes','Notes & \u00e9tudes','notes.html']
+  ['notes','Notes & études','notes.html']
 ];
 
 /* ---------- outils ---------- */
@@ -31,7 +31,7 @@ const nf0=new Intl.NumberFormat('fr-FR');
 const nf1=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const nf2=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const nf4=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4});
-const fmtPct=v=>(v>=0?'+':'\u2212')+nf1.format(Math.abs(v))+' %';
+const fmtPct=v=>(v>=0?'+':'−')+nf1.format(Math.abs(v))+' %';
 const ech=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const DATE_OK=/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const anneeFrac=iso=>{const p=iso.split('-').map(Number);return p[0]+((p[1]||1)-1)/12+((p[2]||1)-1)/365;};
@@ -66,12 +66,13 @@ function periodeX(t){
 /* Les noms de grandeurs viennent des fichiers, en minuscules et sans accents :
    on les rend presentables sans jamais en changer le sens. */
 const MOTS={pib:'PIB',ipc:'IPC',tva:'TVA',apu:'APU',fbcf:'FBCF',etp:'ETP',pct:'%',meur:'',eur:'euros',
-  etat:'\u00c9tat',menages:'m\u00e9nages',depot:'d\u00e9p\u00f4t',interet:'int\u00e9r\u00eat',salaries:'salari\u00e9s',reel:'r\u00e9el',reelle:'r\u00e9elle',energie:'\u00e9nergie','economie':'\u00e9conomie',societes:'soci\u00e9t\u00e9s','annee':'ann\u00e9e',
-  ca:'chiffre d\u2019affaires',bce:'BCE',oat:'OAT',hs2:'HS2',iso3:'ISO3',pcs:'PCS',coicop:'COICOP'};
+  etat:'État',menages:'ménages',depot:'dépôt',interet:'intérêt',salaries:'salariés',reel:'réel',reelle:'réelle',energie:'énergie','economie':'économie',societes:'sociétés','annee':'année',
+  ca:'chiffre d’affaires',bce:'BCE',oat:'OAT',hs2:'HS2',iso3:'ISO3',pcs:'PCS',coicop:'COICOP',
+  activite:'activité',agregat:'agrégat',ajoutee:'ajoutée',ajuste:'ajusté',capacite:'capacité',capacites:'capacités',chomage:'chômage',creance:'créance',creations:'créations',credit:'crédit',credits:'crédits',deces:'décès',decile:'décile',depense:'dépense',depots:'dépôts',duree:'durée',emission:'émission',epargne:'épargne',etablissements:'établissements',excedent:'excédent',exportes:'exportés',exterieure:'extérieure',exterieur:'extérieur',facilite:'facilité',financiere:'financière',financieres:'financières',importes:'importés',impots:'impôts',imputees:'imputées',interdecile:'interdécile',interets:'intérêts',interieur:'intérieur',intermediaire:'intermédiaire',intermediaires:'intermédiaires',legales:'légales',manufactures:'manufacturés',matiere:'matière',matieres:'matières',median:'médian',miniere:'minière',numeraire:'numéraire',pauvrete:'pauvreté',pondere:'pondéré',pret:'prêt',propriete:'propriété',recues:'reçues',recus:'reçus',region:'région',regions:'régions',remuneration:'rémunération',remunerations:'rémunérations',renovation:'rénovation',residences:'résidences',salarie:'salarié',travaillees:'travaillées',unites:'unités',versees:'versées',verses:'versés',categorie:'catégorie',categories:'catégories',securite:'sécurité',fiscalite:'fiscalité',periode:'période',generale:'générale',depenses:'dépenses',ppa:'PPA',cvs:'CVS',gini:'Gini',mfn:'NPF',vie:'de vie'};
 
 /* Les codes de periode des fichiers - 2026-M08, 2026-T2 - sont faits pour les
    machines. On les ecrit en francais partout ou un lecteur les voit. */
-const MOIS=['janvier','f\u00e9vrier','mars','avril','mai','juin','juillet','ao\u00fbt','septembre','octobre','novembre','d\u00e9cembre'];
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 /* Une etiquette isolee prend la majuscule ; dans une phrase - « vs juillet
    2026 » - on garde la minuscule, d'ou deux fonctions. */
 function majDebut(s){s=String(s||'');return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
@@ -94,26 +95,38 @@ function pretty(g){
   return s?s.charAt(0).toUpperCase()+s.slice(1):s;
 }
 function fmtU(v,u){
-  if(v==null)return {court:'\u2014',exact:null};
+  if(v==null)return {court:'—',exact:null};
   const ul=String(u||'').toLowerCase();
   if(/meur|millions d/.test(ul)){
     /* Tout en milliards : deux unites pour une meme grandeur font hesiter le
        lecteur sans rien lui apprendre. */
-    if(Math.abs(v)>=1000)return {court:nf1.format(v/1000)+' Md\u20ac',exact:null};
-    return {court:nf2.format(v/1000)+' Md\u20ac',exact:null};
+    if(Math.abs(v)>=1000)return {court:nf1.format(v/1000)+' Md€',exact:null};
+    return {court:nf2.format(v/1000)+' Md€',exact:null};
   }
   if(/pct|%/.test(ul))return {court:(Math.abs(v)<10?nf2:nf1).format(v)+' %',exact:null};
   if(/millier/.test(ul))return {court:nf0.format(Math.round(v))+' milliers',exact:null};
+  if(/^euros?$|^eur$/.test(ul)&&Math.abs(v)>=1e6){
+    /* Un montant en euros d'un fichier de douane - 4 043 267 150 - se lit mal
+       ecrit en entier : on l'ecrit en millions ou milliards, sans l'arrondir
+       au-dela de ce que l'unite affichee permet. */
+    if(Math.abs(v)>=1e9)return {court:nf1.format(v/1e9)+' Md€',exact:null};
+    return {court:nf0.format(Math.round(v/1e6))+' M€',exact:null};
+  }
+  if(/^usd$/.test(ul)&&Math.abs(v)>=1e6){
+    if(Math.abs(v)>=1e9)return {court:nf1.format(v/1e9)+' Md$',exact:null};
+    return {court:nf0.format(Math.round(v/1e6))+' M$',exact:null};
+  }
   if(/^euros?$|^eur$/.test(ul)){
     /* Un cours de change inverse vaut moins qu'un euro : arrondir a l'unite
        affichait « 1 € » sur toute la courbe. On garde les decimales sous 100. */
-    if(Math.abs(v)>=100)return {court:nf0.format(Math.round(v))+' \u20ac',exact:null};
-    return {court:(Math.abs(v)>=1?nf2:nf4).format(v)+' \u20ac',exact:null};
+    if(Math.abs(v)>=100)return {court:nf0.format(Math.round(v))+' €',exact:null};
+    return {court:(Math.abs(v)>=1?nf2:nf4).format(v)+' €',exact:null};
   }
   const c=Math.abs(v)>=1000?nf0.format(Math.round(v)):(Math.abs(v)>=10?nf1.format(v):nf4.format(v));
   /* Une unite venue d'un fichier s'ecrit avec des tirets bas : on ne les montre
      jamais a l'ecran, sans majuscule puisqu'elle suit un nombre. */
-  const uu=u?String(u).replace(/_/g,' ').trim():'';
+  const uu=u?String(u).replace(/_/g,' ').replace(/\bEUR\b/g,'€').replace(/\bUSD\b/g,'$').trim()
+    .split(' ').map(w=>{const k=w.toLowerCase();return MOTS[k]?MOTS[k]:w;}).join(' '):'';
   return {court:c+(uu?' '+uu:''),exact:null};
 }
 
@@ -161,7 +174,9 @@ function parseLong(txt){
     obs.push({t,x,v,c:co});
     for(const cc of catsAll){const vv=co[cc];if(!seen[cc][vv]){seen[cc][vv]=1;vals[cc].push(vv);}}
   }
-  const facettes=catsAll.filter(cc=>cc!=='unite'&&cc!=='libelle'&&vals[cc].length>1);
+  /* Une colonne de note de la source - secret statistique, valeur provisoire -
+     qualifie un chiffre, elle ne se choisit pas : ce n'est pas une facette. */
+  const facettes=catsAll.filter(cc=>cc!=='unite'&&cc!=='libelle'&&!/^(note|notes|statut|secret|flag)$/i.test(cc)&&vals[cc].length>1);
   return {type:'serie',head,obs,vals,facettes,libInterne};
 }
 function axeDe(parsed){
@@ -173,13 +188,18 @@ function axeDe(parsed){
   const iZ=head.indexOf('zone')>=0?head.indexOf('zone'):head.indexOf('pays');
   const m={};
   for(const r of rows){
-    let lib=r[iL];
+    /* Les tables de pays europeennes trainent des notes de perimetre - « incl.
+       German Democratic Republic 'DD' from 1991 » - utiles a la source, pas au
+       lecteur d'un classement : on les retire de l'affichage seulement. */
+    let lib=String(r[iL]||'').replace(/\s*\((incl\.|excl\.)[^)]*\)/g,'').trim();
     if(iZ>=0&&r[iZ]&&lib.toLowerCase().indexOf(String(r[iZ]).toLowerCase())<0)lib=lib+', '+r[iZ];
     m[r[iC]]=lib;
   }
   return m;
 }
-function estTotal(code,lib){return /^(TOT|TOTAL|ENS|_T)$/i.test(String(code))||/total|ensemble/i.test(String(lib||''));}
+/* Le monde entier est un total comme un autre : classe parmi les pays, il
+   ecrasait le premier rang et faussait toutes les parts. */
+function estTotal(code,lib){return /^(TOT|TOTAL|ENS|_T|MONDE|WORLD|WLD)$/i.test(String(code))||/total|ensemble/i.test(String(lib||''));}
 /* Un axe peut etre une table unique (champ code) ou un jeu de tables, une par
    champ - code, code2, code3 - quand le fichier croise plusieurs nomenclatures. */
 function axePour(axe,champ){
@@ -191,10 +211,34 @@ function libCode(s,axe,code,champ){
   const a=axePour(axe,champ);
   return (a&&a[code])||(s.libInterne&&s.libInterne[code])||code;
 }
+/* Le nom d'un choix : « code2 » ne dit rien au lecteur. Quand la colonne de
+   niveau voisine ne porte qu'une valeur - FAMILLE, PAYS, A38 - c'est elle qui
+   nomme le choix. */
+const NIVEAUX={FAMILLE:'Famille',PAYS:'Pays',A10:'Branche',A17:'Branche',A21:'Branche',A38:'Branche',A88:'Branche',BNS:'Branche',
+  REG:'Région',DEP:'Département',COM:'Commune',COICOP:'Fonction de consommation',SECTEUR:'Secteur',DEVISE:'Monnaie',
+  HS2:'Produit',HS4:'Produit',HS6:'Produit',CATENT:'Catégorie d’entreprise',FORME:'Forme d’entreprise',CHAMP:'Champ',
+  ZONE:'Zone',SEXE:'Sexe',AGE:'Âge',TAILLE:'Taille',TRANCHE:'Tranche d’effectif',PCS:'Catégorie sociale',STATUT:'Statut',
+  MATIERE:'Matière',PRODUIT:'Produit',INSTRUMENT:'Instrument',FONCTION:'Fonction',FOURNISSEUR:'Fournisseur et produit',CLIENT:'Client'};
+function libChamp(s,f){
+  const m=String(f).match(/^code(\d*)$/);
+  if(m){
+    const nv=s.vals&&s.vals['niveau'+m[1]];
+    if(nv&&nv.length===1){const k=String(nv[0]).toUpperCase();if(NIVEAUX[k])return NIVEAUX[k];}
+    return m[1]?'Poste':'Choix';
+  }
+  if(f==='grandeur')return 'Mesure';
+  if(f==='vue')return 'Vue';
+  if(/^niveau\d*$/.test(f))return 'Niveau de détail';
+  return pretty(f);
+}
+const VUES={courant:'En valeur',volume:'En volume',indice_prix:'En prix',brut:'Données brutes',cvs:'Corrigé des variations saisonnières',moyenne:'Moyenne de la période'};
 function libFacette(s,axe,champ,v){
+  if(champ==='vue'&&VUES[v])return VUES[v];
   if(!/^code\d*$/.test(champ))return pretty(v);
   const l=libCode(s,axe,v,champ);
-  return l===v?String(v):(l+' ('+v+')');
+  /* Sans table de libelles, un code fait de mots - Batteries_lithium - se lit
+     en mots ; un code court reste tel quel. */
+  return l===v?String(v).replace(/_/g,' '):(l+' ('+v+')');
 }
 function filtrer(s,choix){
   return s.obs.filter(o=>{for(const k in choix){const v=choix[k];if(v==null)continue;if(o.c[k]!==v)return false;}return true;});
@@ -265,5 +309,5 @@ function carteValeur(s,axe,motif,codeVoulu){
   let av=null;
   for(let i=pts.length-2;i>=0;i--){ if(pts[i].v!==der.v){av=pts[i];break;} }
   if(!av&&pts.length>1)av=pts[pts.length-2];
-  return {g,gMatched,t:der.t,v:der.v,prevT:av?av.t:null,prevV:av?av.v:null,u:uniteDe(rows),codeNote:notes.join(' \u00b7 ')};
+  return {g,gMatched,t:der.t,v:der.v,prevT:av?av.t:null,prevV:av?av.v:null,u:uniteDe(rows),codeNote:notes.join(' · ')};
 }

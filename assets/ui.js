@@ -45,7 +45,7 @@ function composantCourbe(host){
   const bloc=document.createElement('div');
   bloc.innerHTML='<div class="chartbox"><svg viewBox="0 0 1000 400" role="img"></svg><div class="tip" hidden></div></div>'+
     '<div class="explore"><div class="valSel" hidden></div>'+
-    '<div class="curseur"><label>Choisir une p\u00e9riode</label><input type="range" min="0" max="0" value="0" step="1">'+
+    '<div class="curseur"><label>Choisir une période</label><input type="range" min="0" max="0" value="0" step="1">'+
     '<span class="exp-an"></span></div></div>'+
     '<p class="metaC"></p>';
   host.appendChild(bloc);
@@ -70,11 +70,11 @@ function composantCourbe(host){
     if(valSel){
       /* Une unite bavarde - « devise par euro » - allongeait le cadre : on garde
          le nombre en grand et on renvoie l'unite sous le chiffre. */
-      const m=String(f.court).match(/^([\d\s.,\u2212-]+)\s*(.*)$/);
+      const m=String(f.court).match(/^([\d\s.,−-]+)\s*(.*)$/);
       const nb=m?m[1].trim():f.court, un=m?m[2]:'';
       valSel.innerHTML='<span class="p">'+ech(libPeriodeMaj(p.t))+'</span>'+
         '<span class="v">'+ech(nb)+(un&&un.length<=3?' '+ech(un):'')+'</span>'+
-        '<span class="l">'+ech([(un&&un.length>3?un:''),ctx.lib].filter(Boolean).join(' \u00b7 '))+'</span>';
+        '<span class="l">'+ech([(un&&un.length>3?un:''),ctx.lib].filter(Boolean).join(' · '))+'</span>';
       valSel.hidden=false;
     }
   }
@@ -83,17 +83,17 @@ function composantCourbe(host){
     /* L'unite se lit horizontalement, au-dessus de l'axe : un texte tourne se
        superposait aux graduations. */
     const u=String(ctx.u||'').toLowerCase();
-    let uy=ctx.uniteY||(/pct|%/.test(u)?'en %':(/meur|millions d/.test(u)?'en milliards d\u2019euros':
+    let uy=ctx.uniteY||(/pct|%/.test(u)?'en %':(/meur|millions d/.test(u)?'en milliards d’euros':
       (/millier/.test(u)?'en milliers':(/^euros?$|^eur$/.test(u)?'en euros':(ctx.u?pretty(ctx.u):'')))));
     if(ctx.uniteY)uy=ctx.uniteY;
-    if(/millions d\u2019euros/.test(uy))uy=uy.replace('millions','milliards');
+    if(/millions d’euros/.test(uy))uy=uy.replace('millions','milliards');
     if(uy){
       const ty=el('text',{x:6,y:gT-6,'font-size':12.5,fill:'var(--muet)','font-weight':600});
       ty.textContent=uy;svg.appendChild(ty);
     }
     /* Pas d'etiquette « annee » : l'axe horizontal d'une serie temporelle se
        comprend sans qu'on l'ecrive, et le mot se cognait aux graduations. */
-    if(ctx.uniteX&&ctx.uniteX!=='ann\u00e9e'){
+    if(ctx.uniteX&&ctx.uniteX!=='année'){
       const tx=el('text',{x:W-gR,y:H-2,'text-anchor':'end','font-size':12,fill:'var(--muet)','font-weight':600});
       tx.textContent=ctx.uniteX;svg.appendChild(tx);
     }
@@ -103,7 +103,11 @@ function composantCourbe(host){
     svg.innerHTML='';tip.hidden=true;pinL=null;pinC=null;
     if(pts.length<2){
       const t=el('text',{x:24,y:44,'font-size':13,fill:'#98A2B3'});
-      t.textContent='Pas assez de points pour tracer une courbe sur cette s\u00e9lection.';
+      if(pts.length===1){
+        const f=fmtU(pts[0].v,ctx.u);
+        t.setAttribute('font-size',15);t.setAttribute('fill','#26346B');
+        t.textContent=libPeriodeMaj(pts[0].t)+' : '+f.court+' — une seule date publiée pour cette sélection.';
+      }else t.textContent='Aucune valeur publiée pour cette sélection.';
       svg.appendChild(t);expAn.textContent='';expVal.textContent='';return;
     }
     const x0=pts[0].x,x1=pts[pts.length-1].x;
@@ -190,10 +194,28 @@ function selecteur(parent,labelTxt,values,labFn,val){
   const lab=document.createElement('label');
   lab.appendChild(document.createTextNode(labelTxt));
   const sel=document.createElement('select');
-  for(const v of values){
-    const o=document.createElement('option');o.value=v;o.textContent=labFn?labFn(v):v;sel.appendChild(o);
+  const tous=values.map(v=>({v:v,l:labFn?labFn(v):String(v)}));
+  function remplir(liste){
+    const cur=sel.value;sel.innerHTML='';
+    for(const x of liste){const o=document.createElement('option');o.value=x.v;o.textContent=x.l;sel.appendChild(o);}
+    if(liste.some(x=>String(x.v)===cur))sel.value=cur;
   }
+  remplir(tous);
   if(val!=null)sel.value=val;
+  /* Au-dela de 150 choix, un menu ne se parcourt plus : on le precede d'un
+     champ de recherche qui le filtre, sans rien retirer au fichier. */
+  if(tous.length>150){
+    const q=document.createElement('input');q.type='search';q.className='chercheSel';
+    q.style.cssText='font:500 13px "Public Sans",sans-serif;padding:8px 12px;border:1px solid var(--ligne);border-radius:9px;background:#fff;color:var(--encre);min-width:260px;max-width:420px;text-transform:none;letter-spacing:0;margin-bottom:6px';
+    q.placeholder='Chercher parmi '+nf0.format(tous.length)+' choix';
+    q.addEventListener('input',function(){
+      const m=q.value.trim().toLowerCase();
+      const liste=m?tous.filter(x=>x.l.toLowerCase().indexOf(m)>=0||String(x.v).toLowerCase().indexOf(m)>=0):tous;
+      remplir(liste);
+      if(liste.length&&String(liste[0].v)!==sel.value&&!liste.some(x=>String(x.v)===sel.value)){sel.value=liste[0].v;sel.dispatchEvent(new Event('change'));}
+    });
+    lab.appendChild(q);
+  }
   lab.appendChild(sel);parent.appendChild(lab);
   return sel;
 }
@@ -228,7 +250,7 @@ function pCartes(zone,cfg,D){
     if(r.prevV!=null&&r.v!=null&&r.prevV!==0){
       const pct=/pct|%/.test(String(r.u||'').toLowerCase());
       const dtxt=pct
-        ?(((r.v-r.prevV)>=0?'+':'\u2212')+nf2.format(Math.abs(r.v-r.prevV))+' pt vs '+libPeriode(r.prevT))
+        ?(((r.v-r.prevV)>=0?'+':'−')+nf2.format(Math.abs(r.v-r.prevV))+' pt vs '+libPeriode(r.prevT))
         :(fmtPct((r.v/r.prevV-1)*100)+' vs '+libPeriode(r.prevT));
       /* Vert pour une hausse, rouge pour une baisse : c'est le SENS de la
          variation, pas un jugement - une inflation qui monte s'affiche en vert. */
@@ -236,7 +258,7 @@ function pCartes(zone,cfg,D){
       ch='<span class="chip'+sens+'">'+ech(dtxt)+'</span>';
     }
     const et=r.gMatched&&pref.et?pref.et:pretty(r.g);
-    const qd=[pretty(r.g),libPeriode(r.t),r.codeNote,(f.exact||'')].filter(Boolean).join(' \u00b7 ');
+    const qd=[pretty(r.g),libPeriode(r.t),r.codeNote,(f.exact||'')].filter(Boolean).join(' · ');
     out.push('<div class="stat"><div class="et">'+ech(et)+'</div>'+
       '<div class="rang"><span class="va">'+ech(f.court)+'</span>'+ch+'</div>'+
       '<div class="qd">'+ech(qd)+'</div></div>');
@@ -246,53 +268,68 @@ function pCartes(zone,cfg,D){
 function pClassement(zone,cfg,D){
   const sh=panneauShell(zone,cfg.titre,cfg.quoi);
   const F=D[cfg.fichier];
-  if(!F||F.serie.type!=='serie'||F.serie.facettes.indexOf('code')<0){
-    sh.corps.innerHTML='<p class="note">Ce fichier ne porte pas d\u2019axe \u00ab code \u00bb \u00e0 classer.</p>';return;
+  /* Le champ classe : code par defaut, code2 quand le fichier croise deux
+     nomenclatures et qu'on veut classer la seconde - les pays d'une famille. */
+  const rang=cfg.rang||'code';
+  if(!F||F.serie.type!=='serie'||F.serie.facettes.indexOf(rang)<0){
+    sh.corps.innerHTML='<p class="note">Ce fichier ne porte pas d’axe « code » à classer.</p>';return;
   }
   const s=F.serie,axe=D.axeFor(cfg.fichier);
-  const choix=defautChoix(s,axe,(cfg.prefMotif||'').toLowerCase());delete choix.code;
+  const choix=defautChoix(s,axe,(cfg.prefMotif||'').toLowerCase());Object.assign(choix,cfg.defaut||{});delete choix[rang];
   const filt=document.createElement('div');filt.className='filtres';sh.corps.appendChild(filt);
   for(const f of s.facettes){
-    if(f==='code')continue;
+    if(f===rang)continue;
     /* Des boutons tant qu'ils restent lisibles : on voit tous les choix d'un
        coup, un menu deroulant les cache. */
     if(s.vals[f].length<=20){
-      boutons(sh.corps,pretty(f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f],v=>{choix[f]=v;majPeriodes();});
+      boutons(sh.corps,libChamp(s,f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f],v=>{choix[f]=v;majPeriodes();});
       continue;
     }
-    const sel=selecteur(filt,pretty(f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f]);
+    const sel=selecteur(filt,libChamp(s,f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f]);
     sel.addEventListener('change',()=>{choix[f]=sel.value;majPeriodes();});
   }
   const bas=document.createElement('div');
-  bas.innerHTML='<div class="explore"><label>Choisir une p\u00e9riode</label><input type="range" min="0" max="0" value="0" step="1"><span class="exp-an"></span></div><div class="cls"></div><p class="clsTot"></p><p class="metaC"></p>';
+  bas.innerHTML='<div class="explore"><label>Choisir une période</label><input type="range" min="0" max="0" value="0" step="1"><span class="exp-an"></span></div><div class="cls"></div><p class="clsTot"></p><p class="metaC"></p>';
   sh.corps.appendChild(bas);
   const slider=bas.querySelector('input'),expAn=bas.querySelector('.exp-an'),cls=bas.querySelector('.cls'),totEl=bas.querySelector('.clsTot'),meta=bas.querySelector('.metaC');
   let periodes=[];
   function majBarres(){
-    if(!periodes.length){cls.innerHTML='<p class="note">Aucune p\u00e9riode ne porte de valeur pour cette s\u00e9lection.</p>';totEl.textContent='';expAn.textContent='';meta.textContent='';return;}
+    if(!periodes.length){cls.innerHTML='<p class="note">Aucune période ne porte de valeur pour cette sélection.</p>';totEl.textContent='';expAn.textContent='';meta.textContent='';return;}
     const per=periodes[+slider.value];expAn.textContent=libPeriodeMaj(per.t);
-    const rows=filtrer(s,choix).filter(o=>o.t===per.t&&o.v!=null);
+    const rows=filtrer(s,choix).filter(o=>o.t===per.t&&o.v!=null&&(!cfg.valeurs||cfg.valeurs.indexOf(o.c[rang])>=0));
     const items=[],tots=[];
     for(const o of rows){
-      const lib=libCode(s,axe,o.c.code);
-      (estTotal(o.c.code,lib)?tots:items).push({code:o.c.code,lib,v:o.v,u:o.c.unite||''});
+      /* On peut classer des postes (codes) ou des grandeurs : les grandeurs se
+         nomment par la page ou se lisent en mots, jamais sous leur code. */
+      const lib=/^code\d*$/.test(rang)?libCode(s,axe,o.c[rang],rang):((cfg.libelles&&cfg.libelles[o.c[rang]])||pretty(o.c[rang]));
+      (estTotal(o.c[rang],lib)?tots:items).push({code:o.c[rang],lib,v:o.v,u:o.c.unite||''});
     }
     items.sort((a,b)=>b.v-a.v);
-    const somme=items.reduce((a,b)=>a+b.v,0);
+    /* La part se prend sur l'ensemble publie quand il existe - le monde pour
+       des pays -, sinon sur la somme des lignes affichees ; la phrase sous le
+       classement dit laquelle. */
+    const surEnsemble=tots.length>0&&tots[0].v;
+    const somme=surEnsemble?tots[0].v:items.reduce((a,b)=>a+b.v,0);
     const vmax=items.length?Math.max.apply(null,items.map(i=>Math.abs(i.v))):1;
     const cap=40,aff=items.slice(0,cap);
+    /* Une part n'a de sens que pour des montants qui s'additionnent : sur des
+       taux ou des indices, la somme des lignes ne mesure rien. */
+    const sansPart=cfg.sansPart||items.some(it=>/pct|%|indice|ratio/i.test(String(it.u)));
     cls.innerHTML=aff.map(function(it,i){
       const f=fmtU(it.v,it.u);
-      const part=somme?nf1.format(it.v/somme*100)+' %':'\u2014';
+      const part=(somme&&!sansPart)?nf1.format(it.v/somme*100)+' %':'—';
+      /* Sans libelle, un code compose - Chine_850760 - s'ecrit en mots et ne
+         se repete pas a cote de lui-meme. */
+      const sansLib=String(it.lib)===String(it.code)||!/^code\d*$/.test(rang);
       return '<div class="clsRow"><span class="rg">'+(i+1)+'</span>'+
-        '<span class="lb">'+ech(it.lib)+'<span class="cd">'+ech(it.code)+'</span></span>'+
+        '<span class="lb">'+ech(sansLib?String(it.lib).replace(/_/g,' '):it.lib)+(sansLib?'':'<span class="cd">'+ech(it.code)+'</span>')+'</span>'+
         '<span class="barre"><i style="width:'+Math.max(1,Math.abs(it.v)/(vmax||1)*100).toFixed(1)+'%"></i></span>'+
         '<span class="vl">'+ech(f.court)+'</span>'+
         '<span class="pt">'+part+'</span></div>';
     }).join('');
     totEl.textContent=tots.length?('Ensemble ('+tots.map(t=>t.lib).join(', ')+') : '+fmtU(tots[0].v,tots[0].u).court):'';
-    let m='La part rapporte chaque ligne \u00e0 la somme des lignes hors \u00ab ensemble \u00bb.';
-    if(items.length>cap)m=(items.length-cap)+' lignes suppl\u00e9mentaires non affich\u00e9es. '+m;
+    let m=sansPart?'Pas de part : ces valeurs ne s’additionnent pas.':(surEnsemble?('La part rapporte chaque ligne à l’ensemble publié ('+tots[0].lib+').'):'La part rapporte chaque ligne à la somme des lignes affichées.');
+    if(items.length>cap)m=(items.length-cap)+' lignes supplémentaires non affichées. '+m;
     meta.textContent=m;
   }
   function majPeriodes(){
@@ -310,13 +347,24 @@ function pClassement(zone,cfg,D){
   majPeriodes();
 }
 function pExplorer(zone,cfg,D){
-  const sh=panneauShell(zone,cfg.titre,cfg.quoi);
   const F=D[cfg.fichier];
+  /* Une courbe demande au moins trois dates. Sur un fichier qui n'en porte
+     qu'une ou deux - un recensement, une enquete d'une annee - on classe les
+     postes a la date choisie au lieu d'afficher un graphique vide. */
+  if(F&&F.serie.type==='serie'){
+    const nPer=new Set(F.serie.obs.map(o=>o.t)).size;
+    /* On classe la nomenclature la plus fournie du fichier - les 38 secteurs
+       plutot que les 4 tranches d'effectif -, les autres restent des choix. */
+    const codes=F.serie.facettes.filter(f=>/^code\d*$/.test(f)).sort((a,b)=>F.serie.vals[b].length-F.serie.vals[a].length);
+    if(nPer<=2&&codes.length)return pClassement(zone,Object.assign({},cfg,{rang:cfg.rang||codes[0]}),D);
+  }
+  const sh=panneauShell(zone,cfg.titre,cfg.quoi);
   if(!F||F.serie.type!=='serie'){
-    sh.corps.innerHTML='<p class="note">Ce fichier ne se lit pas comme une s\u00e9rie \u2014 voir Sources et contr\u00f4les.</p>';return;
+    sh.corps.innerHTML='<p class="note">Ce fichier ne se lit pas comme une série — voir Sources et contrôles.</p>';return;
   }
   const s=F.serie,axe=D.axeFor(cfg.fichier);
   const choix=defautChoix(s,axe,(cfg.prefMotif||'').toLowerCase());
+  Object.assign(choix,cfg.defaut||{});
   const filt=document.createElement('div');filt.className='filtres';sh.corps.appendChild(filt);
   const cc=composantCourbe(sh.corps);
   /* Une serie de deux siecles ecrase les vingt dernieres annees. On ouvre donc
@@ -337,25 +385,27 @@ function pExplorer(zone,cfg,D){
     const bits=[];
     if(choix.grandeur)bits.push(pretty(choix.grandeur));
     if(choix.code!=null)bits.push(libCode(s,axe,choix.code));
-    if(choix.vue&&s.vals.vue&&s.vals.vue.length>1)bits.push(choix.vue);
+    if(choix.vue&&s.vals.vue&&s.vals.vue.length>1)bits.push((typeof VUES!=='undefined'&&VUES[choix.vue])||choix.vue);
     const notes=[];
-    if(st.ecartes)notes.push(st.ecartes+' point(s) \u00e9cart\u00e9(s) : p\u00e9riode illisible ou valeur vide.');
-    if(cfg.inverse&&inverse)notes.push('Un divis\u00e9 par le taux publi\u00e9.');
-    if(grain==='an')notes.push('Vue annuelle : dernier point connu de chaque ann\u00e9e, sans moyenne.');
-    cc.maj(st.pts,{u,lib:bits.join(' \u00b7 '),uniteY:(cfg.inverse&&inverse)?(cfg.inverse.uniteY||''):null,meta:notes.join(' ')});
+    if(st.ecartes)notes.push(st.ecartes+' point(s) écarté(s) : période illisible ou valeur vide.');
+    if(cfg.inverse&&inverse)notes.push('Un divisé par le taux publié.');
+    if(grain==='an')notes.push('Vue annuelle : dernier point connu de chaque année, sans moyenne.');
+    cc.maj(st.pts,{u,lib:bits.join(' · '),uniteY:(cfg.inverse&&inverse)?(cfg.inverse.uniteY||''):null,meta:notes.join(' ')});
   }
   for(const f of s.facettes){
     if(s.vals[f].length<=20){
-      const bar=boutons(sh.corps,cfg.libelleChoix||'Afficher',s.vals[f],v=>libFacette(s,axe,f,v),choix[f],v=>{choix[f]=v;majTout();});
+      /* Une rangee de boutons par choix, chacune nommee : deux rangees « Afficher »
+         ne disaient pas laquelle choisit la mesure et laquelle la vue. */
+      const bar=boutons(sh.corps,cfg.libelleChoix||(f==='grandeur'?'Afficher':libChamp(s,f)),s.vals[f],v=>libFacette(s,axe,f,v),choix[f],v=>{choix[f]=v;majTout();});
       if(cc.bloc&&cc.bloc.parentNode)cc.bloc.parentNode.insertBefore(bar,cc.bloc);
       continue;
     }
-    const sel=selecteur(filt,pretty(f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f]);
+    const sel=selecteur(filt,libChamp(s,f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f]);
     sel.addEventListener('change',()=>{choix[f]=sel.value;majTout();});
   }
   if(cfg.granularite&&estInfraAnnuel(serieTemps(filtrer(s,choix)).pts)){
-    const g=[['Par an',('an')],['Par mois, derni\u00e8re ann\u00e9e','mois']];
-    const barG=boutons(sh.corps,'D\u00e9tail',g.map(x=>x[1]),v=>g.find(x=>x[1]===v)[0],'an',
+    const g=[['Par an',('an')],['Par mois, dernière année','mois']];
+    const barG=boutons(sh.corps,'Détail',g.map(x=>x[1]),v=>g.find(x=>x[1]===v)[0],'an',
       v=>{grain=v;majTout();});
     if(cc.bloc&&cc.bloc.parentNode)cc.bloc.parentNode.insertBefore(barG,cc.bloc);
   }
@@ -370,23 +420,23 @@ function pExplorer(zone,cfg,D){
 
 /* ---------- gabarit, sources, reserves, heures ---------- */
 function gabarit(config){
-  document.title='\u00c9conomie fran\u00e7aise \u2014 '+config.titre;
+  document.title='Économie française — '+config.titre;
   const ong=NAV.map(function(n){
     if(n[2])return '<a '+(n[0]===config.id?'class="actif" ':'')+'href="'+n[2]+'">'+ech(n[1])+'</a>';
-    return '<span title="\u00e0 venir">'+ech(n[1])+'</span>';
+    return '<span title="à venir">'+ech(n[1])+'</span>';
   }).join('');
   document.body.innerHTML=
   '<div id="auth" class="plein" hidden><form id="formAuth" class="carteAuth">'+
-    '<p class="eyebrow">SUIVI ECO</p><h1>\u00c9conomie fran\u00e7aise</h1>'+
-    '<p class="expli">Cette page lit le d\u00e9p\u00f4t priv\u00e9 depuis ce navigateur ; la cl\u00e9 ne sert qu\u2019\u00e0 appeler GitHub. Colle une cl\u00e9 d\u2019acc\u00e8s GitHub qui peut lire DEPOT-AGENT-ECO.</p>'+
-    '<label for="cle">Cl\u00e9 d\u2019acc\u00e8s GitHub</label>'+
+    '<p class="eyebrow">SUIVI ECO</p><h1>Économie française</h1>'+
+    '<p class="expli">Cette page lit le dépôt privé depuis ce navigateur ; la clé ne sert qu’à appeler GitHub. Colle une clé d’accès GitHub qui peut lire DEPOT-AGENT-ECO.</p>'+
+    '<label for="cle">Clé d’accès GitHub</label>'+
     '<div class="rangCle"><input id="cle" type="password" autocomplete="off" spellcheck="false"><button type="button" id="voirCle" class="lienbtn">afficher</button></div>'+
-    '<label class="case"><input type="checkbox" id="garder" checked> Garder la cl\u00e9 dans ce navigateur</label>'+
-    '<button type="submit" id="btnLire" class="btnPlein">Lire le d\u00e9p\u00f4t</button>'+
+    '<label class="case"><input type="checkbox" id="garder" checked> Garder la clé dans ce navigateur</label>'+
+    '<button type="submit" id="btnLire" class="btnPlein">Lire le dépôt</button>'+
     '<p id="erreurAuth" class="erreur" hidden></p></form></div>'+
   '<div id="app" hidden>'+
     '<header class="haut"><div class="haut-in">'+
-      '<a class="marque" href="index.html"><span class="pastille"></span>\u00c9conomie fran\u00e7aise</a>'+
+      '<a class="marque" href="index.html"><span class="pastille"></span>Économie française</a>'+
       '<nav class="onglets" aria-label="Rubriques">'+ong+'</nav>'+
 
     '</div></header>'+
@@ -395,12 +445,12 @@ function gabarit(config){
       '<h1>'+ech(config.titre)+'</h1><p class="sous">'+ech(config.sous||'')+'</p>'+
       '<p class="heures" id="heures"></p></section>'+
       '<div id="zone"></div>'+
-      '<section class="panneau"><div class="pan-tete"><div><h2>Sources et contr\u00f4les</h2>'+
-      '<p>Chaque fichier lu par la page, avec son en-t\u00eate complet : source, mill\u00e9sime, m\u00e9thode et contr\u00f4le chiffr\u00e9.</p></div></div>'+
+      '<section class="panneau"><div class="pan-tete"><div><h2>Sources et contrôles</h2>'+
+      '<p>Chaque fichier lu par la page, avec son en-tête complet : source, millésime, méthode et contrôle chiffré.</p></div></div>'+
       '<div id="srcList"></div></section>'+
-      '<footer><details class="reserves" open><summary>R\u00e9serves sur les donn\u00e9es</summary><ul id="listeReserves"></ul></details>'+
+      '<footer><details class="reserves" open><summary>Réserves sur les données</summary><ul id="listeReserves"></ul></details>'+
       '<p class="petit mono" id="piedInfos"></p>'+
-      '<p class="petit"><button class="lienbtn" id="btnCle">Changer de cl\u00e9</button></p></footer>'+
+      '<p class="petit"><button class="lienbtn" id="btnCle">Changer de clé</button></p></footer>'+
     '</div></div>';
 }
 function rendreSources(config,D){
@@ -408,25 +458,25 @@ function rendreSources(config,D){
   $('srcList').innerHTML=cles.map(function(k){
     const F=D[k];
     const md=/\.md$/i.test(config.fichiers[k]);
-    const tete=(F&&F.txt&&!md)?entete(F.txt):(md?'Document du d\u00e9p\u00f4t, affich\u00e9 en entier dans la page.':'');
-    return '<details class="src"><summary>'+ech(config.fichiers[k])+'</summary><pre>'+ech(tete||'(pas d\u2019en-t\u00eate dans ce fichier)')+'</pre></details>';
+    const tete=(F&&F.txt&&!md)?entete(F.txt):(md?'Document du dépôt, affiché en entier dans la page.':'');
+    return '<details class="src"><summary>'+ech(config.fichiers[k])+'</summary><pre>'+ech(tete||'(pas d’en-tête dans ce fichier)')+'</pre></details>';
   }).join('');
 }
 function rendreReserves(config){
   const base=[
-    'Les totaux, parts et \u00e9carts affich\u00e9s sont des sommes et rapports simples entre valeurs des fichiers, toujours \u00e9tiquet\u00e9s ; rien d\u2019autre n\u2019est recalcul\u00e9.',
-    'Quand une grandeur attendue manque \u00e0 l\u2019appel, la carte affiche la premi\u00e8re grandeur du fichier, sous son vrai nom, plut\u00f4t que d\u2019inventer.',
-    'Les en-t\u00eates complets des fichiers \u2014 sources, mill\u00e9simes, contr\u00f4les \u2014 sont dans le panneau \u00ab Sources et contr\u00f4les \u00bb.'
+    'Les totaux, parts et écarts affichés sont des sommes et rapports simples entre valeurs des fichiers, toujours étiquetés ; rien d’autre n’est recalculé.',
+    'Quand une grandeur attendue manque à l’appel, la carte affiche la première grandeur du fichier, sous son vrai nom, plutôt que d’inventer.',
+    'Les en-têtes complets des fichiers — sources, millésimes, contrôles — sont dans le panneau « Sources et contrôles ».'
   ].concat(config.reserves||[]);
   $('listeReserves').innerHTML=base.map(n=>'<li>'+ech(n)+'</li>').join('');
-  $('piedInfos').textContent='Lecture directe du d\u00e9p\u00f4t priv\u00e9 GuillaumePoignet/DEPOT-AGENT-ECO \u00b7 '+Object.keys(config.fichiers).length+' fichiers \u00b7 chaque chiffre garde sa source, sa date et son mill\u00e9sime';
+  $('piedInfos').textContent='Lecture directe du dépôt privé GuillaumePoignet/DEPOT-AGENT-ECO · '+Object.keys(config.fichiers).length+' fichiers · chaque chiffre garde sa source, sa date et son millésime';
 }
 function majHeures(){
-  const g=heureGravure?(dfPlein.format(heureGravure)+' \u00e0 '+fHM(heureGravure)):'date inconnue';
+  const g=heureGravure?(dfPlein.format(heureGravure)+' à '+fHM(heureGravure)):'date inconnue';
   const vieux=heureGravure?((Date.now()-heureGravure.getTime())>7*864e5):false;
-  let t='<span class="pt'+(vieux?' vieux':'')+'"></span>Donn\u00e9es grav\u00e9es le <b>'+ech(g)+'</b>';
-  if(heureLecture)t+=' \u00b7 relues \u00e0 '+fHM(heureLecture);
-  if(echecLecture)t+=' \u00b7 derni\u00e8re relecture en \u00e9chec';
+  let t='<span class="pt'+(vieux?' vieux':'')+'"></span>Données gravées le <b>'+ech(g)+'</b>';
+  if(heureLecture)t+=' · relues à '+fHM(heureLecture);
+  if(echecLecture)t+=' · dernière relecture en échec';
   $('heures').innerHTML=t;
 }
 
@@ -482,8 +532,8 @@ function pageRubrique(config){
     }catch(e){
       $('app').hidden=true;$('auth').hidden=false;
       const err=$('erreurAuth');err.hidden=false;
-      if(e.message==='AUTH')err.textContent='Cl\u00e9 refus\u00e9e par GitHub. V\u00e9rifie qu\u2019elle peut lire le d\u00e9p\u00f4t priv\u00e9 DEPOT-AGENT-ECO.';
-      else if(String(e.message).indexOf('ABSENT:')===0)err.textContent='Fichier introuvable au d\u00e9p\u00f4t : '+e.message.slice(7);
+      if(e.message==='AUTH')err.textContent='Clé refusée par GitHub. Vérifie qu’elle peut lire le dépôt privé DEPOT-AGENT-ECO.';
+      else if(String(e.message).indexOf('ABSENT:')===0)err.textContent='Fichier introuvable au dépôt : '+e.message.slice(7);
       else err.textContent='Lecture impossible : '+e.message;
     }
   }
@@ -503,12 +553,12 @@ function pageRubrique(config){
     const err=$('erreurAuth');
     if(v!==brut){
       err.hidden=false;
-      err.textContent='La cl\u00e9 coll\u00e9e contenait '+(brut.length-v.length)+' caract\u00e8re(s) invisible(s), retir\u00e9(s) automatiquement. Si la lecture \u00e9choue, recopie la cl\u00e9 depuis GitHub sans passer par un traitement de texte.';
+      err.textContent='La clé collée contenait '+(brut.length-v.length)+' caractère(s) invisible(s), retiré(s) automatiquement. Si la lecture échoue, recopie la clé depuis GitHub sans passer par un traitement de texte.';
     }
     ($('garder').checked?localStorage:sessionStorage).setItem('se_cle',v);
-    const b=$('btnLire');b.disabled=true;b.textContent='Lecture du d\u00e9p\u00f4t en cours';
+    const b=$('btnLire');b.disabled=true;b.textContent='Lecture du dépôt en cours';
     await demarrer();
-    b.disabled=false;b.textContent='Lire le d\u00e9p\u00f4t';
+    b.disabled=false;b.textContent='Lire le dépôt';
   });
   $('btnCle').addEventListener('click',function(){
     localStorage.removeItem('se_cle');sessionStorage.removeItem('se_cle');
@@ -568,7 +618,7 @@ function pColonne(zone,cfg,D){
   let iT=h.indexOf('annee');if(iT<0)iT=h.indexOf('periode');
   if(iT<0){sh.corps.innerHTML='<p class="note">Ce fichier ne porte pas de colonne de temps.</p>';return;}
   const cols=(cfg.colonnes||[]).filter(x=>h.indexOf(x.col)>=0);
-  if(!cols.length){sh.corps.innerHTML='<p class="note">Aucune des colonnes demand\u00e9es n\u2019existe dans ce fichier.</p>';return;}
+  if(!cols.length){sh.corps.innerHTML='<p class="note">Aucune des colonnes demandées n’existe dans ce fichier.</p>';return;}
   const filt=document.createElement('div');filt.className='filtres';sh.corps.appendChild(filt);
   const cc=composantCourbe(sh.corps);
   let choix=0,depuis=cfg.debut||null;
@@ -594,10 +644,10 @@ const COULEURS=['#26346B','#0F6B72','#A8231B','#5B3FA8','#C7891B','#5A6076'];
 function pMulti(zone,cfg,D){
   const sh=panneauShell(zone,cfg.titre,cfg.quoi);
   const F=D[cfg.fichier];
-  if(!F||F.serie.type!=='serie'){sh.corps.innerHTML='<p class="note">Ce fichier ne se lit pas comme une s\u00e9rie.</p>';return;}
+  if(!F||F.serie.type!=='serie'){sh.corps.innerHTML='<p class="note">Ce fichier ne se lit pas comme une série.</p>';return;}
   const s=F.serie,axe=D.axeFor(cfg.fichier),champ=cfg.champ||'grandeur';
   const valeurs=(cfg.valeurs||s.vals[champ]||[]).slice(0,6);
-  if(!valeurs.length){sh.corps.innerHTML='<p class="note">Rien \u00e0 superposer sur ce fichier.</p>';return;}
+  if(!valeurs.length){sh.corps.innerHTML='<p class="note">Rien à superposer sur ce fichier.</p>';return;}
   const fixe={};
   for(const f of s.facettes){
     if(f===champ)continue;
@@ -613,7 +663,7 @@ function pMulti(zone,cfg,D){
     const pts=serieTemps(rows).pts;
     if(pts.length)toutes.push({cle:v,lib:(cfg.libelles&&cfg.libelles[v])||libFacette(s,axe,champ,v),pts:pts,couleur:COULEURS[i%COULEURS.length]});
   });
-  if(!toutes.length){sh.corps.innerHTML='<p class="note">Aucune valeur sur cette s\u00e9lection.</p>';return;}
+  if(!toutes.length){sh.corps.innerHTML='<p class="note">Aucune valeur sur cette sélection.</p>';return;}
   /* Les boutons sont cumulatifs : on retire ou remet une courbe sans perdre les
      autres, et on ne peut pas toutes les eteindre. */
   const actives={};toutes.forEach(t=>{actives[t.cle]=true;});
@@ -639,7 +689,7 @@ function pMulti(zone,cfg,D){
   sh.corps.appendChild(box);
   const zoneC=document.createElement('div');zoneC.className='explore';
   zoneC.innerHTML='<div class="valSel multi" hidden></div>'+
-    '<div class="curseur"><label>Choisir une p\u00e9riode</label>'+
+    '<div class="curseur"><label>Choisir une période</label>'+
     '<input type="range" min="0" max="0" value="0" step="1"><span class="exp-an"></span></div>';
   sh.corps.appendChild(zoneC);
   const leg=document.createElement('div');leg.className='legende';sh.corps.appendChild(leg);
@@ -738,4 +788,3 @@ function pMulti(zone,cfg,D){
   curseur.addEventListener('input',majCadre);
   dessiner();
 }
-

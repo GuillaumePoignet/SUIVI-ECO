@@ -39,7 +39,7 @@ function cheminDe(e,pr){
 function composantCarte(host,fond,cle){
   const bloc=document.createElement('div');
   bloc.innerHTML='<div class="chartbox"><svg viewBox="0 0 1000 600" role="img"></svg><div class="tip" hidden></div></div>'+
-    '<div class="explore"><label>P\u00e9riode</label><input type="range" min="0" max="0" value="0" step="1"><span class="exp-an"></span><div class="exp-val"></div></div>'+
+    '<div class="explore"><label>Période</label><input type="range" min="0" max="0" value="0" step="1"><span class="exp-an"></span><div class="exp-val"></div></div>'+
     '<p class="metaC"></p>';
   host.appendChild(bloc);
   const box=bloc.querySelector('.chartbox'),svg=box.querySelector('svg'),tip=box.querySelector('.tip');
@@ -53,7 +53,7 @@ function composantCarte(host,fond,cle){
     const vals=[];for(const k in valeurs)if(valeurs[k]!=null)vals.push(valeurs[k]);
     if(!vals.length){
       const t=el('text',{x:24,y:44,'font-size':13,fill:'#98A2B3'});
-      t.textContent='Aucune valeur pour cette s\u00e9lection.';svg.appendChild(t);return;
+      t.textContent='Aucune valeur pour cette sélection.';svg.appendChild(t);return;
     }
     const mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
     const div=mn<0&&mx>0,pal=div?PAL_DIV:PAL_SEQ;
@@ -68,7 +68,7 @@ function composantCarte(host,fond,cle){
           stroke:'#fff','stroke-width':cl==='c'?0.4:0.6,'stroke-linejoin':'round'});
         p.style.cursor='pointer';
         const montrer=()=>{
-          const f=v==null?{court:'pas de donn\u00e9e'}:fmtU(v,unite);
+          const f=v==null?{court:'pas de donnée'}:fmtU(v,unite);
           tip.innerHTML='<div class="t">'+ech(e.n)+'</div><div class="r"><b>'+ech(f.court)+'</b>'+
             (f.exact?' ('+ech(f.exact)+')':'')+'</div><div class="r" style="opacity:.7">'+ech(e[cle])+'</div>';
           tip.hidden=false;
@@ -93,28 +93,39 @@ function composantCarte(host,fond,cle){
     // legende
     const lx=largeCarto+16,ly=505;
     const lg=el('g',{});svg.appendChild(lg);
+    /* Bornes en ecriture courte et dans l'unite du fichier : des montants en
+       euros ecrits en entier se chevauchaient sous les cases. */
+    const court=function(v){
+      if(/^eur$/i.test(String(unite||''))&&Math.abs(v)>=1e6)
+        return Math.abs(v)>=1e9?nf1.format(v/1e9)+' Md€':nf0.format(Math.round(v/1e6))+' M€';
+      return fmtU(v,unite).court;
+    };
+    const pas=118;
     pal.forEach(function(c,i){
-      lg.appendChild(el('rect',{x:lx+i*74,y:ly,width:70,height:11,fill:c,rx:2}));
-      const b=i===0?'moins de '+nfAuto(bornes[0]):(i===pal.length-1?nfAuto(bornes[bornes.length-1])+' et plus':nfAuto(bornes[i-1])+' \u00e0 '+nfAuto(bornes[i]));
-      const t=el('text',{x:lx+i*74,y:ly+25,'font-size':10,fill:'var(--muet)','font-family':'Public Sans'});
+      lg.appendChild(el('rect',{x:lx+i*pas,y:ly,width:pas-4,height:11,fill:c,rx:2}));
+      const b=i===0?'moins de '+court(bornes[0]):(i===pal.length-1?court(bornes[bornes.length-1])+' et plus':court(bornes[i-1])+' à '+court(bornes[i]));
+      const t=el('text',{x:lx+i*pas,y:ly+25,'font-size':10,fill:'var(--muet)','font-family':'Public Sans'});
       t.textContent=b;lg.appendChild(t);
     });
-    lg.appendChild(el('rect',{x:lx+pal.length*74+14,y:ly,width:22,height:11,fill:'#EEF1F6',rx:2}));
-    const t2=el('text',{x:lx+pal.length*74+42,y:ly+10,'font-size':10,fill:'var(--muet)','font-family':'Public Sans'});
-    t2.textContent='sans donn\u00e9e';lg.appendChild(t2);
+    lg.appendChild(el('rect',{x:lx+pal.length*pas+14,y:ly,width:22,height:11,fill:'#EEF1F6',rx:2}));
+    const t2=el('text',{x:lx+pal.length*pas+42,y:ly+10,'font-size':10,fill:'var(--muet)','font-family':'Public Sans'});
+    t2.textContent='sans donnée';lg.appendChild(t2);
     const t3=el('text',{x:lx,y:ly-8,'font-size':11,fill:'var(--texte)'});
-    t3.textContent=libelle+(div?' \u2014 \u00e9chelle centr\u00e9e sur z\u00e9ro':' \u2014 cinq classes de m\u00eame effectif');
+    t3.textContent=libelle+(div?' — échelle centrée sur zéro':' — cinq classes de même effectif');
     lg.appendChild(t3);
   }
   return {dessiner,slider,expAn,expVal,meta};
 }
 function pCarte(zone,cfg,D){
   const sh=panneauShell(zone,cfg.titre,cfg.quoi);
+  /* Le champ qui porte le territoire : code par defaut, code2 quand le fichier
+     croise une famille de produits (code) et des pays (code2). */
+  const geo=cfg.geo||'code';
   const fond=window[cfg.fond];
   const F=D[cfg.fichier];
-  if(!fond){sh.corps.innerHTML='<p class="note">Le fond de carte n\u2019est pas charg\u00e9 par cette page.</p>';return;}
-  if(!F||F.serie.type!=='serie'||F.serie.facettes.indexOf('code')<0){
-    sh.corps.innerHTML='<p class="note">Ce fichier ne porte pas d\u2019axe \u00ab code \u00bb \u00e0 cartographier.</p>';return;}
+  if(!fond){sh.corps.innerHTML='<p class="note">Le fond de carte n’est pas chargé par cette page.</p>';return;}
+  if(!F||F.serie.type!=='serie'||F.serie.facettes.indexOf(geo)<0){
+    sh.corps.innerHTML='<p class="note">Ce fichier ne porte pas d’axe « code » à cartographier.</p>';return;}
   const s=F.serie,axe=D.axeFor(cfg.fichier),cle=cfg.cle||'c';
   const dansFond={};for(const e of fond.e)dansFond[e[cle]]=1;
   /* Choix par defaut : pour chaque facette autre que le code, retenir la valeur
@@ -122,7 +133,7 @@ function pCarte(zone,cfg,D){
      geographiques s'ouvre sur le mauvais et la carte reste vide. */
   const choix={};
   for(const f of s.facettes){
-    if(f==='code')continue;
+    if(f===geo)continue;
     const vs=s.vals[f];
     if(f==='grandeur'&&cfg.prefMotif){
       const m=vs.find(g=>String(g).toLowerCase().indexOf(String(cfg.prefMotif).toLowerCase())>=0);
@@ -133,14 +144,15 @@ function pCarte(zone,cfg,D){
       const essai={};for(const k in choix)essai[k]=choix[k];essai[f]=v;
       const vus={};let n=0;
       for(const o of s.obs){
-        if(o.v==null||!dansFond[o.c.code])continue;
+        if(o.v==null||!dansFond[o.c[geo]])continue;
         let ok=true;for(const k in essai)if(o.c[k]!==essai[k]){ok=false;break;}
-        if(ok&&!vus[o.c.code]){vus[o.c.code]=1;n++;}
+        if(ok&&!vus[o.c[geo]]){vus[o.c[geo]]=1;n++;}
       }
       if(n>bestN){bestN=n;best=v;}
     }
     choix[f]=best;
   }
+  Object.assign(choix,cfg.defaut||{});
   const filt=document.createElement('div');filt.className='filtres';sh.corps.appendChild(filt);
   const c=composantCarte(sh.corps,fond,cle);
   let periodes=[];
@@ -150,20 +162,20 @@ function pCarte(zone,cfg,D){
     const rows=filtrer(s,choix).filter(o=>o.t===per.t&&o.v!=null);
     const val={},hors=[];let unite='';
     for(const o of rows){
-      const cd=o.c.code;unite=unite||o.c.unite||'';
+      const cd=o.c[geo];unite=unite||o.c.unite||'';
       if(dansFond[cd])val[cd]=o.v;
-      else if(hors.indexOf(libCode(s,axe,cd))<0)hors.push(libCode(s,axe,cd));
+      else if(hors.indexOf(libCode(s,axe,cd,geo))<0)hors.push(libCode(s,axe,cd,geo));
     }
-    const lib=[choix.grandeur?pretty(choix.grandeur):'',libPeriode(per.t)].filter(Boolean).join(' \u00b7 ');
+    const lib=[choix.grandeur?pretty(choix.grandeur):'',libPeriode(per.t)].filter(Boolean).join(' · ');
     c.dessiner(val,unite,lib);
     const n=Object.keys(val).length;
-    c.expVal.innerHTML='<b>'+n+'</b> territoires color\u00e9s'+(hors.length?' \u00b7 '+hors.length+' code(s) sans contour \u00e0 cette \u00e9chelle':'');
-    c.meta.textContent=hors.length?('Non cartographi\u00e9s, faute de contour dans le fond : '+hors.slice(0,20).join(', ')+(hors.length>20?', et '+(hors.length-20)+' autres.':'')):'';
+    c.expVal.innerHTML='<b>'+n+'</b> territoires colorés'+(hors.length?' · '+hors.length+' code(s) sans contour à cette échelle':'');
+    c.meta.textContent=hors.length?('Non cartographiés, faute de contour dans le fond : '+hors.slice(0,20).join(', ')+(hors.length>20?', et '+(hors.length-20)+' autres.':'')):'';
   }
   function majPeriodes(){
     const cpt={},ord=[];
     for(const o of filtrer(s,choix)){
-      if(o.v==null||isNaN(o.x)||!dansFond[o.c.code])continue;
+      if(o.v==null||isNaN(o.x)||!dansFond[o.c[geo]])continue;
       if(!(o.t in cpt)){cpt[o.t]=0;ord.push({t:o.t,x:o.x});}
       cpt[o.t]++;
     }
@@ -177,12 +189,12 @@ function pCarte(zone,cfg,D){
     majCarte();
   }
   for(const f of s.facettes){
-    if(f==='code')continue;
+    if(f===geo)continue;
     if(s.vals[f].length<=20&&typeof boutons==='function'){
-      boutons(sh.corps,pretty(f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f],v=>{choix[f]=v;majPeriodes();});
+      boutons(sh.corps,libChamp(s,f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f],v=>{choix[f]=v;majPeriodes();});
       continue;
     }
-    const sel=selecteur(filt,pretty(f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f]);
+    const sel=selecteur(filt,libChamp(s,f),s.vals[f],v=>libFacette(s,axe,f,v),choix[f]);
     sel.addEventListener('change',()=>{choix[f]=sel.value;majPeriodes();});
   }
   c.slider.addEventListener('input',majCarte);

@@ -57,7 +57,7 @@ function pTable(zone,cfg,D){
     num[j]=t>0&&n/t>0.8;
   });
   const outils=document.createElement('div');outils.className='filtres';
-  outils.innerHTML='<label>Rechercher<input type="search" placeholder="un mot, un code\u2026" style="font:500 12.5px Public Sans,sans-serif;padding:7px 10px;border:1px solid var(--ligne);border-radius:9px;min-width:190px"></label>';
+  outils.innerHTML='<label>Rechercher<input type="search" placeholder="un mot, un code…" style="font:500 12.5px Public Sans,sans-serif;padding:7px 10px;border:1px solid var(--ligne);border-radius:9px;min-width:190px"></label>';
   sh.corps.appendChild(outils);
   const q=outils.querySelector('input');
   const hote=document.createElement('div');hote.style.overflowX='auto';sh.corps.appendChild(hote);
@@ -85,16 +85,20 @@ function pTable(zone,cfg,D){
       const lib=(cfg.entetes&&cfg.entetes[c])||pretty(c);
       h+='<th data-j="'+j+'" style="text-align:'+(num[j]?'right':'left')+';padding:7px 10px;border-bottom:1px solid var(--ligne);'+
          'cursor:pointer;font:600 11px Public Sans,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muet)">'+
-         ech(lib)+(tri===j?(sens>0?' \u2191':' \u2193'):'')+'</th>';
+         ech(lib)+(tri===j?(sens>0?' ↑':' ↓'):'')+'</th>';
     });
     h+='</tr></thead><tbody>';
     for(const x of vus){
       h+='<tr>';
       cols.forEach(function(c,j){
         const v=x[idx[j]];
-        const aff=num[j]&&nombreOuTexte(v)!=null?nfAuto(nombreOuTexte(v)):(v==null||v===''?'\u2014':v);
+        const aff=num[j]&&nombreOuTexte(v)!=null?nfAuto(nombreOuTexte(v)):(v==null||v===''?'—':v);
+        /* Un code d'alerte - offre_mondiale_concentree - est fait pour la
+           machine : on l'ecrit en mots, et une liste de codes aussi. */
+        const affT=(!num[j]&&typeof aff==='string'&&/[_|]/.test(aff)&&/^[a-z0-9]+(_[a-z0-9]+)*([;|] ?[a-z0-9]+(_[a-z0-9]+)*)*$/i.test(aff))
+          ?aff.split(/ ?[;|] ?/).map((x,k,a)=>{const t=pretty(x);return a.length>1?t.charAt(0).toLowerCase()+t.slice(1):t;}).join(', '):aff;
         h+='<td style="text-align:'+(num[j]?'right':'left')+';padding:6px 10px;border-bottom:1px solid var(--ligne2);'+
-           (num[j]?'font-family:Public Sans,sans-serif;white-space:nowrap':'')+'">'+ech(aff)+'</td>';
+           (num[j]?'font-family:Public Sans,sans-serif;white-space:nowrap':'')+'">'+ech(affT)+'</td>';
       });
       h+='</tr>';
     }
@@ -107,9 +111,9 @@ function pTable(zone,cfg,D){
         rendre();
       });
     });
-    pied.textContent=vus.length+' ligne(s) affich\u00e9e(s) sur '+r.length+
-      (r.length!==rows.length?(' filtr\u00e9e(s), '+rows.length+' au fichier'):'')+
-      (vus.length<r.length?' \u00b7 touche le bouton pour en voir plus':'');
+    pied.textContent=vus.length+' ligne(s) affichée(s) sur '+r.length+
+      (r.length!==rows.length?(' filtrée(s), '+rows.length+' au fichier'):'')+
+      (vus.length<r.length?' · touche le bouton pour en voir plus':'');
     plus.hidden=vus.length>=r.length;
   }
   const plus=document.createElement('button');plus.className='btnH';plus.textContent='Afficher 200 lignes de plus';
@@ -153,7 +157,7 @@ function markdownSimple(md){
 function pDoc(zone,cfg,D){
   const sh=panneauShell(zone,cfg.titre,cfg.quoi);
   const F=D[cfg.fichier];
-  if(!F||!F.txt){sh.corps.innerHTML='<p class="note">Document absent du d\u00e9p\u00f4t.</p>';return;}
+  if(!F||!F.txt){sh.corps.innerHTML='<p class="note">Document absent du dépôt.</p>';return;}
   const det=document.createElement('details');
   det.className='src';det.open=!!cfg.ouvert;
   det.innerHTML='<summary>'+ech(cfg.lien||'Lire le document')+'</summary><div style="margin-top:10px;max-width:78ch"></div>';
