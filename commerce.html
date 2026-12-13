@@ -26,6 +26,8 @@ pageRubrique({
     idePays:'ECO/series/M5_INVESTISSEMENT_DIRECT_PAYS.csv',
     axesPays:'ECO/series/M5_PAYS.csv',
     axesBdp:'ECO/series/M5_CODES_BDP.csv',
+    banquesPays:'ECO/series/M5_BANQUES_PAR_PAYS.csv',
+    axesBri:'ECO/series/M5_CODES_BRI.csv',
     axesHs2:'ECO/series/M2_PRODUITS_HS2.csv',
     echanges:'ECO/series/M5_ECHANGES_PAYS_1988-2025.csv',
     services:'ECO/series/M5_SERVICES_PAYS_2010-2025.csv',
@@ -35,7 +37,7 @@ pageRubrique({
     axesIso3:'ECO/series/M5_PAYS_ISO3.csv',
     dettePays:'ECO/series/M5_DETTE_PAR_PAYS_2001-2025.csv'
   },
-  axes:{idePays:['axesPays','axesBdp'],echanges:'axesPays',services:'axesPays',produits:'axesHs2',dettePays:'axesIso3'},
+  axes:{idePays:['axesPays','axesBdp'],banquesPays:['axesPays','axesBri'],echanges:'axesPays',services:'axesPays',produits:'axesHs2',dettePays:'axesIso3'},
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'echanges',motif:'exportations',code:'WORLD',et:'Exportations de marchandises'},
@@ -98,9 +100,18 @@ pageRubrique({
       {fichier:'idePays',motif:'revenus_id_recus',code:'WRL_REST',et:'Revenus reçus de l’étranger'},
       {fichier:'idePays',motif:'revenus_id_verses',code:'WRL_REST',et:'Revenus versés à l’étranger'}
     ]},
-    {type:'classement',fichier:'idePays',prefMotif:'id_france_dans_le_pays',rang:'code',defaut:{niveau:'PAYS'},titre:'Investissements directs avec chaque pays, 2013-2024',quoi:'Ce que les entreprises françaises ont investi dans chaque pays, ce que celles du pays ont investi en France, et les revenus qui en reviennent ou qui en partent. Le classement s’ouvre sur les pays ; le niveau « BDP » donne les zones (Union, hors Union, reste du monde). Les Pays-Bas et le Luxembourg reçoivent des investissements qui vont ailleurs ensuite.'}
+    {type:'classement',fichier:'idePays',prefMotif:'id_france_dans_le_pays',rang:'code',defaut:{niveau:'PAYS'},titre:'Investissements directs avec chaque pays, 2013-2024',quoi:'Ce que les entreprises françaises ont investi dans chaque pays, ce que celles du pays ont investi en France, et les revenus qui en reviennent ou qui en partent. Le classement s’ouvre sur les pays ; le niveau « BDP » donne les zones (Union, hors Union, reste du monde). Les Pays-Bas et le Luxembourg reçoivent des investissements qui vont ailleurs ensuite.'},
+    {type:'cartes',prefs:[
+      {fichier:'banquesPays',motif:'creances_des_banques_en_france',code:'5J',et:'Prêté à l’étranger par les banques en France'},
+      {fichier:'banquesPays',motif:'engagements_des_banques_en_france',code:'5J',et:'Dû à l’étranger par les banques en France'},
+      {fichier:'banquesPays',motif:'creances_sur_la_france',code:'5A',et:'Prêté à la France par les banques étrangères'},
+      {fichier:'banquesPays',motif:'engagements_envers_la_france',code:'5A',et:'Dû à la France par les banques étrangères'}
+    ]},
+    {type:'classement',fichier:'banquesPays',prefMotif:'creances_des_banques_en_france',rang:'code',defaut:{niveau:'PAYS'},titre:'Prêts bancaires croisés avec chaque pays, trimestriel, 1999-2026',quoi:'Ce que les banques situées en France détiennent sur chaque pays et lui doivent, et ce que les banques de chaque pays détiennent sur la France et lui doivent : prêts, dépôts, titres de dette, en milliards de dollars. Choisis la mesure et le trimestre.'},
+    {type:'multi',fichier:'banquesPays',champ:'code',debut:1999,fixe:{grandeur:'creances_des_banques_en_france',niveau:'PAYS'},uniteY:'en milliards de dollars',valeurs:['GB','US','DE','IT','JP','LU'],titre:'À qui prêtent les banques situées en France, 1999-2026',quoi:'Les créances des banques situées en France sur six grands partenaires. Le saut du début de 2018 est une rupture de déclaration, pas un mouvement : la BRI la chiffre à 1 150 milliards de dollars sur l’ensemble des pays.'}
   ],
   reserves:[
+    'Prêts bancaires croisés : la BRI rattache une banque au pays où elle est située, pas à sa nationalité, et compte les positions entre un siège et ses succursales à l’étranger. Les montants sont en dollars, comme la BRI les publie : une variation mêle mouvement réel et change. Les encours ont des ruptures (1 150 milliards de dollars au début de 2018 sur les créances des banques en France), listées dans l’en-tête du fichier. Côté banques étrangères, certains pays déclarants ne publient pas leurs positions pays par pays : la somme des pays reste sous le total.',
     'Qui détient la dette de qui : le pays du détenteur est celui du titulaire du compte, pas de l’épargnant final. Luxembourg, Irlande et îles Caïmans abritent des fonds dont les porteurs sont ailleurs. Seuls 24 pays déclarent la part publique des titres français qu’ils détiennent : la plus grande partie des détenteurs étrangers de la dette publique reste non identifiée.',
     'Le fond de carte est le Natural Earth au 110e millionième : il ne porte pas les micro-États ni la plupart des territoires ultramarins, et il ignore trois entités sans code ISO3 stable — Kosovo, Somaliland, Chypre du Nord. Environ 170 des 275 codes du fichier trouvent un contour ; les autres sont nommés sous la carte.',
     'La somme des pays ne refait pas le total monde des services : il manque le non alloué de la balance des paiements, environ 4,7 % des exportations en 2024. L’en-tête du fichier interdit de reconstituer le monde en sommant les pays.',
