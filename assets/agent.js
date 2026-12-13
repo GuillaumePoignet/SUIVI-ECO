@@ -12,7 +12,7 @@ const MAX_TOURS=14;
 const A={messages:[],catalogue:null,occupe:false,jetons:{lus:0,cache:0,ecrits:0},csv:new Map()};
 
 function n(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;}
-function cleClaude(){return (sessionStorage.getItem('se_cle_claude')||localStorage.getItem('se_cle_claude')||'').replace(/[^\x21-\x7E]/g,'');}
+function cleClaude(){const v=(sessionStorage.getItem('se_cle_claude')||localStorage.getItem('se_cle_claude')||'').replace(/[^\x21-\x7E]/g,'');return /^sk-ant-/.test(v)?v:'';}
 
 const OUTILS=[
  {name:'lire_fichier',
@@ -152,11 +152,12 @@ function installer(){
  const sec=n('section',null,'panneau agPanneau');
  const tete=n('div',null,'pan-tete');const td=n('div');td.append(n('h2','Poser une question'),n('p','L’agent lit le catalogue du dépôt, ouvre les fichiers utiles et répond en citant chaque chiffre avec son fichier, sa source et sa période. Ce qu’il n’a pas lu au dépôt, il le dit.'));tete.append(td);
  const reg=n('details',null,'agReglages');reg.id='agReglages';reg.append(n('summary','Réglages : clé d’API Claude et modèle'));
- const lc=n('label','Clé d’API Claude');const ic=n('input');ic.type='password';ic.autocomplete='off';ic.spellcheck=false;ic.placeholder=cleClaude()?'Clé en mémoire':'sk-ant-…';lc.append(ic);
+ const lc=n('label','Clé d’API Claude');const ic=n('input');ic.type='password';ic.autocomplete='new-password';ic.name='cle-api-anthropic';ic.setAttribute('data-lpignore','true');ic.spellcheck=false;ic.placeholder=cleClaude()?'Clé en mémoire':'sk-ant-…';lc.append(ic);
+ const enr=n('button','Enregistrer la clé','btnPlein');enr.type='button';enr.className='btnPlein agEnr';
  const lg=n('label',null,'case');const cg=n('input');cg.type='checkbox';cg.checked=!!localStorage.getItem('se_cle_claude');lg.append(cg,document.createTextNode(' Garder la clé dans ce navigateur (sinon, dans cet onglet seulement)'));
  const ef=n('button','Effacer la clé','lienbtn');ef.type='button';
  const lm=n('label','Modèle');const sm=n('select');sm.id='agModele';for(const [v,l] of MODELES){const o=n('option',l);o.value=v;sm.append(o);}lm.append(sm);
- reg.append(lc,lg,lm,ef,n('p','Les questions et les extraits lus partent chez Anthropic, avec ta clé. Fixe un plafond de dépense mensuel sur console.anthropic.com.','agPetit'));
+ reg.append(lc,enr,lg,lm,ef,n('p','Les questions et les extraits lus partent chez Anthropic, avec ta clé. Fixe un plafond de dépense mensuel sur console.anthropic.com.','agPetit'));
  const tq=n('textarea');tq.id='agQuestion';tq.rows=3;tq.placeholder='Ex. : qui détient la dette publique française, et comment cela a-t-il évolué depuis 2000 ?';
  const ligne=n('div',null,'agLigne');
  const env=n('button','Demander','btnPlein');env.id='agEnvoyer';env.type='button';
@@ -168,9 +169,12 @@ function installer(){
  sec.append(tete,reg,tq,ligne,etat,fil,conso);
  ancre.parentNode.insertBefore(sec,ancre.nextSibling);
  if(!cleClaude())reg.open=true;
- ic.addEventListener('change',()=>{const v=ic.value.replace(/[^\x21-\x7E]/g,'');ic.value='';if(!v)return;
-  sessionStorage.removeItem('se_cle_claude');localStorage.removeItem('se_cle_claude');
-  (cg.checked?localStorage:sessionStorage).setItem('se_cle_claude',v);ic.placeholder='Clé en mémoire';reg.open=false;etat.textContent='Clé enregistrée.';});
+ const enregistrer=()=>{const v=ic.value.replace(/[^\x21-\x7E]/g,'');if(!v){etat.textContent='Colle d’abord ta clé dans le champ.';return;}
+  if(!/^sk-ant-/.test(v)){etat.textContent='Ce n’est pas une clé d’API Claude : elle doit commencer par sk-ant-. Le navigateur a peut-être rempli le champ tout seul ; efface-le et colle ta clé à la main.';return;}
+  ic.value='';sessionStorage.removeItem('se_cle_claude');localStorage.removeItem('se_cle_claude');
+  (cg.checked?localStorage:sessionStorage).setItem('se_cle_claude',v);ic.placeholder='Clé enregistrée';reg.open=false;etat.textContent='Clé enregistrée. Tu peux poser ta question.';};
+ enr.onclick=enregistrer;
+ ic.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enregistrer();}});
  cg.addEventListener('change',()=>{const v=cleClaude();if(!v)return;sessionStorage.removeItem('se_cle_claude');localStorage.removeItem('se_cle_claude');(cg.checked?localStorage:sessionStorage).setItem('se_cle_claude',v);});
  ef.onclick=()=>{sessionStorage.removeItem('se_cle_claude');localStorage.removeItem('se_cle_claude');ic.placeholder='sk-ant-…';etat.textContent='Clé effacée.';};
  env.onclick=demander;

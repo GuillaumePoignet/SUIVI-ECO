@@ -247,3 +247,5 @@ details.explic[open] summary{padding-bottom:2px}
 .agQ{font-weight:600;color:var(--encre)}
 .agPas p{color:var(--muet);font-size:12.5px;margin:2px 0}
 .agR{white-space:pre-wrap;line-height:1.55;max-width:56rem;color:var(--texte)}
+
+.agEnr{width:auto;display:inline-block;padding:8px 18px;margin:4px 0 8px}
