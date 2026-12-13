@@ -47,3 +47,16 @@ Ne jamais assimiler 104 fichiers à 104 séries. Dénominateurs par catalogue et
 
 ## Extension V1.1 — 13 décembre 2026
 13 indicateurs calculés supplémentaires : commerce extérieur, finances publiques, investissement, consommation, épargne et structure de la production. Calcul uniquement sur années communes et sources en MEUR courants ; refus des doublons, fréquences incompatibles et dénominateurs non positifs. Le ratio simple d'épargne n'est pas présenté comme le taux officiel. Documentation des formules et des en-têtes sources. 44 indicateurs directs + 13 calculés = 57 entrées. Pas de nouvelle collecte officielle dans cette extension.
+
+## Décisions du propriétaire — 13 décembre 2026
+- Monde entier, en distinguant pays, territoires et agrégats ; ne pas supposer que chaque source couvre tous les États.
+- Rafraîchissement dès nouvelle publication : calendrier ou signal si disponible, sinon sondage périodique avec journal des révisions. Aucune promesse de temps réel lorsque la source ne le permet pas.
+- Marchés : pétrole, gaz, métaux, indices boursiers, taux et devises ; indiquer délai, unité, devise, marché, contrat et droits de diffusion.
+- Veille : publications statistiques, actualité économique et analyses distinctes des données.
+- IA : recherche et graphiques sourcés, calculs déterministes, références au producteur, période, unité et fichier. Pas de transmission du socle privé à un fournisseur externe sans accord distinct.
+- Design hybride : synthèse claire, explorateur dense et détaillé.
+
+## Extension V1.2 — Inventaire des catalogues
+Le collecteur Python autonome `outils/catalogues.py` inventorie les métadonnées publiques de Mélodi, des dataflows Eurostat, des indicateurs de l'API Banque mondiale et des géographies de cette dernière. Il conserve les versions par empreinte SHA-256, contrôle la pagination Banque mondiale, distingue les agrégats de pays et produit un rapport d'ajouts, retraits et modifications. Exécution locale : `python outils/catalogues.py --out ./eco-catalogues`. Tests : `python -m unittest discover -s outils -p 'test_catalogues.py'`. Aucun contenu collecté n'est commité automatiquement. Le catalogue des indicateurs Banque mondiale n'est pas la totalité des séries pays/années. Les métadonnées de dataflow ne sont pas un inventaire de toutes les séries Eurostat.
+Documentation : https://inseefrlab.github.io/melodi/reference/get_catalog.html ; https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/sdmx2-1/structure-queries ; https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries .
+Les API n'ont pas pu être interrogées depuis cette séance ; le code et les tests sont proposés, mais les appels réseau et la recette restent à exécuter. Ne pas activer un calendrier de collecte avant validation des limites et droits de réutilisation. La collecte d'observations et l'actualisation du socle ne sont pas encore implémentées.
