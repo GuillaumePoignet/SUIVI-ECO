@@ -40,7 +40,19 @@ const fHM=d=>String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).pad
 const dfPlein=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric'});
 function lignes(txt){return txt.split(/\r?\n/);}
 function entete(txt){return lignes(txt).filter(l=>l.startsWith('#')).join('\n');}
-function corps(txt){const L=lignes(txt).filter(l=>l&&!l.startsWith('#'));const head=(L[0]||'').split(';');return {head,rows:L.slice(1).map(l=>l.split(';'))};}
+function champsCSV(ligne){
+  if(!ligne.includes('"'))return ligne.split(';');
+  const champs=[];let champ='',entreGuillemets=false;
+  for(let i=0;i<ligne.length;i++){
+    const c=ligne[i];
+    if(c==='"' && entreGuillemets && ligne[i+1]==='"'){champ+='"';i++;}
+    else if(c==='"' && (entreGuillemets || champ===''))entreGuillemets=!entreGuillemets;
+    else if(c===';' && !entreGuillemets){champs.push(champ);champ='';}
+    else champ+=c;
+  }
+  champs.push(champ);return champs;
+}
+function corps(txt){const L=lignes(txt).filter(l=>l&&!l.startsWith('#'));const head=(L[0]||'').split(';');return {head,rows:L.slice(1).map(champsCSV)};}
 function num(x){if(x==null||x==='')return null;const n=Number(String(x).replace(',','.'));return isNaN(n)?null:n;}
 function periodeX(t){
   t=String(t);

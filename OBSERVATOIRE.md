@@ -60,3 +60,16 @@ Ne jamais assimiler 104 fichiers à 104 séries. Dénominateurs par catalogue et
 Le collecteur Python autonome `outils/catalogues.py` inventorie les métadonnées publiques de Mélodi, des dataflows Eurostat, des indicateurs de l'API Banque mondiale et des géographies de cette dernière. Il conserve les versions par empreinte SHA-256, contrôle la pagination Banque mondiale, distingue les agrégats de pays et produit un rapport d'ajouts, retraits et modifications. Exécution locale : `python outils/catalogues.py --out ./eco-catalogues`. Tests : `python -m unittest discover -s outils -p 'test_catalogues.py'`. Aucun contenu collecté n'est commité automatiquement. Le catalogue des indicateurs Banque mondiale n'est pas la totalité des séries pays/années. Les métadonnées de dataflow ne sont pas un inventaire de toutes les séries Eurostat.
 Documentation : https://inseefrlab.github.io/melodi/reference/get_catalog.html ; https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/sdmx2-1/structure-queries ; https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries .
 Les API n'ont pas pu être interrogées depuis cette séance ; le code et les tests sont proposés, mais les appels réseau et la recette restent à exécuter. Ne pas activer un calendrier de collecte avant validation des limites et droits de réutilisation. La collecte d'observations et l'actualisation du socle ne sont pas encore implémentées.
+
+
+## Version 1.3 — 13 décembre 2026
+
+Le tableau de bord comprend 84 sélections directes et 26 indicateurs calculés dans 16 domaines. Les 13 parts de budget rapportent chaque fonction COICOP à la dépense totale des résidents dans le même fichier, en euros courants.
+
+Dans « Branches et domaines », sélectionner une année pour comparer les 17 branches en valeur ajoutée, part de la VA totale, rémunération des salariés rapportée à la VA, EBE et revenu mixte rapportés à la VA, emploi en ETP et heures. Les ratios portent sur le périmètre des branches, qui inclut les entrepreneurs individuels.
+
+Dans « International », rechercher un indicateur WDI, choisir une ou deux géographies et la période. Les séries et le catalogue proviennent de la branche privée `eco-wdi`. Chaque session de lecture utilise une révision unique. Les absences restent vides dans le CSV ; les agrégats disposent de leur propre groupe. Le graphique utilise la même échelle pour les deux géographies. Le CSV contient aussi le code de l’indicateur, son libellé et la source.
+
+L’observatoire vérifie l’identité GitHub du propriétaire avant la lecture des données. Les droits du dépôt privé assurent la protection des fichiers côté serveur. Les pages historiques disposent de leur propre mécanisme de lecture.
+
+Pour reconstruire l’index privé, le workflow `eco-index-wdi.yml` du dépôt de données accepte le tag d’une collecte archivée. La collecte vérifie les empreintes des fichiers distants. La construction de l’index recoupe les nombres d’observations, d’indicateurs et de codes géographiques avec son manifeste.

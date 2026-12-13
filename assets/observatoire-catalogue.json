@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "domains": [
     {
       "label": "Macroéconomie",
@@ -648,6 +648,487 @@
         "grandeur": "importations",
         "vue": "courant"
       }
+    },
+    {
+      "domain": "Industrie",
+      "page": "branches.html",
+      "path": "ECO/series/M2_CAPACITES_A17_1976-2026.csv",
+      "freq": "trimestriel",
+      "label": "Utilisation des capacités manufacturières",
+      "filters": {
+        "code": "C",
+        "grandeur": "taux_utilisation_capacites",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Industrie",
+      "page": "branches.html",
+      "path": "ECO/series/M2_CAPACITES_A17_1976-2026.csv",
+      "freq": "trimestriel",
+      "label": "Entreprises manufacturières à pleine capacité",
+      "filters": {
+        "code": "C",
+        "grandeur": "goulots_production",
+        "vue": "brut"
+      }
+    },
+    {
+      "domain": "Entreprises",
+      "page": "population.html",
+      "path": "ECO/series/M3_CREATIONS_ENTREPRISES_2012-2026.csv",
+      "freq": "trimestriel",
+      "label": "Créations d’entreprises, toutes formes (CVS)",
+      "filters": {
+        "code": "FR",
+        "grandeur": "creations_entreprises",
+        "vue": "cvs",
+        "code2": "ENS"
+      }
+    },
+    {
+      "domain": "Salaires et revenus",
+      "page": "branches.html",
+      "path": "ECO/series/M2_COMPTES_BRANCHES_A17_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Rémunération des salariés, ensemble des branches",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "remuneration_salaries",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Production",
+      "page": "branches.html",
+      "path": "ECO/series/M2_COMPTES_BRANCHES_A17_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Excédent brut d’exploitation et revenu mixte, ensemble des branches",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "excedent_brut_revenu_mixte",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "branches.html",
+      "path": "ECO/series/M2_EMPLOI_BRANCHES_A17_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Emploi total en équivalents temps plein",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "emploi_total_etp",
+        "vue": "quantite"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "branches.html",
+      "path": "ECO/series/M2_EMPLOI_BRANCHES_A17_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Emploi salarié en équivalents temps plein",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "emploi_salarie_etp",
+        "vue": "quantite"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "branches.html",
+      "path": "ECO/series/M2_EMPLOI_BRANCHES_A17_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Heures travaillées, ensemble des branches",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "heures_travaillees_total",
+        "vue": "quantite"
+      }
+    },
+    {
+      "domain": "Emploi et travail",
+      "page": "branches.html",
+      "path": "ECO/series/M2_EMPLOI_BRANCHES_A17_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Durée annuelle du travail des salariés",
+      "filters": {
+        "code": "TOTAL",
+        "grandeur": "duree_annuelle_travail_salaries",
+        "vue": "quantite"
+      }
+    },
+    {
+      "domain": "Protection sociale",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Prestations sociales reçues par les ménages",
+      "filters": {
+        "code": "FR",
+        "grandeur": "prestations_sociales_recues",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Protection sociale",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Cotisations sociales versées par les ménages",
+      "filters": {
+        "code": "FR",
+        "grandeur": "cotisations_sociales_versees",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Revenu primaire brut des ménages",
+      "filters": {
+        "code": "FR",
+        "grandeur": "revenu_primaire_brut",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Revenu disponible ajusté des ménages",
+      "filters": {
+        "code": "FR",
+        "grandeur": "revenu_disponible_ajuste",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Fiscalité",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Impôts courants versés par les ménages",
+      "filters": {
+        "code": "FR",
+        "grandeur": "impots_revenu_patrimoine_verses",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Capacité ou besoin de financement des ménages",
+      "filters": {
+        "code": "FR",
+        "grandeur": "capacite_besoin_financement",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépense de consommation des résidents (COICOP)",
+      "filters": {
+        "code": "ENS",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Alimentation et boissons non alcoolisées",
+      "filters": {
+        "code": "CP01",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Alcool, tabac et stupéfiants",
+      "filters": {
+        "code": "CP02",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Habillement et chaussures",
+      "filters": {
+        "code": "CP03",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Logement, eau et énergie",
+      "filters": {
+        "code": "CP04",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Meubles, équipement et entretien du foyer",
+      "filters": {
+        "code": "CP05",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Santé",
+      "filters": {
+        "code": "CP06",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Transports",
+      "filters": {
+        "code": "CP07",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Information et communication",
+      "filters": {
+        "code": "CP08",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Loisirs, sport et culture",
+      "filters": {
+        "code": "CP09",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Enseignement",
+      "filters": {
+        "code": "CP10",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Restauration et hébergement",
+      "filters": {
+        "code": "CP11",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Assurance et services financiers",
+      "filters": {
+        "code": "CP12",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Ménages",
+      "page": "menages.html",
+      "path": "ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv",
+      "freq": "annuel",
+      "label": "Dépenses des ménages · Soins, protection sociale et autres biens et services",
+      "filters": {
+        "code": "CP13",
+        "grandeur": "depense_consommation",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Fiscalité",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "freq": "annuel",
+      "label": "TVA reçue par les administrations publiques",
+      "filters": {
+        "code": "S13",
+        "grandeur": "taxe_valeur_ajoutee",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Fiscalité",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Impôts sur les produits",
+      "filters": {
+        "code": "S13",
+        "grandeur": "impots_sur_les_produits",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Fiscalité",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Autres impôts sur la production",
+      "filters": {
+        "code": "S13",
+        "grandeur": "autres_impots_sur_la_production",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Fiscalité",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Impôts en capital reçus par les APU",
+      "filters": {
+        "code": "S13",
+        "grandeur": "impots_en_capital",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Fiscalité",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Cotisations effectives des employeurs reçues par les APU",
+      "filters": {
+        "code": "S13",
+        "grandeur": "cotisations_effectives_employeurs",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Fiscalité",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_IMPOTS_APU_1949-2024.csv",
+      "freq": "annuel",
+      "label": "Cotisations effectives des salariés reçues par les APU",
+      "filters": {
+        "code": "S13",
+        "grandeur": "cotisations_effectives_salaries",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_APU_SOUS_SECTEURS_1959-2025.csv",
+      "freq": "annuel",
+      "label": "Solde des administrations centrales",
+      "filters": {
+        "code": "S1311",
+        "grandeur": "capacite_besoin_financement",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_APU_SOUS_SECTEURS_1959-2025.csv",
+      "freq": "annuel",
+      "label": "Solde des administrations locales",
+      "filters": {
+        "code": "S1313",
+        "grandeur": "capacite_besoin_financement",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "path": "ECO/series/M6_APU_SOUS_SECTEURS_1959-2025.csv",
+      "freq": "annuel",
+      "label": "Solde des administrations de sécurité sociale",
+      "filters": {
+        "code": "S1314",
+        "grandeur": "capacite_besoin_financement",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "capital.html",
+      "path": "ECO/series/M7_DETTE_PUBLIQUE_1978-2024.csv",
+      "freq": "annuel",
+      "label": "Dette publique nette",
+      "filters": {
+        "code": "S13",
+        "grandeur": "dette_nette",
+        "vue": "courant"
+      }
+    },
+    {
+      "domain": "Finances publiques",
+      "page": "capital.html",
+      "path": "ECO/series/M7_DETTE_PUBLIQUE_1978-2024.csv",
+      "freq": "annuel",
+      "label": "Dette publique en titres de créance",
+      "filters": {
+        "code": "S13",
+        "grandeur": "dette_titres_de_creance",
+        "vue": "courant"
+      }
     }
   ],
   "sources": [
@@ -922,6 +1403,162 @@
         "Production totale"
       ],
       "formula": "Consommations intermédiaires / production totale × 100.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Alimentation et boissons non alcoolisées",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Alimentation et boissons non alcoolisées",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Alcool, tabac et stupéfiants",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Alcool, tabac et stupéfiants",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Habillement et chaussures",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Habillement et chaussures",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Logement, eau et énergie",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Logement, eau et énergie",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Meubles, équipement et entretien du foyer",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Meubles, équipement et entretien du foyer",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Santé",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Santé",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Transports",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Transports",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Information et communication",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Information et communication",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Loisirs, sport et culture",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Loisirs, sport et culture",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Enseignement",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Enseignement",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Restauration et hébergement",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Restauration et hébergement",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Assurance et services financiers",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Assurance et services financiers",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Part du budget · Soins, protection sociale et autres biens et services",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Dépenses des ménages · Soins, protection sociale et autres biens et services",
+        "Dépense de consommation des résidents (COICOP)"
+      ],
+      "formula": "Dépense de la fonction / dépense totale des résidents × 100, prix courants.",
       "freq": "annuel"
     }
   ]
