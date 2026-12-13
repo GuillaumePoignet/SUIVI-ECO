@@ -592,6 +592,7 @@ function derniereAnnee(pts){
 }
 function pTexte(zone,cfg,D){
   const sec=document.createElement('details');sec.className='panneau explic';
+  if(cfg.ouvert)sec.open=true;
   let h='<summary><span class="lib">'+ech(cfg.titre)+'</span></summary>';
   if(cfg.chapeau)h+='<p class="chapeau">'+ech(cfg.chapeau)+'</p>';
   if(cfg.definitions&&cfg.definitions.length){
