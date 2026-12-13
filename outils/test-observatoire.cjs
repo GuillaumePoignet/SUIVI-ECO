@@ -29,3 +29,13 @@ assert.equal(manifest.indicators.length,44);
 assert.equal(new Set(manifest.indicators.map(i=>i.label)).size,44);
 assert.ok(manifest.indicators.every(i=>i.path.startsWith('ECO/series/')&&manifest.domains.some(d=>d.label===i.domain)));
 console.log('Tests unitaires observatoire : OK');
+
+const annual=(pairs,unit='MEUR')=>({unit,points:pairs.map(([t,v])=>({t,x:+t,v}))});
+const a=annual([['2023',120],['2024',150]]),b=annual([['2024',100],['2025',110]]),y=annual([['2024',1000]]);
+assert.equal(C.deriveAnnual({operation:'diff'},[a,b]).points[0].v,50);
+assert.equal(C.deriveAnnual({operation:'diffRatio'},[a,b,y]).points[0].v,5);
+assert.equal(C.deriveAnnual({operation:'ratio'},[a,b]).points[0].v,150);
+assert.throws(()=>C.deriveAnnual({operation:'ratio'},[a,annual([['2024',0]])]),/Aucune/);
+assert.throws(()=>C.deriveAnnual({operation:'ratio'},[a,annual([['2024',10]],'pct')]),/courants/);
+assert.equal(manifest.derived.length,13);
+console.log('Tests ratios : OK');

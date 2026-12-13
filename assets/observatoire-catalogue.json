@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "domains": [
     {
       "label": "Macroéconomie",
@@ -764,6 +764,165 @@
       "url": "https://www.data.gouv.fr/",
       "scope": "Inventaire des publications administratives",
       "method": "API catalogue"
+    }
+  ],
+  "derived": [
+    {
+      "label": "Solde extérieur (biens et services)",
+      "domain": "Commerce extérieur",
+      "page": "commerce.html",
+      "operation": "diff",
+      "inputs": [
+        "Exportations de biens et services",
+        "Importations de biens et services"
+      ],
+      "formula": "X − M, comptes nationaux, euros courants. Ne pas confondre avec le solde courant de la balance des paiements.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Solde extérieur / PIB",
+      "domain": "Commerce extérieur",
+      "page": "commerce.html",
+      "operation": "diffRatio",
+      "inputs": [
+        "Exportations de biens et services",
+        "Importations de biens et services",
+        "PIB nominal"
+      ],
+      "formula": "(X − M) / PIB × 100, comptes nationaux.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Exportations / PIB",
+      "domain": "Commerce extérieur",
+      "page": "commerce.html",
+      "operation": "ratio",
+      "inputs": [
+        "Exportations de biens et services",
+        "PIB nominal"
+      ],
+      "formula": "X / PIB × 100.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Importations / PIB",
+      "domain": "Commerce extérieur",
+      "page": "commerce.html",
+      "operation": "ratio",
+      "inputs": [
+        "Importations de biens et services",
+        "PIB nominal"
+      ],
+      "formula": "M / PIB × 100.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Taux de couverture des biens et services",
+      "domain": "Commerce extérieur",
+      "page": "commerce.html",
+      "operation": "ratio",
+      "inputs": [
+        "Exportations de biens et services",
+        "Importations de biens et services"
+      ],
+      "formula": "X / M × 100, comptes nationaux.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Solde public / PIB",
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "operation": "ratio",
+      "inputs": [
+        "Solde public",
+        "PIB nominal"
+      ],
+      "formula": "Capacité (+) ou besoin (−) de financement des APU / PIB × 100.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Intérêts publics / PIB",
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "operation": "ratio",
+      "inputs": [
+        "Intérêts versés par les APU",
+        "PIB nominal"
+      ],
+      "formula": "Intérêts des APU / PIB × 100, comptabilité nationale.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Investissement des APU / PIB",
+      "domain": "Finances publiques",
+      "page": "finances-publiques.html",
+      "operation": "ratio",
+      "inputs": [
+        "Investissement brut des APU",
+        "PIB nominal"
+      ],
+      "formula": "Investissement brut des APU / PIB × 100.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Investissement total / PIB",
+      "domain": "Patrimoine et capital",
+      "page": "capital.html",
+      "operation": "ratio",
+      "inputs": [
+        "Investissement (FBCF)",
+        "PIB nominal"
+      ],
+      "formula": "FBCF totale / PIB × 100.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Épargne brute / revenu disponible brut",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Épargne brute",
+        "Revenu disponible brut"
+      ],
+      "formula": "Ratio comptable simple ; le taux d’épargne officiel peut utiliser un revenu ajusté des droits à pension.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Consommation finale / revenu disponible brut",
+      "domain": "Ménages",
+      "page": "menages.html",
+      "operation": "ratio",
+      "inputs": [
+        "Consommation finale",
+        "Revenu disponible brut"
+      ],
+      "formula": "Dépenses de consommation finale / RDB × 100 ; ne pas assimiler à la consommation effective.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Valeur ajoutée / production",
+      "domain": "Production",
+      "page": "branches.html",
+      "operation": "ratio",
+      "inputs": [
+        "Valeur ajoutée totale",
+        "Production totale"
+      ],
+      "formula": "Valeur ajoutée brute / production totale × 100.",
+      "freq": "annuel"
+    },
+    {
+      "label": "Consommations intermédiaires / production",
+      "domain": "Production",
+      "page": "branches.html",
+      "operation": "ratio",
+      "inputs": [
+        "Consommations intermédiaires",
+        "Production totale"
+      ],
+      "formula": "Consommations intermédiaires / production totale × 100.",
+      "freq": "annuel"
     }
   ]
 }

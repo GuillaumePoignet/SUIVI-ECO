@@ -44,3 +44,6 @@ Ne jamais assimiler 104 fichiers à 104 séries. Dénominateurs par catalogue et
 - Les seuils de fraîcheur 4/8/24 mois sont indicatifs et ne prouvent pas que la source est à jour.
 - Le lecteur CSV suit le format du socle, pas l'intégralité des formats statistiques mondiaux ; il ne remplace pas une ingestion SDMX.
 - Aucune mise en production ni fusion automatique ; revue indépendante humaine ou agent externe recommandée.
+
+## Extension V1.1 — 13 décembre 2026
+13 indicateurs calculés supplémentaires : commerce extérieur, finances publiques, investissement, consommation, épargne et structure de la production. Calcul uniquement sur années communes et sources en MEUR courants ; refus des doublons, fréquences incompatibles et dénominateurs non positifs. Le ratio simple d'épargne n'est pas présenté comme le taux officiel. Documentation des formules et des en-têtes sources. 44 indicateurs directs + 13 calculés = 57 entrées. Pas de nouvelle collecte officielle dans cette extension.

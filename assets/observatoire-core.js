@@ -30,5 +30,15 @@ function extractionDate(meta){const lines=String(meta).split('\n');for(let i=0;i
 
 function freshness(last,freq,now=new Date()){const x=timeIndex(last);if(!Number.isFinite(x))return null;const y=now.getUTCFullYear()+now.getUTCMonth()/12;const limit={mensuel:4,trimestriel:8,annuel:24}[freq];return limit?Math.max(0,Math.round((y-x)*12))>limit:null;}
 
-const EcoCore={parseCSV,numeric,period,timeIndex,extractSeries,extractionDate,freshness};
+function deriveAnnual(spec,series){
+ const arity={diff:2,ratio:2,diffRatio:3}[spec.operation];
+ if(!arity||series.length!==arity||series.some(s=>!s||!Array.isArray(s.points)||s.unit!=='MEUR'))throw Error('Séries annuelles en millions d’euros courants requises');
+ const maps=series.map(s=>{const m=new Map();for(const p of s.points){if(!/^\d{4}$/.test(p.t)||!Number.isFinite(p.v))throw Error('Période ou valeur incompatible');if(m.has(p.t))throw Error('Doublon annuel');m.set(p.t,p.v);}return m;});
+ const points=[];let ignored=0;
+ for(const t of [...maps[0].keys()].sort()){if(!maps.every(m=>m.has(t))){ignored++;continue;}const [a,b,c]=maps.map(m=>m.get(t));const den=spec.operation==='ratio'?b:spec.operation==='diffRatio'?c:null;if(den!==null&&den<=0){ignored++;continue;}const v=spec.operation==='diff'?a-b:spec.operation==='ratio'?100*a/b:100*(a-b)/c;if(!Number.isFinite(v)){ignored++;continue;}points.push({t,x:+t,v});}
+ if(!points.length)throw Error('Aucune année commune exploitable');
+ return {points,unit:spec.operation==='diff'?'MEUR':'pct',ignored};
+}
+
+const EcoCore={deriveAnnual,parseCSV,numeric,period,timeIndex,extractSeries,extractionDate,freshness};
 if(typeof module!=='undefined'&&module.exports)module.exports=EcoCore;else globalThis.EcoCore=EcoCore;
