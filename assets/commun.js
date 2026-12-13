@@ -125,7 +125,8 @@ function fmtU(v,u){
   const c=Math.abs(v)>=1000?nf0.format(Math.round(v)):(Math.abs(v)>=10?nf1.format(v):nf4.format(v));
   /* Une unite venue d'un fichier s'ecrit avec des tirets bas : on ne les montre
      jamais a l'ecran, sans majuscule puisqu'elle suit un nombre. */
-  const uu=u?String(u).replace(/_/g,' ').replace(/\bEUR\b/g,'€').replace(/\bUSD\b/g,'$').trim():'';
+  const uu=u?String(u).replace(/_/g,' ').replace(/\bEUR\b/g,'€').replace(/\bUSD\b/g,'$').trim()
+    .split(' ').map(w=>{const k=w.toLowerCase();return MOTS[k]?MOTS[k]:w;}).join(' '):'';
   return {court:c+(uu?' '+uu:''),exact:null};
 }
 
@@ -187,7 +188,10 @@ function axeDe(parsed){
   const iZ=head.indexOf('zone')>=0?head.indexOf('zone'):head.indexOf('pays');
   const m={};
   for(const r of rows){
-    let lib=r[iL];
+    /* Les tables de pays europeennes trainent des notes de perimetre - « incl.
+       German Democratic Republic 'DD' from 1991 » - utiles a la source, pas au
+       lecteur d'un classement : on les retire de l'affichage seulement. */
+    let lib=String(r[iL]||'').replace(/\s*\((incl\.|excl\.)[^)]*\)/g,'').trim();
     if(iZ>=0&&r[iZ]&&lib.toLowerCase().indexOf(String(r[iZ]).toLowerCase())<0)lib=lib+', '+r[iZ];
     m[r[iC]]=lib;
   }
@@ -214,7 +218,7 @@ const NIVEAUX={FAMILLE:'Famille',PAYS:'Pays',A10:'Branche',A17:'Branche',A21:'Br
   REG:'Région',DEP:'Département',COM:'Commune',COICOP:'Fonction de consommation',SECTEUR:'Secteur',DEVISE:'Monnaie',
   HS2:'Produit',HS4:'Produit',HS6:'Produit',CATENT:'Catégorie d’entreprise',FORME:'Forme d’entreprise',CHAMP:'Champ',
   ZONE:'Zone',SEXE:'Sexe',AGE:'Âge',TAILLE:'Taille',TRANCHE:'Tranche d’effectif',PCS:'Catégorie sociale',STATUT:'Statut',
-  MATIERE:'Matière',PRODUIT:'Produit',INSTRUMENT:'Instrument',FONCTION:'Fonction'};
+  MATIERE:'Matière',PRODUIT:'Produit',INSTRUMENT:'Instrument',FONCTION:'Fonction',FOURNISSEUR:'Fournisseur et produit',CLIENT:'Client'};
 function libChamp(s,f){
   const m=String(f).match(/^code(\d*)$/);
   if(m){
