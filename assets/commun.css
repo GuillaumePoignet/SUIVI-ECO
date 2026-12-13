@@ -234,3 +234,16 @@ details.explic[open] summary{padding-bottom:2px}
 .sections{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .sections a{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--ligne,#d7dbe6);color:var(--accent);text-decoration:none}
 .sections a.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Agent Eco */
+.agPanneau textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--ligne);border-radius:10px;margin:10px 0}
+.agReglages{margin:8px 0 4px}
+.agReglages label{display:block;margin:8px 0;font-size:13px}
+.agReglages input[type=password],.agReglages select{display:block;width:min(100%,26rem);padding:7px;margin-top:4px}
+.agLigne{display:flex;gap:14px;align-items:center}
+.agLigne .btnPlein{width:auto;padding:9px 22px}
+.agPetit{color:var(--muet);font-size:12.5px}
+.agEchange{border-top:1px solid var(--ligne2);padding-top:12px;margin-top:14px}
+.agQ{font-weight:600;color:var(--encre)}
+.agPas p{color:var(--muet);font-size:12.5px;margin:2px 0}
+.agR{white-space:pre-wrap;line-height:1.55;max-width:56rem;color:var(--texte)}
