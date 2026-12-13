@@ -105,6 +105,13 @@ function fmtU(v,u){
   }
   if(/pct|%/.test(ul))return {court:(Math.abs(v)<10?nf2:nf1).format(v)+' %',exact:null};
   if(/millier/.test(ul))return {court:nf0.format(Math.round(v))+' milliers',exact:null};
+  if(/^euros?$|^eur$/.test(ul)&&Math.abs(v)>=1e6){
+    /* Un montant en euros d'un fichier de douane - 4 043 267 150 - se lit mal
+       ecrit en entier : on l'ecrit en millions ou milliards, sans l'arrondir
+       au-dela de ce que l'unite affichee permet. */
+    if(Math.abs(v)>=1e9)return {court:nf1.format(v/1e9)+' Md€',exact:null};
+    return {court:nf0.format(Math.round(v/1e6))+' M€',exact:null};
+  }
   if(/^euros?$|^eur$/.test(ul)){
     /* Un cours de change inverse vaut moins qu'un euro : arrondir a l'unite
        affichait « 1 € » sur toute la courbe. On garde les decimales sous 100. */
