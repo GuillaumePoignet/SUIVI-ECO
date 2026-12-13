@@ -21,7 +21,9 @@ const F={
  apu:'ECO/series/M6_COMPTE_APU_1949-2025.csv',
  pib:'ECO/series/M1_PIB_FRANCE_1949-2025.csv',
  detenteurs:'ECO/series/M7_DETTE_DETENTEURS_1995-2025.csv',
- taux:'ECO/series/M8_TAUX_SOUVERAINS_MENSUEL.csv'
+ taux:'ECO/series/M8_TAUX_SOUVERAINS_MENSUEL.csv',
+ placements:'ECO/series/M7_PLACEMENTS_MENAGES_TRIM_1996-2026.csv',
+ menages:'ECO/series/M4_COMPTE_MENAGES_1949-2024.csv'
 };
 /* Groupes d'actifs et produits qui les composent (lecture de la colonne
    investissement du tableau entrees-sorties ; marges de commerce et de
@@ -100,7 +102,7 @@ function construire(T){
  /* valeur ajoutee par euro de capital net, branche par branche : ce que rapportent des installations
     nouvelles si elles produisent comme le capital existant de leur branche */
  const rendement={};for(const [e,i] of A38)if(cap[e]&&vaB[i])rendement[e]=vaB[i]/cap[e];
- return {P,n,x,L,coefVA,coefImp,coefTax,coefEmp,coefCap,invTot,invDom,libP,fb,libB,ecart,g38,rendement,finances:finances(T)};
+ return {P,n,x,L,coefVA,coefImp,coefTax,coefEmp,coefCap,invTot,invDom,libP,fb,libB,ecart,g38,rendement,finances:finances(T),epargne:epargne(T)};
 }
 
 /* Point de depart des finances publiques : derniere annee commune aux fichiers */
@@ -117,6 +119,18 @@ function finances(T){
  const m=/^(\d{4})-M(\d{2})$/.exec(txPer);
  return {annee:an,pib:pib[an],dette:det[an].TOT,etranger:det[an].S2||0,tauxPrel:prel/pib[an],deficit:-(A.capacite_besoin_financement||0),
   interets:A.interets_verses,tauxMoyen:A.interets_verses/det[an].TOT,tauxMarche:tx/100,periodeTaux:m?mois[+m[2]-1]+' '+m[1]:txPer};
+}
+
+/* Epargne des menages : encours du dernier trimestre et epargne financiere de la derniere annee */
+const PLACEMENTS=[['placements_a_vue_livrets','Livrets (A, LDDS, LEP, ordinaires…)'],['assurance_vie','Assurance-vie'],['depots_a_vue','Dépôts à vue'],['placements_a_echeance','Placements à échéance'],['epargne_logement','Épargne-logement'],['actions_et_parts_de_fonds','Actions et parts de fonds']];
+function epargne(T){
+ const enc={};let per='';
+ for(const r of lireLong(T.placements)){const k=r.annee+'-'+r.periode;if(k>per)per=k;}
+ for(const r of lireLong(T.placements))if(r.annee+'-'+r.periode===per)enc[r.grandeur]=+r.valeur;
+ let an='',capa=0,brute=0;
+ for(const r of lireLong(T.menages))if(r.vue==='courant'&&r.grandeur==='capacite_besoin_financement'&&r.annee>an){an=r.annee;capa=+r.valeur;}
+ for(const r of lireLong(T.menages))if(r.annee===an&&r.vue==='courant'&&r.grandeur==='epargne_brute')brute=+r.valeur;
+ return {encours:enc,periode:per.replace('-',' '),annee:an,capacite:capa,brute};
 }
 
 /* Etape 2 : deficit et dette, annee par annee, a partir de la derniere annee connue */
@@ -175,7 +189,7 @@ function installer(M){
  const ancre=document.getElementById('zone');
  const sec=el('section',null,'panneau simPanneau');
  const tete=el('div',null,'pan-tete');const td=el('div');
- td.append(el('h2','Ton scénario : ce que l’investissement fait tourner'),el('p','Choisis les branches où investir et les montants. L’outil suit chaque euro à travers les achats des branches entre elles (tableau entrées-sorties 2022) et dit la production entraînée, ce qui part en importations, les emplois et le capital à installer. Étape 1 sur 4 ; l’étape 2, le déficit et la dette, est juste en dessous. Le financement par l’épargne et les pays viendront ensuite.'));
+ td.append(el('h2','Ton scénario : ce que l’investissement fait tourner'),el('p','Choisis les branches où investir et les montants. L’outil suit chaque euro à travers les achats des branches entre elles (tableau entrées-sorties 2022) et dit la production entraînée, ce qui part en importations, les emplois et le capital à installer. Étape 1 sur 4 ; l’étape 2 (déficit et dette) et l’étape 3 (financement par l’épargne) sont juste en dessous. Les pays viendront ensuite.'));
  tete.append(td);sec.append(tete);
  const corps=el('div',null,'corps');sec.append(corps);
  const liste=el('div',null,'simLignes');corps.append(liste);
@@ -213,13 +227,48 @@ function installer(M){
   afficher2(M,calculer2(M,R,L,{duree:Math.max(1,Math.min(15,Math.round(+iDur.value||1))),marches:m,epargne:e,taux:+iTx.value||0,continue:cC.checked}),out2,cC.checked);
  }
  [iDur,iMar,iEpa,iImp,iTx,cC].forEach(i=>i.addEventListener('change',etape2));
+ /* etape 3 */
+ const E=M.epargne;
+ const sec3=el('section',null,'panneau simPanneau');
+ const t3=el('div',null,'pan-tete');const d3=el('div');
+ d3.append(el('h2','Étape 3 : le financement par l’épargne des Français'),el('p','Combien on mobilise en réorientant une part de ce que les ménages ont déjà placé (une fois, étalé sur la durée du chantier) et une part de ce qu’ils épargnent chaque année. Encours au '+E.periode+' (Banque de France), épargne financière de '+E.annee+' (INSEE).'));
+ t3.append(d3);sec3.append(t3);const c3=el('div',null,'corps');sec3.append(c3);
+ const reg3=el('div',null,'simReglages');c3.append(reg3);
+ const parts={};
+ for(const [g,lib] of PLACEMENTS){if(!E.encours[g])continue;const l=el('label',null,'simChamp');l.append(el('span',lib+' : '+md(E.encours[g])+' placés'));const i=el('input');i.type='number';i.min=0;i.max=100;i.step=0.5;i.value=0;l.append(i,el('span','% réorienté','agPetit'));reg3.append(l);parts[g]=i;}
+ const lf=el('label',null,'simChamp');lf.append(el('span','Épargne financière nouvelle de chaque année : '+md(E.capacite)+' en '+E.annee));const iF=el('input');iF.type='number';iF.min=0;iF.max=100;iF.step=1;iF.value=0;lf.append(iF,el('span','% réorienté','agPetit'));reg3.append(lf);
+ const out3=el('div');c3.append(out3);
+ function etape3(){
+  out3.replaceChildren();if(!R)return;
+  const N=Math.max(1,Math.min(15,Math.round(+iDur.value||1)));
+  let stock=0;for(const g in parts)stock+=(+parts[g].value||0)/100*E.encours[g];
+  const flux=(+iF.value||0)/100*E.capacite,parAn=stock/N+flux,besoin=R.demande,couv=besoin?parAn/besoin:0;
+  const st=el('section',null,'stats');
+  st.append(carte('Besoin par an',md(besoin),'Le scénario de l’étape 1, pendant '+N+' an'+(N>1?'s':'')),
+   carte('Mobilisé par an',md(parAn),md(stock)+' de placements réorientés, étalés sur '+N+' an'+(N>1?'s':'')+', et '+md(flux)+' d’épargne nouvelle chaque année'),
+   carte('Part du besoin couverte',nf0.format(Math.min(couv,9.99)*100)+' %',couv>=1?'L’épargne réorientée suffit':'Reste '+md(besoin-parAn)+' par an à trouver par l’emprunt sur les marchés ou l’impôt'));
+  out3.append(st);
+  const repere=el('p','Repère : 1 % des livrets représente '+md((E.encours.placements_a_vue_livrets||0)/100)+', 1 % de l’assurance-vie '+md((E.encours.assurance_vie||0)/100)+', 1 % de l’épargne financière d’une année '+md(E.capacite/100)+'.','agPetit');out3.append(repere);
+  const b=el('button','Reporter cette part dans l’étape 2','lienbtn');b.type='button';
+  b.onclick=()=>{const e=Math.min(100,Math.round(couv*100)),im=Math.min(+iImp.value||0,100-e);iEpa.value=e;iImp.value=im;iMar.value=100-e-im;etape2();sec2.scrollIntoView({behavior:'smooth'});};
+  out3.append(b);
+  const det=el('details',null,'simHyp');det.append(el('summary','Hypothèses et sources de l’étape 3'));
+  ['Encours : actifs financiers des ménages au '+E.periode+', valeur de marché (M7_PLACEMENTS_MENAGES_TRIM, Banque de France). Le détail par livret réglementé et la part centralisée à la Caisse des dépôts manquent encore au dépôt (clé Banque de France).',
+   'Épargne financière nouvelle : capacité de financement des ménages en '+E.annee+' (M4_COMPTE_MENAGES, INSEE), sur une épargne brute de '+md(E.brute)+'.',
+   'Réorienter ne crée pas d’argent : ces sommes financent déjà autre chose (logement social pour une part des livrets, crédits des banques pour les dépôts, entreprises et État pour l’assurance-vie). L’outil compte les montants, pas les effets de ce déplacement sur les banques et les assureurs.',
+   'Le bouton reporte la part couverte dans l’étape 2, comme dette placée auprès des Français : la part détenue à l’étranger baisse d’autant.'
+  ].forEach(t=>det.append(el('p',t,'agPetit')));
+  out3.append(det);
+ }
+ [iF,...Object.values(parts),iDur].forEach(i=>i.addEventListener('change',etape3));
  go.onclick=()=>{
   L=[...liste.querySelectorAll('.simLigne')].map(l=>[l.querySelector('select').value,(+l.querySelector('input').value||0)*1000]).filter(z=>z[1]>0);
-  out.replaceChildren();R=null;if(!L.length){out.append(el('p','Indique au moins un montant.','agPetit'));etape2();return;}
-  R=calculer(M,L);afficher(M,R,out);etape2();
+  out.replaceChildren();R=null;if(!L.length){out.append(el('p','Indique au moins un montant.','agPetit'));etape2();etape3();return;}
+  R=calculer(M,L);afficher(M,R,out);etape2();etape3();
  };
  ancre.parentNode.insertBefore(sec,ancre);
  ancre.parentNode.insertBefore(sec2,ancre);
+ ancre.parentNode.insertBefore(sec3,ancre);
  go.onclick();
 }
 
