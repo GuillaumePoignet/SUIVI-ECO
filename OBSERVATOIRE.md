@@ -1,0 +1,46 @@
+# ECO — Observatoire permanent, proposition V1 (13 décembre 2026)
+
+## Objectif
+Exhaustivité du socle, simplicité de l'interface. France en priorité, comparaisons internationales, toutes les dimensions et profondeurs historiques effectivement publiées. Ni donnée inventée, ni agrégation implicite, ni confusion stock/flux. Le site historique et le dépôt privé restent intacts.
+
+## Livrable V1
+- observatoire.html : six espaces, navigation responsive, tableau de bord de 44 indicateurs, 24 domaines, catalogue de tous les CSV accessibles du socle, graphiques et export par sélection, simulation comptable du solde extérieur, suivi de couverture.
+- assets/observatoire-catalogue.json : registre déclaratif de 44 sélections exactes et 19 producteurs à inventorier. Les sources listées sont des points de départ, pas des collecteurs déjà opérationnels.
+- assets/observatoire-core.js : lecture des CSV, contrôle des dimensions et unités, dates, périodes, fraîcheur indicative.
+- assets/observatoire.js : interface, connexion privée en mémoire, chargement limité à trois fichiers simultanés.
+- assets/observatoire.css : charte indépendante responsive.
+- outils/test-observatoire.cjs : tests unitaires reproductibles (Node.js, sans dépendance).
+
+## Architecture cible
+1. Catalogue de producteurs : inventaire exhaustif et paginé des jeux publics accessibles, identifiants natifs, fréquence, licence, disponibilité, date de publication.
+2. Collecte brute : copie fidèle, checksum, date d'extraction, URL, paramètres, statut HTTP, version, limites d'accès et journal d'erreurs. Collecte différentielle lorsque possible. Les données non publiées, sous licence restrictive ou confidentielles ne sont pas inventées ni contournées.
+3. Normalisation : identifiant stable producteur/jeu/série/dimensions, période, fréquence, unité, échelle, observation, statut, géographie, méthode, millésime et version. Les révisions sont append-only. Les tables de correspondances portent leur version.
+4. Stockage : CSV existants maintenus ; prototype DuckDB et Parquet partitionné pour les volumes plus importants. Les fichiers bruts et observations restent privés. Pas de migration destructive. Mesurer les volumes avant de choisir hébergement et coût.
+5. Validation : structure, doublons, unités, ruptures, valeurs manquantes, concordance avec agrégats publiés, bilans et contrôles d'identité ; rejeter une extraction invalide sans écraser la dernière version validée.
+6. Publication interne : catalogue de métadonnées, API de consultation ou accès privé local, recherche transversale, exports, graphiques multidimensionnels. Le front public ne contient aucune observation du socle.
+7. Actualisation : tâches par fréquence et calendrier producteur, retries avec backoff, alertes d'échec, état dernière collecte réussie versus dernière publication connue. Prévoir un compte de service et des permissions minimales. Aucun workflow planifié n'est activé en V1.
+8. Simulations : couche distincte des observations, versions de modèles, hypothèses modifiables, scénarios, tests de bouclage, incertitudes ; un résultat comptable n'est pas une prévision causale.
+
+## Priorités de réalisation
+P0 : auditer les 104 CSV existants, leurs champs et en-têtes ; tenir un registre des sources réellement intégrées, des observations et des doublons.
+P1 : inventaires complets INSEE (Mélodi/BDM), Banque de France, Eurostat, BCE ; fixer les identifiants et licences ; pilotes d'extraction incrémentale, tests et comparaison des résultats aux publications. Valider les API et leurs conditions avant exécution.
+P2 : compléter DARES, DREES, SDES, Douanes, DGFiP, Agreste, RTE, OCDE, FMI, Banque mondiale, BRI, ONU, ILOSTAT, FAOSTAT, data.gouv.fr, puis élargir aux producteurs spécialisés. Inventorier sans limite arbitraire, avec pagination et reprise.
+P3 : détail territorial, tables entrées-sorties, énergie et matières, chaînes de production, fiscalité, patrimoine, logement, protection sociale, services publics, transports ; référentiels versionnés.
+P4 : explorateur transversal multi-séries, comparateur international, ratios compatibles, exports, calendriers, alertes, contrôle de couverture par producteur et domaine.
+P5 : modèles économiques documentés et testés, sans confondre hypothèses et mesures.
+
+## Mesure de couverture
+Ne jamais assimiler 104 fichiers à 104 séries. Dénominateurs par catalogue et périmètre, jeux inventoriés, éligibles, collectés, partiels, non accessibles, séries uniques, observations, dates, erreurs et couverture des dimensions. Les totaux restent « inconnus » tant que le dénominateur n'est pas mesuré. Les recouvrements entre producteurs ne sont pas additionnés mécaniquement.
+
+## Trois revues réalisées par le même assistant (non indépendantes)
+1. Statistiques : test réel des 44 sélections sur les CSV privés, 44/44 réussites, aucune ambiguïté ni incompatibilité d'unités ; aucune ligne structurellement écartée sur les fichiers testés. Les dernières périodes sont 2024 à août 2026 selon les séries. Cinq dates d'extraction non identifiées par le parseur, affichées comme telles. Correction : filtres explicites, refus des doublons, unités incompatibles et valeurs non numériques ; pas de substitution par une série proche. Simulation sur année commune et unité MEUR exclusivement.
+2. Sécurité/robustesse : correction de l'export CSV contre les formules, pas de stockage persistant de la clé dans la nouvelle page, pas d'insertion HTML issue des données, politique CSP et referrer stricte, échec explicite sur la limite du listing GitHub, redirections HTTP refusées. Jeton transmis uniquement à api.github.com, en-tête Authorization. La page historique utilise son mécanisme existant, non audité ici.
+3. Interface/cohérence : validation statique des identifiants HTML utilisés par JS (aucun absent ni dupliqué), liens historiques préservés, filtre texte pour les axes de plus de 200 valeurs au lieu de menus géants, recherche accent-insensible, statut d'erreur, absence explicite des dates inconnues, alertes indicatives, distinction lecture du dépôt / collecte producteur.
+
+## Limites et recette avant fusion
+- V1 n'est pas une base exhaustive et ne rafraîchit pas encore les producteurs. Les 44 sélections constituent un sous-ensemble des 104 CSV disponibles ; l'explorateur lit les fichiers sur demande.
+- Pas de test navigateur réel ni de CI exécutée dans cette séance ; tester la connexion privée, les six onglets, la déconnexion, les gros CSV, l'export et la simulation sur ordinateur et mobile.
+- GitHub Contents limite les fichiers/entrées ; les fichiers volumineux nécessiteront une autre couche. La V1 ne remplace pas le moteur de stockage cible.
+- Les seuils de fraîcheur 4/8/24 mois sont indicatifs et ne prouvent pas que la source est à jour.
+- Le lecteur CSV suit le format du socle, pas l'intégralité des formats statistiques mondiaux ; il ne remplace pas une ingestion SDMX.
+- Aucune mise en production ni fusion automatique ; revue indépendante humaine ou agent externe recommandée.
