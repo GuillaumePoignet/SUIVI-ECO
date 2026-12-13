@@ -262,3 +262,8 @@ details.explic[open] summary{padding-bottom:2px}
 .simTab td:not(:first-child),.simTab th:not(:first-child){text-align:right;white-space:nowrap}
 .simHyp{margin-top:18px}
 .simHyp summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.simReglages{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 18px;margin:6px 0 4px}
+.simChamp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.simChamp>span:first-child{flex-basis:100%}
+.simChamp input{width:6.5rem;padding:6px}
+.simReglages .case{grid-column:1/-1;font-size:13px}
