@@ -12,7 +12,7 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261213c"></script>
+<script src="assets/commun.js?v=20261213g"></script>
 <script src="assets/ui.js?v=20261213c"></script>
 <script>
 pageRubrique({
@@ -72,7 +72,7 @@ pageRubrique({
      quoi:'Qui prête et qui emprunte, secteur par secteur, depuis 1949, tel que le fichier le porte.'},
     {type:'multi',fichier:'eurosys',champ:'grandeur',debut:2008,uniteY:'en milliards d’euros',valeurs:['solde_target'],libelles:{solde_target:'Solde TARGET de la Banque de France'},titre:'Le solde TARGET de la Banque de France, 2008-2026',quoi:'Ce que la Banque de France doit au reste de l’Eurosystème (négatif) ou ce qu’il lui doit (positif), en fin de mois. Il se creuse quand les paiements sortent de France vers le reste de la zone euro : −222,7 milliards d’euros fin octobre 2026.'},
     {type:'multi',fichier:'eurosys',champ:'grandeur',debut:2016,uniteY:'en milliards d’euros',valeurs:['refinancement_politique_monetaire','titres_politique_monetaire','facilite_depot'],libelles:{refinancement_politique_monetaire:'Prêts aux banques',titres_politique_monetaire:'Titres achetés pour la politique monétaire',facilite_depot:'Dépôts des banques à la Banque de France'},titre:'La Banque de France et les banques, 2016-2026',quoi:'Trois postes du bilan de la Banque de France : ce qu’elle prête aux banques, les titres qu’elle a achetés pour la politique monétaire, et ce que les banques déposent chez elle. Les titres couvrent toute la zone euro, pas seulement la dette française.'},
-    {type:'cartes',prefs:[{fichier:'capitalFixe',motif:'stock_capital_fixe',code:'TOTAL',et:'Capital fixe net, toutes branches'}]},
+    {type:'cartes',prefs:[{fichier:'capitalFixe',motif:'stock_capital_fixe',code:{code:'TOTAL',code2:'N11N'},et:'Capital fixe net, toutes branches'}]},
     {type:'multi',fichier:'capitalFixe',champ:'code',debut:1975,fixe:{code2:'N11N',vue:'courant'},uniteY:'en milliards d’euros courants',valeurs:['L','O','C','H','D','F'],libelles:{L:'Immobilier',O:'Administration publique',C:'Industrie manufacturière',H:'Transports',D:'Énergie',F:'Construction'},titre:'Le capital installé dans six grandes branches, 1975-2025',quoi:'Le stock de capital fixe net de six grandes branches, au coût de remplacement. L’immobilier, qui porte les logements, domine de loin ; l’industrie ne pèse qu’une fraction du capital du pays.'},
     {type:'explorer',fichier:'capitalFixe',prefMotif:'stock_capital_fixe',titre:'Le capital installé, branche par branche, 1975-2025',quoi:'Le stock de bâtiments, de machines, de logiciels et de recherche dont dispose chaque branche, net de l’usure ou brut, au coût de remplacement ou en volume. C’est ce qu’il faut de capital pour produire : la clé pour chiffrer l’industrialisation d’un domaine.'},
     {type:'classement',fichier:'capitalFixe',prefMotif:'stock_capital_fixe',titre:'Classement des branches par capital installé',quoi:'Les branches classées par stock de capital à l’année choisie. La liste mêle les niveaux, du total aux divisions : la part additionne des périmètres emboîtés.'}
