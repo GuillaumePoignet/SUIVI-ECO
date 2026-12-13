@@ -68,7 +68,7 @@ function periodeX(t){
 const MOTS={pib:'PIB',ipc:'IPC',tva:'TVA',apu:'APU',fbcf:'FBCF',etp:'ETP',pct:'%',meur:'',eur:'euros',
   etat:'État',menages:'ménages',depot:'dépôt',interet:'intérêt',salaries:'salariés',reel:'réel',reelle:'réelle',energie:'énergie','economie':'économie',societes:'sociétés','annee':'année',
   ca:'chiffre d’affaires',bce:'BCE',oat:'OAT',hs2:'HS2',iso3:'ISO3',pcs:'PCS',coicop:'COICOP',
-  activite:'activité',agregat:'agrégat',ajoutee:'ajoutée',ajuste:'ajusté',capacite:'capacité',capacites:'capacités',chomage:'chômage',creance:'créance',creations:'créations',credit:'crédit',credits:'crédits',deces:'décès',decile:'décile',depense:'dépense',depots:'dépôts',duree:'durée',emission:'émission',epargne:'épargne',etablissements:'établissements',excedent:'excédent',exportes:'exportés',exterieure:'extérieure',exterieur:'extérieur',facilite:'facilité',financiere:'financière',financieres:'financières',importes:'importés',impots:'impôts',imputees:'imputées',interdecile:'interdécile',interets:'intérêts',interieur:'intérieur',intermediaire:'intermédiaire',intermediaires:'intermédiaires',legales:'légales',manufactures:'manufacturés',matiere:'matière',matieres:'matières',median:'médian',miniere:'minière',numeraire:'numéraire',pauvrete:'pauvreté',pondere:'pondéré',pret:'prêt',propriete:'propriété',recues:'reçues',recus:'reçus',region:'région',regions:'régions',remuneration:'rémunération',remunerations:'rémunérations',renovation:'rénovation',residences:'résidences',salarie:'salarié',travaillees:'travaillées',unites:'unités',versees:'versées',verses:'versés',categorie:'catégorie',categories:'catégories',securite:'sécurité',fiscalite:'fiscalité',periode:'période',generale:'générale',depenses:'dépenses',ppa:'PPA',cvs:'CVS',gini:'Gini',mfn:'NPF'};
+  activite:'activité',agregat:'agrégat',ajoutee:'ajoutée',ajuste:'ajusté',capacite:'capacité',capacites:'capacités',chomage:'chômage',creance:'créance',creations:'créations',credit:'crédit',credits:'crédits',deces:'décès',decile:'décile',depense:'dépense',depots:'dépôts',duree:'durée',emission:'émission',epargne:'épargne',etablissements:'établissements',excedent:'excédent',exportes:'exportés',exterieure:'extérieure',exterieur:'extérieur',facilite:'facilité',financiere:'financière',financieres:'financières',importes:'importés',impots:'impôts',imputees:'imputées',interdecile:'interdécile',interets:'intérêts',interieur:'intérieur',intermediaire:'intermédiaire',intermediaires:'intermédiaires',legales:'légales',manufactures:'manufacturés',matiere:'matière',matieres:'matières',median:'médian',miniere:'minière',numeraire:'numéraire',pauvrete:'pauvreté',pondere:'pondéré',pret:'prêt',propriete:'propriété',recues:'reçues',recus:'reçus',region:'région',regions:'régions',remuneration:'rémunération',remunerations:'rémunérations',renovation:'rénovation',residences:'résidences',salarie:'salarié',travaillees:'travaillées',unites:'unités',versees:'versées',verses:'versés',categorie:'catégorie',categories:'catégories',securite:'sécurité',fiscalite:'fiscalité',periode:'période',generale:'générale',depenses:'dépenses',ppa:'PPA',cvs:'CVS',gini:'Gini',mfn:'NPF',vie:'de vie'};
 
 /* Les codes de periode des fichiers - 2026-M08, 2026-T2 - sont faits pour les
    machines. On les ecrit en francais partout ou un lecteur les voit. */
@@ -112,6 +112,10 @@ function fmtU(v,u){
     if(Math.abs(v)>=1e9)return {court:nf1.format(v/1e9)+' Md€',exact:null};
     return {court:nf0.format(Math.round(v/1e6))+' M€',exact:null};
   }
+  if(/^usd$/.test(ul)&&Math.abs(v)>=1e6){
+    if(Math.abs(v)>=1e9)return {court:nf1.format(v/1e9)+' Md$',exact:null};
+    return {court:nf0.format(Math.round(v/1e6))+' M$',exact:null};
+  }
   if(/^euros?$|^eur$/.test(ul)){
     /* Un cours de change inverse vaut moins qu'un euro : arrondir a l'unite
        affichait « 1 € » sur toute la courbe. On garde les decimales sous 100. */
@@ -121,7 +125,7 @@ function fmtU(v,u){
   const c=Math.abs(v)>=1000?nf0.format(Math.round(v)):(Math.abs(v)>=10?nf1.format(v):nf4.format(v));
   /* Une unite venue d'un fichier s'ecrit avec des tirets bas : on ne les montre
      jamais a l'ecran, sans majuscule puisqu'elle suit un nombre. */
-  const uu=u?String(u).replace(/_/g,' ').trim():'';
+  const uu=u?String(u).replace(/_/g,' ').replace(/\bEUR\b/g,'€').replace(/\bUSD\b/g,'$').trim():'';
   return {court:c+(uu?' '+uu:''),exact:null};
 }
 
@@ -189,7 +193,9 @@ function axeDe(parsed){
   }
   return m;
 }
-function estTotal(code,lib){return /^(TOT|TOTAL|ENS|_T)$/i.test(String(code))||/total|ensemble/i.test(String(lib||''));}
+/* Le monde entier est un total comme un autre : classe parmi les pays, il
+   ecrasait le premier rang et faussait toutes les parts. */
+function estTotal(code,lib){return /^(TOT|TOTAL|ENS|_T|MONDE|WORLD|WLD)$/i.test(String(code))||/total|ensemble/i.test(String(lib||''));}
 /* Un axe peut etre une table unique (champ code) ou un jeu de tables, une par
    champ - code, code2, code3 - quand le fichier croise plusieurs nomenclatures. */
 function axePour(axe,champ){
