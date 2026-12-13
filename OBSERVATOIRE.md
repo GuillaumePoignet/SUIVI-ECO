@@ -73,3 +73,5 @@ Dans « International », rechercher un indicateur WDI, choisir une ou deux géo
 L’observatoire vérifie l’identité GitHub du propriétaire avant la lecture des données. Les droits du dépôt privé assurent la protection des fichiers côté serveur. Les pages historiques disposent de leur propre mécanisme de lecture.
 
 Pour reconstruire l’index privé, le workflow `eco-index-wdi.yml` du dépôt de données accepte le tag d’une collecte archivée. La collecte vérifie les empreintes des fichiers distants. La construction de l’index recoupe les nombres d’observations, d’indicateurs et de codes géographiques avec son manifeste.
+
+L’entrée de l’observatoire propose une recherche locale par question ou thème. Le lecteur choisit explicitement sa série française et ses années, puis obtient une note descriptive, une courbe et un export des observations sources. Aucun appel à un modèle externe n’est effectué.

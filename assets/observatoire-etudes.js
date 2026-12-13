@@ -4,6 +4,7 @@
 let worldIndex, worldRevision, worldLoad, seriesRequest = 0;
 let branchLoad, branchData;
 let accessConfirmed = false;
+let dataRevision = '';
 const commonIndicators = {
   'NY.GDP.MKTP.CD':'PIB en dollars courants', 'NY.GDP.MKTP.KD.ZG':'Croissance du PIB réel',
   'NY.GDP.PCAP.CD':'PIB par habitant en dollars courants', 'FP.CPI.TOTL.ZG':'Inflation des prix à la consommation',
@@ -14,6 +15,7 @@ const commonIndicators = {
 };
 function resetPanels(){
   accessConfirmed=false;
+  dataRevision='';
   worldIndex=worldRevision=worldLoad=branchLoad=branchData=null;
   seriesRequest++;
   for(const id of ['wdiCode','wdiA','wdiB','wdiStart','wdiEnd','branchYear']) $(id).replaceChildren();
@@ -55,6 +57,7 @@ async function loadWorld(){
   worldLoad=(async()=>{
     try{
       const ref=await gh('git/ref/heads/eco-wdi');
+      if(g!==generation)return;
       const sha=ref.object.sha;
       const index=JSON.parse(await gh('contents/index.json?ref='+encodeURIComponent(sha),true));
       if(g!==generation)return;
@@ -104,14 +107,14 @@ async function drawWorld(){
       selection.forEach((c,i)=>row[cols[i+1]]=values[c]?.[j]??'');
       rows.push(row);
     });
-    box.append(E('h3',commonIndicators[code]||info.name),E('p',info.name+' · '+code+(info.unit?' · '+info.unit:'')));
+    box.append(E('h3',commonIndicators[code]||info.name),E('p',info.name+' · '+code+(info.unit?' · '+info.unit:' · Unité non renseignée séparément par le producteur')));
     const specs=selection.map((c,i)=>({label:cols[i+1],points:rows.map(r=>({year:+r['Année'],v:r[cols[i+1]]===''?null:Number(r[cols[i+1]])}))}));
     box.append(worldChart(specs,+start,+end));
     const exportButton=E('button','Exporter la comparaison CSV');
     exportButton.onclick=()=>{
       const exportRows=rows.map(r=>({...r,...Object.fromEntries(cols.slice(1).map(k=>[k,r[k].replace('.',',')])),
-        Indicateur:code,Libellé:info.name,Unité:info.unit||'',Source:'https://data.worldbank.org/indicator/'+code,Collecte:worldIndex.collected}));
-      saveCSV(exportRows,[...cols,'Indicateur','Libellé','Unité','Source','Collecte'],'WDI_'+code+'.csv');
+        Indicateur:code,Libellé:info.name,Unité:info.unit||'',Source:'https://data.worldbank.org/indicator/'+code,Collecte:worldIndex.collected,Version:worldRevision}));
+      saveCSV(exportRows,[...cols,'Indicateur','Libellé','Unité','Source','Collecte','Version'],'WDI_'+code+'.csv');
     };
     const display=rows.map(r=>Object.fromEntries(cols.map((c,i)=>[c,i===0?r[c]:r[c]===''?'—':r[c].replace('.',',')])));
     box.append(link('Fiche du producteur','https://data.worldbank.org/indicator/'+encodeURIComponent(code)),E('p','Une cellule vide à l’export indique une observation absente.'),exportButton, dataTable(display.reverse(),cols));
@@ -186,12 +189,91 @@ function drawBranches(){
   const share=(a,b)=>a==null||!(b>0)?null:100*a/b;
   const rows=branchData.names.map(n=>{
     const f=sectors.get(n.code)||{};
-    return {'Année':year,'Branche':n.libelle,'VA (M€)':f.valeur_ajoutee,'Part de la VA totale (%)':share(f.valeur_ajoutee,total),
+    return {'Année':year,'Code A17':n.code,'Branche':n.libelle,'VA (M€)':f.valeur_ajoutee,'Part de la VA totale (%)':share(f.valeur_ajoutee,total),
       'Rémunération / VA (%)':share(f.remuneration_salaries,f.valeur_ajoutee),'EBE et revenu mixte / VA (%)':share(f.excedent_brut_revenu_mixte,f.valeur_ajoutee),
       'Emploi (milliers d’ETP)':f.emploi_total_etp,'Heures (millions)':f.heures_travaillees_total};
   }).sort((a,b)=>(b['VA (M€)']??-Infinity)-(a['VA (M€)']??-Infinity));
   const cols=Object.keys(rows[0]), button=E('button','Exporter les branches en CSV');
-  button.onclick=()=>saveCSV(rows,cols,'ECO_branches_A17_'+year+'.csv');
+  button.onclick=()=>{
+    const refs=sectorFiles.slice(0,2).map(p=>'ECO/series/'+p+'.csv').join(' | ');
+    const data=rows.map(row=>({...Object.fromEntries(cols.map(k=>[k,typeof row[k]==='number'?String(row[k]).replace('.',','):row[k]])),Producteur:'INSEE',Sources:refs,Version:dataRevision}));
+    saveCSV(data,[...cols,'Producteur','Sources','Version'],'ECO_branches_A17_'+year+'.csv');
+  };
   const display=rows.map(r=>Object.fromEntries(cols.map(k=>[k,r[k]==null?'—':typeof r[k]==='number'?nf.format(r[k]):r[k]])));
   $('branchResult').replaceChildren(button,dataTable(display,cols),add(E('details'),E('summary','Sources et définitions'),...branchData.meta.map(s=>E('pre',s))));
+}
+
+const questionAliases = [
+  [/revenus? des menages/, 'revenu disponible'],
+  [/prix a la consommation|cout de la vie/, 'inflation'],
+  [/deficit public/, 'solde public'],
+  [/commerce exterieur/, 'commerce exterieur'],
+  [/nombre d.habitants/, 'population']
+];
+function questionChoices(){
+  if(!manifest)return;
+  const query=norm($('ecoQuestion').value);
+  const interval=query.match(/(?:entre|de)\s+(\d{4})\s+(?:et|a)\s+(\d{4})/);
+  const since=query.match(/depuis\s+(\d{4})/), until=query.match(/jusqu['’]?a\s+(\d{4})/), single=query.match(/\ben\s+(\d{4})/);
+  $('questionStart').value=interval?.[1]||since?.[1]||single?.[1]||'';
+  $('questionEnd').value=interval?.[2]||until?.[1]||single?.[1]||'';
+  const unavailable=[
+    [/pouvoir d.achat/, 'Le pouvoir d’achat exige un revenu corrigé des prix. Cette fiche reste à construire.'],
+    [/retraites?|pensions? de retraite/, 'La fiche sur les pensions de retraite reste à construire.'],
+    [/deficit de l.etat|solde de l.etat/, 'La fiche dédiée à l’État seul reste à construire. Le solde public couvre toutes les administrations.'],
+    [/balance commerciale/, 'Préciser le champ souhaité. La rubrique Commerce propose les marchandises. Les fiches de solde extérieur portent sur les biens et services.'],
+    [/nombre d.entreprises|combien d.entreprises/, 'Pour le stock d’entreprises, consulter les fichiers Esane dans l’explorateur. La fiche de créations mesure un flux.']
+  ].find(([pattern])=>pattern.test(query));
+  if(unavailable){
+    $('questionSeries').replaceChildren();$('questionFeedback').textContent=unavailable[1];resetNoteOutput();return;
+  }
+  const expanded=[query,...questionAliases.filter(([pattern])=>pattern.test(query)).map(x=>x[1])].join(' ');
+  const ignore=new Set(['que','quel','quelle','quels','quelles','comment','est','les','des','par','une','pour','dans','qui','sur','france','francais','depuis','evolue','evolution','entre','avec','quoi']);
+  const terms=[...new Set(expanded.split(/[^a-z0-9]+/).filter(t=>t.length>2 && !ignore.has(t) && !/^\d+$/.test(t)))];
+  const specs=[...manifest.indicators,...manifest.derived];
+  const ranked=specs.map(i=>{
+    const label=norm(i.label),domain=norm(i.domain);
+    const score=terms.reduce((s,t)=>s+(label.includes(t)?3:domain.includes(t)?1:0),0);
+    return {i,score};
+  }).filter(x=>!terms.length||x.score>0).sort((a,b)=>b.score-a.score);
+  const select=$('questionSeries');select.replaceChildren();
+  for(const {i} of ranked)option(select,i.label);
+  $('questionFeedback').textContent=ranked.length?ranked.length+' série(s) proposée(s). Vérifier la série et la période ci-dessous.':'Aucune série correspondante. Essayer un thème ou un mot du libellé.';
+  resetNoteOutput();
+}
+function resetNoteOutput(){ $('questionNote').replaceChildren(); }
+function buildNote(){
+  resetNoteOutput();
+  const box=$('questionNote'), selected=$('questionSeries').value;
+  if(!accessConfirmed){box.append(E('p','Connecter le dépôt pour calculer la note.'));return;}
+  if(!selected){box.append(E('p','Choisir une série disponible.'));return;}
+  const spec=[...manifest.indicators,...manifest.derived].find(i=>i.label===selected);
+  const sources=spec.inputs?spec.inputs.map(key=>manifest.indicators.find(i=>i.label===key)):[spec];
+  try{
+    const inputs=sources.map(i=>results.get(i.label));
+    if(inputs.some(r=>!r?.points))throw Error('Série source encore en lecture ou indisponible.');
+    const data=spec.inputs?C.deriveAnnual(spec,inputs):inputs[0];
+    const start=$('questionStart').value.trim(),end=$('questionEnd').value.trim();
+    if([start,end].some(v=>v && !/^\d{4}$/.test(v)) || (start&&end&&start>end))throw Error('Indiquer une période valide, en années.');
+    const points=data.points.filter(p=>(!start||p.t.slice(0,4)>=start)&&(!end||p.t.slice(0,4)<=end));
+    if(!points.length)throw Error('Aucune observation pour la période choisie.');
+    const first=points[0],last=points.at(-1),delta=last.v-first.v;
+    box.append(E('h3',spec.label));
+    let note='En '+last.t+', la série atteint '+format(last.v,data.unit)+'.';
+    if(points.length>1){
+      const diff=data.unit==='pct'?nf.format(Math.abs(delta))+' point(s) de pourcentage':format(Math.abs(delta),data.unit);
+      note+=' En '+first.t+', elle s’établissait à '+format(first.v,data.unit)+'. ';
+      note+=delta===0?'Les deux observations sont égales.':'L’écart entre les deux observations est '+(delta>0?'une hausse de ':'une baisse de ')+diff+'.';
+    }
+    box.append(E('p',note),spark(points,true),E('p',points.length+' observations · '+spec.freq+(spec.formula?' · '+spec.formula:'')));
+    for(let i=0;i<sources.length;i++){
+      const s=sources[i];
+      box.append(add(E('details'),E('summary','Source · '+s.label),link(s.path,'https://github.com/GuillaumePoignet/DEPOT-AGENT-ECO/blob/'+dataRevision+'/'+s.path),E('pre',inputs[i].meta)));
+    }
+    const button=E('button','Exporter les observations CSV');
+    button.onclick=()=>{
+      const rows=points.map(p=>({Période:p.t,Indicateur:spec.label,Valeur:String(p.v).replace('.',','),Unité:data.unit,Sources:sources.map(s=>s.path).join(' | '),Version:dataRevision}));
+      saveCSV(rows,Object.keys(rows[0]),'ECO_note.csv');
+    };box.append(button);
+  }catch(e){box.append(E('p',e.message,'warn'));}
 }

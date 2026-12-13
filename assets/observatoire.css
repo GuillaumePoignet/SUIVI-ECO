@@ -6,3 +6,7 @@
 #wdiResult svg { width: 100%; height: auto; }
 #wdiResult figcaption { color: var(--muted); font-size: 0.9rem; }
 #wdiResult .tablewrap,#branchResult .tablewrap { margin: 12px 0; }
+
+#questionNote svg { display: block; width: min(100%, 48rem); height: auto; }
+#questionSeries, #ecoQuestion { width: min(100%, 36rem); max-width: 100%; }
+#assistant .filters label { min-width: 0; max-width: 100%; }
