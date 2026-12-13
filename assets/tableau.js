@@ -95,8 +95,8 @@ function pTable(zone,cfg,D){
         const aff=num[j]&&nombreOuTexte(v)!=null?nfAuto(nombreOuTexte(v)):(v==null||v===''?'—':v);
         /* Un code d'alerte - offre_mondiale_concentree - est fait pour la
            machine : on l'ecrit en mots, et une liste de codes aussi. */
-        const affT=(!num[j]&&typeof aff==='string'&&/^[a-z0-9]+(_[a-z0-9]+)+([;,|] ?[a-z0-9]+(_[a-z0-9]+)*)*$/i.test(aff))
-          ?aff.split(/ ?[;,|] ?/).map((x,k,a)=>{const t=pretty(x);return a.length>1?t.charAt(0).toLowerCase()+t.slice(1):t;}).join(', '):aff;
+        const affT=(!num[j]&&typeof aff==='string'&&/[_|]/.test(aff)&&/^[a-z0-9]+(_[a-z0-9]+)*([;|] ?[a-z0-9]+(_[a-z0-9]+)*)*$/i.test(aff))
+          ?aff.split(/ ?[;|] ?/).map((x,k,a)=>{const t=pretty(x);return a.length>1?t.charAt(0).toLowerCase()+t.slice(1):t;}).join(', '):aff;
         h+='<td style="text-align:'+(num[j]?'right':'left')+';padding:6px 10px;border-bottom:1px solid var(--ligne2);'+
            (num[j]?'font-family:Public Sans,sans-serif;white-space:nowrap':'')+'">'+ech(affT)+'</td>';
       });
