@@ -12,8 +12,8 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261213c"></script>
-<script src="assets/ui.js?v=20261213c"></script>
+<script src="assets/commun.js?v=20261213g"></script>
+<script src="assets/ui.js?v=20261213g"></script>
 <script src="assets/ratios.js?v=20261213c"></script>
 <script src="assets/carte.js?v=20261213c"></script>
 <script src="assets/fonds/monde.js?v=20261213c"></script>
@@ -25,6 +25,7 @@ pageRubrique({
   fichiers:{
     idePays:'ECO/series/M5_INVESTISSEMENT_DIRECT_PAYS.csv',
     axesPays:'ECO/series/M5_PAYS.csv',
+    axesBdp:'ECO/series/M5_CODES_BDP.csv',
     axesHs2:'ECO/series/M2_PRODUITS_HS2.csv',
     echanges:'ECO/series/M5_ECHANGES_PAYS_1988-2025.csv',
     services:'ECO/series/M5_SERVICES_PAYS_2010-2025.csv',
@@ -34,7 +35,7 @@ pageRubrique({
     axesIso3:'ECO/series/M5_PAYS_ISO3.csv',
     dettePays:'ECO/series/M5_DETTE_PAR_PAYS_2001-2025.csv'
   },
-  axes:{idePays:'axesPays',echanges:'axesPays',services:'axesPays',produits:'axesHs2',dettePays:'axesIso3'},
+  axes:{idePays:['axesPays','axesBdp'],echanges:'axesPays',services:'axesPays',produits:'axesHs2',dettePays:'axesIso3'},
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'echanges',motif:'exportations',code:'WORLD',et:'Exportations de marchandises'},
