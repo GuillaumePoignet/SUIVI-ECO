@@ -296,27 +296,39 @@ function pClassement(zone,cfg,D){
   function majBarres(){
     if(!periodes.length){cls.innerHTML='<p class="note">Aucune période ne porte de valeur pour cette sélection.</p>';totEl.textContent='';expAn.textContent='';meta.textContent='';return;}
     const per=periodes[+slider.value];expAn.textContent=libPeriodeMaj(per.t);
-    const rows=filtrer(s,choix).filter(o=>o.t===per.t&&o.v!=null);
+    const rows=filtrer(s,choix).filter(o=>o.t===per.t&&o.v!=null&&(!cfg.valeurs||cfg.valeurs.indexOf(o.c[rang])>=0));
     const items=[],tots=[];
     for(const o of rows){
-      const lib=libCode(s,axe,o.c[rang],rang);
+      /* On peut classer des postes (codes) ou des grandeurs : les grandeurs se
+         nomment par la page ou se lisent en mots, jamais sous leur code. */
+      const lib=/^code\d*$/.test(rang)?libCode(s,axe,o.c[rang],rang):((cfg.libelles&&cfg.libelles[o.c[rang]])||pretty(o.c[rang]));
       (estTotal(o.c[rang],lib)?tots:items).push({code:o.c[rang],lib,v:o.v,u:o.c.unite||''});
     }
     items.sort((a,b)=>b.v-a.v);
-    const somme=items.reduce((a,b)=>a+b.v,0);
+    /* La part se prend sur l'ensemble publie quand il existe - le monde pour
+       des pays -, sinon sur la somme des lignes affichees ; la phrase sous le
+       classement dit laquelle. */
+    const surEnsemble=tots.length>0&&tots[0].v;
+    const somme=surEnsemble?tots[0].v:items.reduce((a,b)=>a+b.v,0);
     const vmax=items.length?Math.max.apply(null,items.map(i=>Math.abs(i.v))):1;
     const cap=40,aff=items.slice(0,cap);
+    /* Une part n'a de sens que pour des montants qui s'additionnent : sur des
+       taux ou des indices, la somme des lignes ne mesure rien. */
+    const sansPart=cfg.sansPart||items.some(it=>/pct|%|indice|ratio/i.test(String(it.u)));
     cls.innerHTML=aff.map(function(it,i){
       const f=fmtU(it.v,it.u);
-      const part=somme?nf1.format(it.v/somme*100)+' %':'—';
+      const part=(somme&&!sansPart)?nf1.format(it.v/somme*100)+' %':'—';
+      /* Sans libelle, un code compose - Chine_850760 - s'ecrit en mots et ne
+         se repete pas a cote de lui-meme. */
+      const sansLib=String(it.lib)===String(it.code)||!/^code\d*$/.test(rang);
       return '<div class="clsRow"><span class="rg">'+(i+1)+'</span>'+
-        '<span class="lb">'+ech(it.lib)+'<span class="cd">'+ech(it.code)+'</span></span>'+
+        '<span class="lb">'+ech(sansLib?String(it.lib).replace(/_/g,' '):it.lib)+(sansLib?'':'<span class="cd">'+ech(it.code)+'</span>')+'</span>'+
         '<span class="barre"><i style="width:'+Math.max(1,Math.abs(it.v)/(vmax||1)*100).toFixed(1)+'%"></i></span>'+
         '<span class="vl">'+ech(f.court)+'</span>'+
         '<span class="pt">'+part+'</span></div>';
     }).join('');
     totEl.textContent=tots.length?('Ensemble ('+tots.map(t=>t.lib).join(', ')+') : '+fmtU(tots[0].v,tots[0].u).court):'';
-    let m='La part rapporte chaque ligne à la somme des lignes hors « ensemble ».';
+    let m=sansPart?'Pas de part : ces valeurs ne s’additionnent pas.':(surEnsemble?('La part rapporte chaque ligne à l’ensemble publié ('+tots[0].lib+').'):'La part rapporte chaque ligne à la somme des lignes affichées.');
     if(items.length>cap)m=(items.length-cap)+' lignes supplémentaires non affichées. '+m;
     meta.textContent=m;
   }
@@ -339,9 +351,12 @@ function pExplorer(zone,cfg,D){
   /* Une courbe demande au moins trois dates. Sur un fichier qui n'en porte
      qu'une ou deux - un recensement, une enquete d'une annee - on classe les
      postes a la date choisie au lieu d'afficher un graphique vide. */
-  if(F&&F.serie.type==='serie'&&F.serie.facettes.indexOf('code')>=0){
+  if(F&&F.serie.type==='serie'){
     const nPer=new Set(F.serie.obs.map(o=>o.t)).size;
-    if(nPer<=2)return pClassement(zone,cfg,D);
+    /* On classe la nomenclature la plus fournie du fichier - les 38 secteurs
+       plutot que les 4 tranches d'effectif -, les autres restent des choix. */
+    const codes=F.serie.facettes.filter(f=>/^code\d*$/.test(f)).sort((a,b)=>F.serie.vals[b].length-F.serie.vals[a].length);
+    if(nPer<=2&&codes.length)return pClassement(zone,Object.assign({},cfg,{rang:cfg.rang||codes[0]}),D);
   }
   const sh=panneauShell(zone,cfg.titre,cfg.quoi);
   if(!F||F.serie.type!=='serie'){
