@@ -48,7 +48,7 @@ pageRubrique({
     {type:'explorer',fichier:'dette',prefMotif:'dette_brute_maastricht',
      titre:'Dette publique au sens de Maastricht, 1978-2024',
      quoi:'Niveau, part du produit intérieur brut et décompositions du fichier de la dette, de 1978 à 2024.'},
-    {type:'multi',fichier:'credit',champ:'grandeur',debut:1997,uniteY:'en milliards d’euros',valeurs:['encours_credits_menages','encours_credits_habitat_menages','encours_credits_societes_non_financieres','encours_credits_administrations_publiques'],libelles:{encours_credits_menages:'Ménages, tous crédits',encours_credits_habitat_menages:'dont crédit à l’habitat',encours_credits_societes_non_financieres:'Entreprises non financières',encours_credits_administrations_publiques:'Administrations publiques'},titre:'Encours de crédit par emprunteur, mensuel, 1997-2026',quoi:'Ce que doivent aux banques les ménages, les entreprises et les administrations, mois par mois. Le crédit à l’habitat est une partie du crédit aux ménages : ces deux courbes ne s’additionnent pas.'},
+    {type:'multi',fichier:'credit',champ:'grandeur',debut:2003,uniteY:'en milliards d’euros',valeurs:['encours_credits_menages','encours_credits_habitat_menages','encours_credits_societes_non_financieres'],libelles:{encours_credits_menages:'Ménages, tous crédits',encours_credits_habitat_menages:'dont crédit à l’habitat',encours_credits_societes_non_financieres:'Entreprises non financières'},titre:'Encours de crédit aux ménages et aux entreprises, mensuel, 2003-2026',quoi:'Ce que les ménages et les entreprises doivent aux institutions financières monétaires, mois par mois. Le crédit à l’habitat est une partie du crédit aux ménages : ces deux courbes ne s’additionnent pas. Le crédit aux administrations reste dans la réserve plus bas.'},
     {type:'explorer',fichier:'stocks',prefMotif:'variation_stocks',
      titre:'Variations de stocks et objets de valeur, 1949-2025',
      quoi:'Ce que les entreprises mettent en stock ou y puisent chaque année, depuis 1949, et les acquisitions d’objets de valeur. Une valeur négative n’est pas une anomalie : elle dit qu’on a puisé dans les stocks.'},
@@ -64,7 +64,8 @@ pageRubrique({
     'Les variations de stocks bouclent l’équilibre du produit intérieur brut à 0,004 % près sur 76 années, une fois les objets de valeur comptés avec elles. Leur détail par branche n’est pas gravé : la grille de la source ne s’agrège pas vers les branches du dépôt.',
     'Les codes de secteur du patrimoine et de la dette sont emboîtés : S13 contient S1311, qui contient lui-même S13111. Les additionner compterait plusieurs fois les mêmes euros — les cartes retiennent donc un seul poste et le nomment.',
     'Le point 2025 de la dette est absent du fichier : la source publiait une baisse de 210 milliards en un an, invraisemblable et non expliquée, et le dépôt a préféré ne pas la graver.',
-    'La découpe en branches de l’investissement suit la table A21 du dépôt, qui appartient au module des branches : elle est référencée ici sans duplication.'
+    'La découpe en branches de l’investissement suit la table A21 du dépôt, qui appartient au module des branches : elle est référencée ici sans duplication.',
+    'Le crédit aux administrations publiques du fichier mensuel affiche plus de 3 000 milliards d’euros en 2026, un niveau proche de toute la dette publique, 3 306 milliards fin 2024 au dépôt : sa définition est à vérifier à la source avant toute lecture. Il reste consultable dans les sources, mais n’est plus tracé.'
   ]
 });
 </script>
