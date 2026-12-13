@@ -22,6 +22,8 @@ pageRubrique({
   titre:'Production par branche',
   sous:'Qui produit quoi en France : la richesse créée par chaque secteur d’activité, les emplois qu’il fait vivre, ce qu’il vend à l’étranger. Chaque chiffre est lu tel quel dans les fichiers du socle et garde sa source, sa date et son millésime.',
   fichiers:{
+    tesSym:'ECO/series/M2_TES_SYMETRIQUE_2022.csv',
+    axesTesSym:'ECO/series/M2_TES_CODES.csv',
     axes:'ECO/series/M2_BRANCHES_A17.csv',
     comptes:'ECO/series/M2_COMPTES_BRANCHES_A17_VUES_1949-2025.csv',
     emploi:'ECO/series/M2_EMPLOI_BRANCHES_A17_1949-2025.csv',
@@ -38,7 +40,7 @@ pageRubrique({
     emploi38:'ECO/series/M2_EMPLOI_BRANCHES_A38_1949-2025.csv',
     echanges38:'ECO/series/M2_ECHANGES_PRODUITS_A38_1949-2025.csv'
   },
-  axes:{comptes:'axes',emploi:'axes',capacites:'axes',echanges:'axes',
+  axes:{tesSym:{code:'axesTesSym',code2:'axesTesSym'},comptes:'axes',emploi:'axes',capacites:'axes',echanges:'axes',
         tes:'axes',comptes38:'axes38',emploi38:'axes38',echanges38:'axes38',comptes88:'axes88'},
   panneaux:[
     {type:'cartes',prefs:[
@@ -115,7 +117,8 @@ pageRubrique({
      colonnes:['code','libelle','l_groupe','l_division','l_section'],
      entetes:{code:'Code',libelle:'Activité (sous-classe)',l_groupe:'Groupe',l_division:'Division (= poste 88)',l_section:'Section'},
      titre:'Correspondance détaillée : les 732 sous-classes et leur filiation',
-     quoi:'Chaque activité élémentaire avec son groupe, sa division et sa section. La division est exactement le poste en 88 du tableau précédent, ce qui relie ce détail aux branches. Cherche « boulangerie », « notaire » ou « ferroviaire » pour retrouver une activité précise. Les comptes nationaux ne descendent pas sous la division : cette table sert à classer et à chercher.'}
+     quoi:'Chaque activité élémentaire avec son groupe, sa division et sa section. La division est exactement le poste en 88 du tableau précédent, ce qui relie ce détail aux branches. Cherche « boulangerie », « notaire » ou « ferroviaire » pour retrouver une activité précise. Les comptes nationaux ne descendent pas sous la division : cette table sert à classer et à chercher.'},
+    {type:'explorer',fichier:'tesSym',prefMotif:'emplois_total',titre:'Qui achète quoi à qui : le tableau entrées-sorties, 2022',quoi:'Pour chaque produit fourni (ligne) et chaque produit qui l’utilise ou chaque emploi final (colonne), ce qui est acheté, dont la part produite en France et la part importée. C’est la matrice qui dit ce qu’un investissement dans une branche fait travailler ailleurs.'}
   ],
   reserves:[
     'Le chiffre d’affaires Esane et la production des comptes nationaux ne s’égalent jamais : le premier somme des comptes d’entreprises sur le champ marchand non agricole et non financier, le second corrige, intègre l’économie non observée et couvre le non marchand. Aucune réconciliation n’est gravée.',
@@ -123,7 +126,8 @@ pageRubrique({
     'Le taux d’utilisation des capacités ne couvre que l’industrie manufacturière et ses grandes branches, comme le fichier source ; la carte en montre un seul poste, nommé sous le chiffre, car des taux ne s’additionnent pas.',
     'Le niveau en 88 branches s’arrête en 2024 et ne remonte qu’à 1999 : c’est la couverture de la source, pas un choix de la page.',
     'Deux fichiers portent le compte des branches : celui des trois vues fait foi en cas de divergence avec celui tiré du tableau des entrées-sorties, comme l’en-tête du dépôt le précise.',
-    'Les volumes aux prix chaînés ne s’additionnent pas : sur la vue en volume, aucune somme de branches ne ferme, et c’est une propriété du chaînage, pas une anomalie.'
+    'Les volumes aux prix chaînés ne s’additionnent pas : sur la vue en volume, aucune somme de branches ne ferme, et c’est une propriété du chaînage, pas une anomalie.',
+    'Le tableau entrées-sorties vient d’Eurostat, produit par produit, année 2022 (la dernière publiée pour la France) ; il ne se boucle pas exactement sur les comptes de branches de l’INSEE.'
   ]
 });
 </script>
