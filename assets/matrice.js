@@ -14,7 +14,9 @@ const F={
  banques:'ECO/series/M5_BANQUES_PAR_PAYS.csv',
  change:'ECO/series/M1_TAUX_CHANGE_MENSUEL.csv',
  pays:'ECO/series/M5_PAYS.csv',
- iso:'ECO/series/M5_CORRESPONDANCE_ISO.csv'
+ iso:'ECO/series/M5_CORRESPONDANCE_ISO.csv',
+ monde:'ECO/series/M8_CONJONCTURE_MONDE_2000-2025.csv',
+ changeAn:'ECO/series/M1_TAUX_CHANGE_ANNUEL_1999-2025.csv'
 };
 /* [cle, fichier, grandeur, libelle, sens : 'fr' = de la France vers le pays / ce que la France detient, 'pays' = l'inverse] */
 const MESURES=[
@@ -70,7 +72,17 @@ function construire(T){
    (V[c]=V[c]||{})[k]=+r.valeur/(tx||1);}
  }
  for(const c in V)for(const [k,,a,b] of SOLDES){const x=V[c][a],y=V[c][b];if(x!=null&&y!=null)V[c][k]=x-y;} /* un solde seulement si les deux sens sont publies */
- return {V,lib,per,taux};
+ /* Rapport de force : chacun rapporte a son PIB (Banque mondiale, dollars convertis au cours moyen de l'annee) */
+ const pib={};let anP='';for(const r of lire(T.monde))if(r.grandeur==='pib_courant'&&r.annee>anP)anP=r.annee;
+ let usdAn=null;for(const r of lire(T.changeAn))if(r.code==='USD'&&r.annee===anP)usdAn=+r.valeur;
+ for(const r of lire(T.monde))if(r.grandeur==='pib_courant'&&r.annee===anP&&i3[r.code])pib[i3[r.code]]=+r.valeur/1e6/usdAn;
+ const pFR=pib.FR;
+ for(const c in V){const v=V[c],p=pib[c];if(!p||!pFR)continue;
+  const s=(a,b)=>(v[a]||0)+(v[b]||0);
+  v.dp=s('bm','sm')/p;v.df=s('bx','sx')/pFR;if(v.df)v.rc=v.dp/v.df;
+  v.ap=s('ip','tp')/p;v.af=s('if','tf')/pFR;if(v.af&&!(v.ip==null&&v.if==null))v.rf=v.ap/v.af; /* sans investissements directs publies, pas de rapport */
+  v.partC=v.sm==null||v.sx==null;v.partF=[v.ip,v.tp,v.if,v.tf].some(x=>x==null);v.place=v.ap>0.5;}
+ return {V,lib,per,taux,force:{annee:anP,usd:usdAn,pFR}};
 }
 
 function libPer(p){const m=/^(\d{4})-T(\d)$/.exec(p);return m?m[2]+(m[2]==='1'?'er':'e')+' trimestre '+m[1]:p;}
@@ -79,30 +91,39 @@ function installer(M){
  const ancre=document.getElementById('zone');
  const sec=el('section',null,'panneau simPanneau');
  const tete=el('div',null,'pan-tete');const td=el('div');
- td.append(el('h2','Ce qui lie la France à chaque pays : la matrice'),el('p','Pour chaque pays, ce que la France lui vend et lui achète chaque année (flux), et ce que l’un détient sur l’autre (stocks), en milliards d’euros, à la dernière date publiée de chaque source. Clique sur un pays pour sa fiche. Les blocs ne s’additionnent pas entre eux : les titres que détiennent les banques sont aussi dans les positions bancaires.'));
+ td.append(el('h2','Ce qui lie la France à chaque pays : la matrice'),el('p','Pour chaque pays, ce que la France lui vend et lui achète chaque année (flux), et ce que l’un détient sur l’autre (stocks), en milliards d’euros, à la dernière date publiée de chaque source. Clique sur un pays pour sa fiche. Les blocs ne s’additionnent pas entre eux : les titres que détiennent les banques sont aussi dans les positions bancaires. La vue « Rapport de force » rapporte ce que chacun perdrait à sa propre taille.'));
  tete.append(td);sec.append(tete);const corps=el('div',null,'corps');sec.append(corps);
  const barre=el('div',null,'agLigne');
- const vue=el('select');[['flux','Flux annuels'],['stock','Stocks (encours)']].forEach(([v,l])=>{const o=el('option',l);o.value=v;vue.append(o);});
+ const vue=el('select');[['flux','Flux annuels'],['stock','Stocks (encours)'],['force','Rapport de force']].forEach(([v,l])=>{const o=el('option',l);o.value=v;vue.append(o);});
  const cherche=el('input');cherche.type='search';cherche.placeholder='Chercher un pays';cherche.className='simCherche';
  barre.append(vue,cherche);corps.append(barre);
  const tabZone=el('div',null,'simDefile');corps.append(tabZone);
  const fiche=el('div');corps.append(fiche);
  let tri=null;
+ const pc=x=>x==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x*100)+' %';
+ const rx=x=>x==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x);
+ const FORCE=[['dp','Ventes du pays à la France','en % du PIB du pays',pc],['df','Ventes de la France au pays','en % du PIB français',pc],['rc','Rapport commercial','> 1 : le pays dépend plus',rx],
+  ['ap','Avoirs du pays en France','en % du PIB du pays',pc],['af','Avoirs de la France chez lui','en % du PIB français',pc],['rf','Rapport des avoirs','> 1 : le pays dépend plus',rx]];
  function colonnes(){
   const t=vue.value;
+  if(t==='force')return FORCE.map(f=>[f[0],f[1],f[2],f[3]]).concat([['note','Lecture','','']]);
   return MESURES.filter(m=>m[5]===t&&!['tpf','tpp','cp','ep'].includes(m[0])).map(m=>[m[0],m[3],per(m[0])]).concat(SOLDES.filter(s=>s[4]===t).map(s=>[s[0],s[1],'calculé']));
  }
  function per(k){return libPer(M.per[k]);}
+ function lecture(v){const n=[];if(v.dp==null)return 'PIB du pays absent';if(v.partC)n.push('commerce partiel');if(v.partF)n.push('avoirs partiels');if(v.place)n.push('place financière probable');return n.join(', ');}
  function rendre(){
   const cols=colonnes();if(!tri||!cols.find(c=>c[0]===tri))tri=cols[0][0];
   const q=cherche.value.trim().toLowerCase();
   let pays=Object.keys(M.V).filter(c=>!q||(M.lib[c]||'').toLowerCase().includes(q)||c.toLowerCase()===q);
+  if(vue.value==='force'&&!q)pays=pays.filter(c=>M.V[c].dp!=null);
   pays.sort((a,b)=>Math.abs(M.V[b][tri]||0)-Math.abs(M.V[a][tri]||0));
   const lim=q?pays.length:40;
   const tab=el('table',null,'simTab');const th=el('tr');th.append(el('th','Pays'));
   for(const [k,l,p] of cols){const h=el('th',null,'simTri'+(k===tri?' actif':''));h.append(el('span',l),el('br'),el('span',p,'agPetit'));h.onclick=()=>{tri=k;rendre();};th.append(h);}
   tab.append(th);
-  for(const c of pays.slice(0,lim)){const tr=el('tr',null,'simClic');tr.append(el('td',M.lib[c]+' ('+c+')'));for(const [k] of cols)tr.append(el('td',md(M.V[c][k])));tr.onclick=()=>montrer(c);tab.append(tr);}
+  for(const c of pays.slice(0,lim)){const tr=el('tr',null,'simClic');tr.append(el('td',M.lib[c]+' ('+c+')'));const v=M.V[c];
+   for(const [k,,,f] of cols){if(k==='note'){tr.append(el('td',lecture(v),'agPetit'));continue;}tr.append(el('td',f?f(v[k]):md(v[k])));}
+   tr.onclick=()=>montrer(c);tab.append(tr);}
   tabZone.replaceChildren(tab);
   if(!q&&pays.length>lim)tabZone.append(el('p',(pays.length-lim)+' autres pays : utilise la recherche. Clique sur un en-tête pour trier.','agPetit'));
  }
@@ -117,6 +138,14 @@ function installer(M){
     tr.append(el('td',l),el('td',v[k]==null?'non disponible':md(v[k])),el('td',per(k)),el('td',src,'agPetit'));tab.append(tr);}
    for(const [k,l,,,t] of SOLDES){if(t!==type)continue;const tr=el('tr');tr.append(el('td',l),el('td',md(v[k])),el('td','calculé'),el('td','Différence des deux lignes correspondantes','agPetit'));tab.append(tr);}
    fiche.append(tab);
+  }
+  if(v.dp!=null){
+   fiche.append(el('h3','Rapport de force','simH'));
+   const fz=M.force,an=fz.annee;
+   [ 'Commerce : le pays vend à la France l’équivalent de '+pc(v.dp)+' de son PIB ; la France lui vend l’équivalent de '+pc(v.df)+' du sien. Rapport : '+rx(v.rc)+(v.rc>1?' : le pays dépend plus de ce débouché que la France.':' : la France dépend plus de ce débouché que le pays.')+(v.partC?' Partiel : les services manquent pour ce pays.':''),
+     'Avoirs : le pays détient en France (investissements directs et titres de dette) l’équivalent de '+pc(v.ap)+' de son PIB ; la France détient chez lui l’équivalent de '+pc(v.af)+' du sien. Rapport : '+rx(v.rf)+'.'+(v.partF?' Partiel : une partie des avoirs n’est pas publiée pour ce pays.':'')+(v.place?' Place financière probable (avoirs en France supérieurs à la moitié de son PIB) : des fonds y transitent, à lire avec prudence.':''),
+     'PIB de '+an+' de la Banque mondiale (M8_CONJONCTURE_MONDE), convertis au cours moyen de '+an+' ('+new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(fz.usd)+' dollar pour 1 euro, M1_TAUX_CHANGE_ANNUEL) ; calculé. Les positions bancaires sont laissées hors de ces rapports pour éviter le double compte. Ces rapports ne disent rien de la volonté politique de négocier ; un fournisseur qu’on ne peut pas remplacer pèse plus que son montant (voir les dépendances stratégiques).'
+   ].forEach(t=>fiche.append(el('p',t,'agPetit')));
   }
   const nd=el('details',null,'simHyp');nd.append(el('summary','Ce qui n’existe pas pays par pays'));
   ['Un solde n’est affiché que si les deux sens sont publiés ; les noms de pays viennent de la norme ISO 3166 (M5_CORRESPONDANCE_ISO).',
