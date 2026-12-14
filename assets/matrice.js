@@ -16,7 +16,10 @@ const F={
  pays:'ECO/series/M5_PAYS.csv',
  iso:'ECO/series/M5_CORRESPONDANCE_ISO.csv',
  monde:'ECO/series/M8_CONJONCTURE_MONDE_2000-2025.csv',
- changeAn:'ECO/series/M1_TAUX_CHANGE_ANNUEL_1999-2025.csv'
+ changeAn:'ECO/series/M1_TAUX_CHANGE_ANNUEL_1999-2025.csv',
+ familles:'ECO/series/M8_DEPENDANCES_FAMILLES_2024.csv',
+ substitution:'ECO/series/M8_SUBSTITUTION_2024.csv',
+ offre:'ECO/series/M8_OFFRE_MONDIALE_2023.csv'
 };
 /* [cle, fichier, grandeur, libelle, sens : 'fr' = de la France vers le pays / ce que la France detient, 'pays' = l'inverse] */
 const MESURES=[
@@ -79,9 +82,20 @@ function construire(T){
  const pFR=pib.FR;
  for(const c in V){const v=V[c],p=pib[c];if(!p||!pFR)continue;
   const s=(a,b)=>(v[a]||0)+(v[b]||0);
+  v.vp=s('bm','sm');v.vf=s('bx','sx');v.vs=v.vf-v.vp;v.ap0=s('ip','tp');v.af0=s('if','tf');
   v.dp=s('bm','sm')/p;v.df=s('bx','sx')/pFR;if(v.df)v.rc=v.dp/v.df;
   v.ap=s('ip','tp')/p;v.af=s('if','tf')/pFR;if(v.af&&!(v.ip==null&&v.if==null))v.rf=v.ap/v.af; /* sans investissements directs publies, pas de rapport */
   v.partC=v.sm==null||v.sx==null;v.partF=[v.ip,v.tp,v.if,v.tf].some(x=>x==null);v.place=v.ap>0.5;}
+ /* Fournisseurs strategiques : part du pays dans les achats francais d'une famille (2024) et
+    capacite du reste du monde, sans ce pays, a la remplacer (offre mondiale 2023, un produit
+    representatif par famille) : N = exportations mondiales hors pays / achats francais au pays. */
+ const sub={};for(const r of lire(T.substitution))sub[r.famille]=r;
+ const off={};for(const r of lire(T.offre))(off[r.code]=off[r.code]||{})[r.code2]=+r.valeur;
+ const fam={};for(const r of lire(T.familles))if(r.grandeur==='importations')(fam[r.code]=fam[r.code]||{})[r.code2]=+r.valeur;
+ for(const f in fam){const s=sub[f];if(!s)continue;const o=off[s.produit]||{},W=o.MONDE,imp=+s.importations_france_USD;if(!W||!imp)continue;
+  const d=fam[f],T_=Object.values(d).reduce((a,b)=>a+b,0);
+  for(const c in d){const part=d[c]/T_;if(part<0.25||!V[c])continue;
+   (V[c].fournit=V[c].fournit||[]).push({famille:f.replace(/_/g,' '),part,montant:d[c],n:(W-(o[c]||0))/(imp*part)});}}
  return {V,lib,per,taux,force:{annee:anP,usd:usdAn,pFR}};
 }
 
@@ -95,21 +109,27 @@ function installer(M){
  tete.append(td);sec.append(tete);const corps=el('div',null,'corps');sec.append(corps);
  const barre=el('div',null,'agLigne');
  const vue=el('select');[['flux','Flux annuels'],['stock','Stocks (encours)'],['force','Rapport de force']].forEach(([v,l])=>{const o=el('option',l);o.value=v;vue.append(o);});
+ const seuilL=el('label',null,'simChamp');seuilL.append(el('span','Seuil « difficile à remplacer » : le reste du monde vend moins de'));const seuil=el('input');seuil.type='number';seuil.min=1;seuil.max=200;seuil.step=1;seuil.value=10;seuilL.append(seuil,el('span','fois ce que la France achète au pays','agPetit'));
  const cherche=el('input');cherche.type='search';cherche.placeholder='Chercher un pays';cherche.className='simCherche';
- barre.append(vue,cherche);corps.append(barre);
+ barre.append(vue,cherche);corps.append(barre);corps.append(seuilL);
  const tabZone=el('div',null,'simDefile');corps.append(tabZone);
  const fiche=el('div');corps.append(fiche);
  let tri=null;
  const pc=x=>x==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x*100)+' %';
  const rx=x=>x==null?'—':x>100?'plus de 100':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x); /* au-dela, le denominateur est presque nul : seul l'ordre de grandeur a un sens */
- const FORCE=[['dp','Ventes du pays à la France','en % du PIB du pays',pc],['df','Ventes de la France au pays','en % du PIB français',pc],['rc','Rapport commercial','> 1 : le pays dépend plus',rx],
-  ['ap','Avoirs du pays en France','en % du PIB du pays',pc],['af','Avoirs de la France chez lui','en % du PIB français',pc],['rf','Rapport des avoirs','> 1 : le pays dépend plus',rx]];
+ const mdv=x=>x==null?'—':md(x);
+ const FORCE=[['vp','Le pays vend à la France','Md€ par an',mdv],['vf','La France vend au pays','Md€ par an',mdv],['vs','Solde','Md€, + : la France vend plus',mdv],
+  ['dp','Ventes du pays à la France','en % du PIB du pays',pc],['df','Ventes de la France au pays','en % du PIB français',pc],['rc','Rapport commercial','> 1 : le pays dépend plus',rx],
+  ['ap0','Avoirs du pays en France','Md€',mdv],['af0','Avoirs de la France chez lui','Md€',mdv],['rf','Rapport des avoirs','> 1 : le pays dépend plus',rx],
+  ['irr','Difficile à remplacer','sous le seuil choisi',null]];
  function colonnes(){
   const t=vue.value;
   if(t==='force')return FORCE.map(f=>[f[0],f[1],f[2],f[3]]).concat([['note','Lecture','','']]);
   return MESURES.filter(m=>m[5]===t&&!['tpf','tpp','cp','ep'].includes(m[0])).map(m=>[m[0],m[3],per(m[0])]).concat(SOLDES.filter(s=>s[4]===t).map(s=>[s[0],s[1],'calculé']));
  }
  function per(k){return libPer(M.per[k]);}
+ const nf1=x=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1,minimumFractionDigits:1}).format(x);
+ function difficiles(v){const S=+seuil.value||10;return (v.fournit||[]).filter(x=>x.n<S).sort((a,b)=>a.n-b.n);}
  function lecture(v){const n=[];if(v.dp==null)return 'PIB du pays absent';if(v.partC)n.push('commerce partiel');if(v.partF)n.push('avoirs partiels');if(v.place)n.push('place financière probable');return n.join(', ');}
  function rendre(){
   const cols=colonnes();if(!tri||!cols.find(c=>c[0]===tri))tri=cols[0][0];
@@ -122,13 +142,13 @@ function installer(M){
   for(const [k,l,p] of cols){const h=el('th',null,'simTri'+(k===tri?' actif':''));h.append(el('span',l),el('br'),el('span',p,'agPetit'));h.onclick=()=>{tri=k;rendre();};th.append(h);}
   tab.append(th);
   for(const c of pays.slice(0,lim)){const tr=el('tr',null,'simClic');tr.append(el('td',M.lib[c]+' ('+c+')'));const v=M.V[c];
-   for(const [k,,,f] of cols){if(k==='note'){tr.append(el('td',lecture(v),'agPetit'));continue;}tr.append(el('td',f?f(v[k]):md(v[k])));}
+   for(const [k,,,f] of cols){if(k==='note'){tr.append(el('td',lecture(v),'agPetit'));continue;}if(k==='irr'){tr.append(el('td',difficiles(v).map(x=>x.famille+' ('+nf1(x.n)+' fois)').join(', '),'agPetit'));continue;}tr.append(el('td',f?f(v[k]):md(v[k])));}
    tr.onclick=()=>montrer(c);tab.append(tr);}
   tabZone.replaceChildren(tab);
   if(!q&&pays.length>lim)tabZone.append(el('p',(pays.length-lim)+' autres pays : utilise la recherche. Clique sur un en-tête pour trier.','agPetit'));
  }
- function montrer(c){
-  fiche.replaceChildren();const v=M.V[c];
+ function montrer(c,sansDefiler){
+  courant=c;fiche.replaceChildren();const v=M.V[c];
   fiche.append(el('h3','Fiche pays : '+M.lib[c],'simH'));
   for(const [type,titre] of [['flux','Flux annuels'],['stock','Stocks (encours)']]){
    fiche.append(el('h3',titre,'simH'));
@@ -142,10 +162,18 @@ function installer(M){
   if(v.dp!=null){
    fiche.append(el('h3','Rapport de force','simH'));
    const fz=M.force,an=fz.annee;
-   [ 'Commerce : le pays vend à la France l’équivalent de '+pc(v.dp)+' de son PIB ; la France lui vend l’équivalent de '+pc(v.df)+' du sien. Rapport : '+rx(v.rc)+(v.rc>1?' : le pays dépend plus de ce débouché que la France.':' : la France dépend plus de ce débouché que le pays.')+(v.partC?' Partiel : les services manquent pour ce pays.':''),
+   [ 'En euros : le pays vend à la France '+md(v.vp)+' Md€ par an, la France lui vend '+md(v.vf)+' Md€ ; solde '+md(v.vs)+' Md€ ('+(v.vs<0?'si les échanges s’arrêtaient, le pays perdrait plus de ventes que la France':'si les échanges s’arrêtaient, la France perdrait plus de ventes que le pays')+'). Avoirs : '+md(v.ap0)+' Md€ du pays en France, '+md(v.af0)+' Md€ de la France chez lui.',
+     'Commerce : le pays vend à la France l’équivalent de '+pc(v.dp)+' de son PIB ; la France lui vend l’équivalent de '+pc(v.df)+' du sien. Rapport : '+rx(v.rc)+(v.rc>1?' : le pays dépend plus de ce débouché que la France.':' : la France dépend plus de ce débouché que le pays.')+(v.partC?' Partiel : les services manquent pour ce pays.':''),
      'Avoirs : le pays détient en France (investissements directs et titres de dette) l’équivalent de '+pc(v.ap)+' de son PIB ; la France détient chez lui l’équivalent de '+pc(v.af)+' du sien. Rapport : '+rx(v.rf)+'.'+(v.partF?' Partiel : une partie des avoirs n’est pas publiée pour ce pays.':'')+(v.place?' Place financière probable (avoirs en France supérieurs à la moitié de son PIB) : des fonds y transitent, à lire avec prudence.':''),
      'PIB de '+an+' de la Banque mondiale (M8_CONJONCTURE_MONDE), convertis au cours moyen de '+an+' ('+new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(fz.usd)+' dollar pour 1 euro, M1_TAUX_CHANGE_ANNUEL) ; calculé. Les positions bancaires sont laissées hors de ces rapports pour éviter le double compte. Ces rapports ne disent rien de la volonté politique de négocier ; un fournisseur qu’on ne peut pas remplacer pèse plus que son montant (voir les dépendances stratégiques).'
    ].forEach(t=>fiche.append(el('p',t,'agPetit')));
+  }
+  if(v.fournit&&v.fournit.length){
+   fiche.append(el('h3','Fournisseur de produits stratégiques','simH'));
+   const S=+seuil.value||10;const tb=el('table',null,'simTab');const h=el('tr');['Famille','Part des achats français (2024)','Achats français au pays','Le reste du monde vend…','Lecture'].forEach(t=>h.append(el('th',t)));tb.append(h);
+   for(const x of v.fournit.sort((a,b)=>a.n-b.n)){const tr=el('tr');tr.append(el('td',x.famille),el('td',nf1(x.part*100)+' %'),el('td',md(x.montant/1e6)+' Md€'),el('td',nf1(x.n)+' fois ce qu’on lui achète'),el('td',x.n<S?'difficile à remplacer':'remplaçable sur le papier'));tb.append(tr);}
+   fiche.append(tb);
+   fiche.append(el('p','Familles dont le pays fournit au moins un quart des achats français (M8_DEPENDANCES_FAMILLES, 2024). « Le reste du monde vend N fois » : exportations mondiales sans ce pays (M8_OFFRE_MONDIALE, 2023, un produit représentatif par famille, M8_SUBSTITUTION) divisées par ce que la France achète au pays ; calculé. Seuil réglable au-dessus de la matrice, '+S+' fois ici. Limites : ce que vendent les autres est déjà acheté par leurs clients ; un fournisseur européen peut n’être qu’un point de passage.','agPetit'));
   }
   const nd=el('details',null,'simHyp');nd.append(el('summary','Ce qui n’existe pas pays par pays'));
   ['Un solde n’est affiché que si les deux sens sont publiés ; les noms de pays viennent de la norme ISO 3166 (M5_CORRESPONDANCE_ISO).',
@@ -154,9 +182,10 @@ function installer(M){
    'La dette publique française détenue par pays n’est publiée que par 24 pays ; la plus grande partie des détenteurs étrangers reste non identifiée (voir l’en-tête de M5_DETTE_PAR_PAYS).',
    'Les investissements directs sont comptés au premier pays de contrepartie (Pays-Bas, Luxembourg servent de relais), pas au pays de l’investisseur final.'
   ].forEach(t=>nd.append(el('p',t,'agPetit')));
-  fiche.append(nd);fiche.scrollIntoView({behavior:'smooth'});
+  fiche.append(nd);if(!sansDefiler)fiche.scrollIntoView({behavior:'smooth'});
  }
- vue.onchange=()=>{tri=null;rendre();};cherche.oninput=rendre;
+ vue.onchange=()=>{tri=null;rendre();seuilL.style.display=vue.value==='force'?'':'none';};cherche.oninput=rendre;seuil.onchange=()=>{rendre();if(courant)montrer(courant,true);};seuilL.style.display='none';
+ let courant=null;
  ancre.parentNode.insertBefore(sec,ancre);
  rendre();
 }
