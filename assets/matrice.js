@@ -54,7 +54,7 @@ const mois=['janvier','février','mars','avril','mai','juin','juillet','août','
 function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;}
 
 function construire(T){
- const lib={};for(const r of lire(T.pays))lib[r.code]=r.libelle;
+ const lib={};for(const r of lire(T.pays))if(r.type==='PAYS')lib[r.code]=r.libelle; /* les agregats (monde, Union) ne sont pas des pays */
  const i3={};for(const r of lire(T.iso)){i3[r.iso3]=r.iso2;if(r.libelle_fr&&lib[r.iso2])lib[r.iso2]=r.libelle_fr;}
  const usd={};for(const r of lire(T.change))if(r.code==='USD')usd[r.annee+'-'+r.periode]=+r.valeur;
  const V={},per={},taux={};
