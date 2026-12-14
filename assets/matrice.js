@@ -1,0 +1,143 @@
+'use strict';
+/* SUIVI-ECO - matrice des liens avec chaque pays et fiche pays, page commerce.html.
+   Indicateur, pas simulation (PLAN.md, chantier 4, interdependances internationales,
+   14/12/2026). Tout est lu au depot ; les seuls calculs sont des conversions en euros
+   et des soldes, marques comme tels. Stocks et flux annuels sont separes ; les blocs
+   ne sont jamais additionnes entre eux (les titres detenus par les banques figurent a
+   la fois dans les positions bancaires et dans les titres : double compte). */
+(function(){
+const F={
+ biens:'ECO/series/M5_ECHANGES_PAYS_1988-2025.csv',
+ services:'ECO/series/M5_SERVICES_PAYS_2010-2025.csv',
+ dette:'ECO/series/M5_DETTE_PAR_PAYS_2001-2025.csv',
+ ide:'ECO/series/M5_INVESTISSEMENT_DIRECT_PAYS.csv',
+ banques:'ECO/series/M5_BANQUES_PAR_PAYS.csv',
+ change:'ECO/series/M1_TAUX_CHANGE_MENSUEL.csv',
+ pays:'ECO/series/M5_PAYS.csv',
+ iso:'ECO/series/M5_CORRESPONDANCE_ISO.csv'
+};
+/* [cle, fichier, grandeur, libelle, sens : 'fr' = de la France vers le pays / ce que la France detient, 'pays' = l'inverse] */
+const MESURES=[
+ ['bx','biens','exportations','Biens exportés vers le pays','fr','flux'],
+ ['bm','biens','importations','Biens importés du pays','pays','flux'],
+ ['sx','services','services_exportes','Services exportés','fr','flux'],
+ ['sm','services','services_importes','Services importés','pays','flux'],
+ ['rr','ide','revenus_id_recus_du_pays','Revenus des investissements directs reçus du pays','fr','flux'],
+ ['rv','ide','revenus_id_verses_au_pays','Revenus des investissements directs versés au pays','pays','flux'],
+ ['if','ide','id_france_dans_le_pays','Investissements directs de la France dans le pays','fr','stock'],
+ ['ip','ide','id_du_pays_en_france','Investissements directs du pays en France','pays','stock'],
+ ['tf','dette','titres_du_pays_detenus_par_la_france','Titres de dette du pays détenus en France','fr','stock'],
+ ['tp','dette','titres_francais_detenus_par_le_pays','Titres de dette français détenus dans le pays','pays','stock'],
+ ['tpf','dette','titres_publics_du_pays_detenus_par_la_france','dont titres publics du pays détenus en France','fr','stock'],
+ ['tpp','dette','titres_publics_francais_detenus_par_le_pays','dont dette publique française détenue dans le pays','pays','stock'],
+ ['cf','banques','creances_des_banques_en_france','Créances des banques situées en France sur le pays','fr','stock'],
+ ['ef','banques','engagements_des_banques_en_france','Engagements des banques situées en France envers le pays','pays','stock'],
+ ['cp','banques','creances_sur_la_france','Vu du pays : créances de ses banques sur la France','pays','stock'],
+ ['ep','banques','engagements_envers_la_france','Vu du pays : engagements de ses banques envers la France','fr','stock']
+];
+const SOURCES={biens:'Eurostat, échanges de biens corrigés (M5_ECHANGES_PAYS)',services:'Banque de France, balance des paiements (M5_SERVICES_PAYS)',
+ dette:'FMI, enquête coordonnée sur les portefeuilles (M5_DETTE_PAR_PAYS) ; dollars convertis',ide:'Eurostat, investissements directs, contrepartie immédiate (M5_INVESTISSEMENT_DIRECT_PAYS)',
+ banques:'BRI, statistiques bancaires territoriales (M5_BANQUES_PAR_PAYS) ; dollars convertis'};
+/* soldes calcules : [cle, libelle, plus, moins, type] */
+const SOLDES=[
+ ['sb','Solde des biens','bx','bm','flux'],['ss','Solde des services','sx','sm','flux'],['sr','Solde des revenus d’investissement direct','rr','rv','flux'],
+ ['ni','Investissements directs, position nette','if','ip','stock'],['nt','Titres de dette, position nette','tf','tp','stock'],['nb','Banques en France, position nette','cf','ef','stock']
+];
+
+function lire(txt){
+ const L=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith('#'));
+ const cols=L.shift().split(';');
+ return L.map(l=>{const v=l.split(';');const o={};cols.forEach((k,i)=>o[k]=v[i]);return o;});
+}
+const md=v=>v==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1,minimumFractionDigits:1}).format(v/1000);
+const mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;}
+
+function construire(T){
+ const lib={};for(const r of lire(T.pays))if(r.type==='PAYS')lib[r.code]=r.libelle; /* les agregats (monde, Union) ne sont pas des pays */
+ const i3={};for(const r of lire(T.iso)){i3[r.iso3]=r.iso2;if(r.libelle_fr&&lib[r.iso2])lib[r.iso2]=r.libelle_fr;}
+ const usd={};for(const r of lire(T.change))if(r.code==='USD')usd[r.annee+'-'+r.periode]=+r.valeur;
+ const V={},per={},taux={};
+ for(const [k,f,g] of MESURES){
+  const rows=lire(T[f]).filter(r=>r.grandeur===g&&r.niveau!=='BDP'&&r.niveau!=='BRI');
+  let der='';for(const r of rows){const p=r.annee+(r.periode?'-'+r.periode:'');if(p>der)der=p;}
+  per[k]=der;
+  /* conversion des dollars : moyenne mensuelle de la BCE du dernier mois de la periode */
+  let tx=1;
+  if(rows.length&&rows[0].unite==='MUSD'){const m=/^(\d{4})(?:-T(\d))?$/.exec(der);const mo=m[2]?('M'+String(+m[2]*3).padStart(2,'0')):'M12';tx=usd[m[1]+'-'+mo];taux[k]={tx,mois:mois[+mo.slice(1)-1]+' '+m[1]};}
+  for(const r of rows){if(r.annee+(r.periode?'-'+r.periode:'')!==der)continue;
+   let c=r.code;if(r.niveau==='ISO3')c=i3[c];if(!c||!lib[c])continue;
+   (V[c]=V[c]||{})[k]=+r.valeur/(tx||1);}
+ }
+ for(const c in V)for(const [k,,a,b] of SOLDES){const x=V[c][a],y=V[c][b];if(x!=null&&y!=null)V[c][k]=x-y;} /* un solde seulement si les deux sens sont publies */
+ return {V,lib,per,taux};
+}
+
+function libPer(p){const m=/^(\d{4})-T(\d)$/.exec(p);return m?m[2]+(m[2]==='1'?'er':'e')+' trimestre '+m[1]:p;}
+
+function installer(M){
+ const ancre=document.getElementById('zone');
+ const sec=el('section',null,'panneau simPanneau');
+ const tete=el('div',null,'pan-tete');const td=el('div');
+ td.append(el('h2','Ce qui lie la France à chaque pays : la matrice'),el('p','Pour chaque pays, ce que la France lui vend et lui achète chaque année (flux), et ce que l’un détient sur l’autre (stocks), en milliards d’euros, à la dernière date publiée de chaque source. Clique sur un pays pour sa fiche. Les blocs ne s’additionnent pas entre eux : les titres que détiennent les banques sont aussi dans les positions bancaires.'));
+ tete.append(td);sec.append(tete);const corps=el('div',null,'corps');sec.append(corps);
+ const barre=el('div',null,'agLigne');
+ const vue=el('select');[['flux','Flux annuels'],['stock','Stocks (encours)']].forEach(([v,l])=>{const o=el('option',l);o.value=v;vue.append(o);});
+ const cherche=el('input');cherche.type='search';cherche.placeholder='Chercher un pays';cherche.className='simCherche';
+ barre.append(vue,cherche);corps.append(barre);
+ const tabZone=el('div',null,'simDefile');corps.append(tabZone);
+ const fiche=el('div');corps.append(fiche);
+ let tri=null;
+ function colonnes(){
+  const t=vue.value;
+  return MESURES.filter(m=>m[5]===t&&!['tpf','tpp','cp','ep'].includes(m[0])).map(m=>[m[0],m[3],per(m[0])]).concat(SOLDES.filter(s=>s[4]===t).map(s=>[s[0],s[1],'calculé']));
+ }
+ function per(k){return libPer(M.per[k]);}
+ function rendre(){
+  const cols=colonnes();if(!tri||!cols.find(c=>c[0]===tri))tri=cols[0][0];
+  const q=cherche.value.trim().toLowerCase();
+  let pays=Object.keys(M.V).filter(c=>!q||(M.lib[c]||'').toLowerCase().includes(q)||c.toLowerCase()===q);
+  pays.sort((a,b)=>Math.abs(M.V[b][tri]||0)-Math.abs(M.V[a][tri]||0));
+  const lim=q?pays.length:40;
+  const tab=el('table',null,'simTab');const th=el('tr');th.append(el('th','Pays'));
+  for(const [k,l,p] of cols){const h=el('th',null,'simTri'+(k===tri?' actif':''));h.append(el('span',l),el('br'),el('span',p,'agPetit'));h.onclick=()=>{tri=k;rendre();};th.append(h);}
+  tab.append(th);
+  for(const c of pays.slice(0,lim)){const tr=el('tr',null,'simClic');tr.append(el('td',M.lib[c]+' ('+c+')'));for(const [k] of cols)tr.append(el('td',md(M.V[c][k])));tr.onclick=()=>montrer(c);tab.append(tr);}
+  tabZone.replaceChildren(tab);
+  if(!q&&pays.length>lim)tabZone.append(el('p',(pays.length-lim)+' autres pays : utilise la recherche. Clique sur un en-tête pour trier.','agPetit'));
+ }
+ function montrer(c){
+  fiche.replaceChildren();const v=M.V[c];
+  fiche.append(el('h3','Fiche pays : '+M.lib[c],'simH'));
+  for(const [type,titre] of [['flux','Flux annuels'],['stock','Stocks (encours)']]){
+   fiche.append(el('h3',titre,'simH'));
+   const tab=el('table',null,'simTab');const th=el('tr');['','Milliards d’euros','Date','Source'].forEach(t=>th.append(el('th',t)));tab.append(th);
+   for(const [k,f,,l,,t] of MESURES){if(t!==type)continue;const tr=el('tr');
+    const src=SOURCES[f]+(M.taux[k]?', au cours moyen de '+M.taux[k].mois+' ('+new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(M.taux[k].tx)+' dollar pour 1 euro, BCE)':'');
+    tr.append(el('td',l),el('td',v[k]==null?'non disponible':md(v[k])),el('td',per(k)),el('td',src,'agPetit'));tab.append(tr);}
+   for(const [k,l,,,t] of SOLDES){if(t!==type)continue;const tr=el('tr');tr.append(el('td',l),el('td',md(v[k])),el('td','calculé'),el('td','Différence des deux lignes correspondantes','agPetit'));tab.append(tr);}
+   fiche.append(tab);
+  }
+  const nd=el('details',null,'simHyp');nd.append(el('summary','Ce qui n’existe pas pays par pays'));
+  ['Un solde n’est affiché que si les deux sens sont publiés ; les noms de pays viennent de la norme ISO 3166 (M5_CORRESPONDANCE_ISO).',
+   'Les échéances de remboursement par pays détenteur, la ventilation des détenteurs (banque centrale, banques, assureurs, fonds) par pays et la nationalité des détenteurs ne sont pas publiées : non disponibles.',
+   'Le pays du détenteur est celui où le titre est conservé, pas celui de l’épargnant final : Luxembourg, Irlande et îles Caïmans abritent des fonds dont les porteurs sont ailleurs.',
+   'La dette publique française détenue par pays n’est publiée que par 24 pays ; la plus grande partie des détenteurs étrangers reste non identifiée (voir l’en-tête de M5_DETTE_PAR_PAYS).',
+   'Les investissements directs sont comptés au premier pays de contrepartie (Pays-Bas, Luxembourg servent de relais), pas au pays de l’investisseur final.'
+  ].forEach(t=>nd.append(el('p',t,'agPetit')));
+  fiche.append(nd);fiche.scrollIntoView({behavior:'smooth'});
+ }
+ vue.onchange=()=>{tri=null;rendre();};cherche.oninput=rendre;
+ ancre.parentNode.insertBefore(sec,ancre);
+ rendre();
+}
+
+async function demarrer(){
+ const ancre=document.getElementById('zone');if(!ancre)return;
+ const att=el('p','Lecture des liens avec chaque pays…','agPetit');ancre.parentNode.insertBefore(att,ancre);
+ try{const ks=Object.keys(F),tx=await Promise.all(ks.map(k=>ghTexte(F[k])));const T={};ks.forEach((k,i)=>T[k]=tx[i]);const M=construire(T);att.remove();installer(M);}
+ catch(e){att.textContent='Lecture impossible : '+e.message;}
+}
+if(typeof module!=='undefined')module.exports={construire};
+else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);else demarrer();
+})();
