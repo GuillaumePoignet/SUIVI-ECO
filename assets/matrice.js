@@ -101,7 +101,7 @@ function installer(M){
  const fiche=el('div');corps.append(fiche);
  let tri=null;
  const pc=x=>x==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x*100)+' %';
- const rx=x=>x==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x);
+ const rx=x=>x==null?'—':x>100?'plus de 100':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x); /* au-dela, le denominateur est presque nul : seul l'ordre de grandeur a un sens */
  const FORCE=[['dp','Ventes du pays à la France','en % du PIB du pays',pc],['df','Ventes de la France au pays','en % du PIB français',pc],['rc','Rapport commercial','> 1 : le pays dépend plus',rx],
   ['ap','Avoirs du pays en France','en % du PIB du pays',pc],['af','Avoirs de la France chez lui','en % du PIB français',pc],['rf','Rapport des avoirs','> 1 : le pays dépend plus',rx]];
  function colonnes(){
