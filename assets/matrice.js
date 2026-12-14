@@ -113,6 +113,18 @@ function installer(M){
  const cherche=el('input');cherche.type='search';cherche.placeholder='Chercher un pays';cherche.className='simCherche';
  barre.append(vue,cherche);corps.append(barre);corps.append(seuilL);
  const tabZone=el('div',null,'simDefile');corps.append(tabZone);
+ /* carte : un indicateur de la matrice par pays, sur le fond Natural Earth (code a2) */
+ const carteZone=el('div');corps.append(carteZone);
+ const CARTES=[['vs','Solde des échanges de biens et services avec le pays (Md€, + : la France vend plus)','MEUR',1],['rc','Rapport commercial (> 1 : le pays dépend plus de la France)','',1],['rf','Rapport des avoirs (> 1 : le pays dépend plus de la France)','',1],['dp','Ventes du pays à la France, en % de son PIB','pct',100],['bm','Biens importés du pays (Md€)','MEUR',1]];
+ let carte=null;const choixC=el('select');CARTES.forEach(([k,l])=>{const o=el('option','Carte : '+l);o.value=k;choixC.append(o);});
+ function dessinerCarte(){
+  if(typeof composantCarte!=='function'||!window.FOND_MONDE)return;
+  if(!carte){carteZone.append(choixC);carte=composantCarte(carteZone,window.FOND_MONDE,'a2');const ex=carteZone.querySelector('.explore');if(ex)ex.style.display='none';choixC.onchange=dessinerCarte;}
+  const [k,l,u,f]=CARTES.find(c=>c[0]===choixC.value);const vals={};
+  for(const c in M.V){const x=M.V[c][k];if(x==null||!isFinite(x))continue;if((k==='rc'||k==='rf')&&x>100)continue;vals[c]=x*f;}
+  carte.dessiner(vals,u,l);
+  carte.meta.textContent='Sources et dates : celles de la matrice ci-dessus. Les rapports au-delà de 100 ne sont pas coloriés (dénominateur presque nul). Les pays sans contour sur le fond au 110e millionième (micro-États) ne figurent pas.';
+ }
  const fiche=el('div');corps.append(fiche);
  let tri=null;
  const pc=x=>x==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x*100)+' %';
@@ -187,7 +199,7 @@ function installer(M){
  vue.onchange=()=>{tri=null;rendre();seuilL.style.display=vue.value==='force'?'':'none';};cherche.oninput=rendre;seuil.onchange=()=>{rendre();if(courant)montrer(courant,true);};seuilL.style.display='none';
  let courant=null;
  ancre.parentNode.insertBefore(sec,ancre);
- rendre();
+ rendre();dessinerCarte();
 }
 
 async function demarrer(){
@@ -196,6 +208,6 @@ async function demarrer(){
  try{const ks=Object.keys(F),tx=await Promise.all(ks.map(k=>ghTexte(F[k])));const T={};ks.forEach((k,i)=>T[k]=tx[i]);const M=construire(T);att.remove();installer(M);}
  catch(e){att.textContent='Lecture impossible : '+e.message;}
 }
-if(typeof module!=='undefined')module.exports={construire};
-else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);else demarrer();
+if(typeof module!=='undefined')module.exports={construire,F};
+else{window.MatriceEco={construire,F};if(window.MATRICE_PAGE!==false){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);else demarrer();}}
 })();

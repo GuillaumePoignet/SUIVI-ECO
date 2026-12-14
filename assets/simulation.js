@@ -110,7 +110,8 @@ function finances(T){
  const apu={},pib={},det={};
  for(const r of lireLong(T.apu))if(r.code==='S13'&&r.vue==='courant')(apu[r.annee]=apu[r.annee]||{})[r.grandeur]=+r.valeur;
  for(const r of lireLong(T.pib))if(r.pib_courant_MEUR)pib[r.annee]=+r.pib_courant_MEUR;
- for(const r of lireLong(T.detenteurs))if(r.grandeur==='dette_detenue_valeur_nominale')(det[r.annee]=det[r.annee]||{})[r.code]=+r.valeur;
+ const ech={};
+ for(const r of lireLong(T.detenteurs)){if(r.grandeur==='dette_detenue_valeur_nominale')(det[r.annee]=det[r.annee]||{})[r.code]=+r.valeur;if(r.grandeur==='dette_echeance_residuelle_1_an_au_plus'&&r.code==='TOT')ech[r.annee]=+r.valeur;}
  const an=Object.keys(apu).filter(a=>pib[a]&&det[a]&&det[a].TOT&&apu[a].interets_verses).sort().pop();
  const A=apu[an];
  const prel=(A.impots_production_importation_recus||0)+(A.impots_courants_revenu_patrimoine_recus||0)+(A.cotisations_sociales_recues||0);
@@ -118,7 +119,8 @@ function finances(T){
  const mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
  const m=/^(\d{4})-M(\d{2})$/.exec(txPer);
  return {annee:an,pib:pib[an],dette:det[an].TOT,etranger:det[an].S2||0,tauxPrel:prel/pib[an],deficit:-(A.capacite_besoin_financement||0),
-  interets:A.interets_verses,tauxMoyen:A.interets_verses/det[an].TOT,tauxMarche:tx/100,periodeTaux:m?mois[+m[2]-1]+' '+m[1]:txPer};
+  interets:A.interets_verses,tauxMoyen:A.interets_verses/det[an].TOT,tauxMarche:tx/100,periodeTaux:m?mois[+m[2]-1]+' '+m[1]:txPer,
+  echeance1an:ech[an]||null,bdf:det[an].S121||null};
 }
 
 /* Epargne des menages : encours du dernier trimestre et epargne financiere de la derniere annee */
@@ -189,7 +191,7 @@ function installer(M){
  const ancre=document.getElementById('zone');
  const sec=el('section',null,'panneau simPanneau');
  const tete=el('div',null,'pan-tete');const td=el('div');
- td.append(el('h2','Ton scénario : ce que l’investissement fait tourner'),el('p','Choisis les branches où investir et les montants. L’outil suit chaque euro à travers les achats des branches entre elles (tableau entrées-sorties 2022) et dit la production entraînée, ce qui part en importations, les emplois et le capital à installer. Étape 1 sur 4 ; l’étape 2 (déficit et dette) et l’étape 3 (financement par l’épargne) sont juste en dessous. Les pays viendront ensuite.'));
+ td.append(el('h2','Ton scénario : ce que l’investissement fait tourner'),el('p','Choisis les branches où investir et les montants. L’outil suit chaque euro à travers les achats des branches entre elles (tableau entrées-sorties 2022) et dit la production entraînée, ce qui part en importations, les emplois et le capital à installer. Étape 1 sur 4 ; en dessous : le déficit et la dette, le financement par l’épargne, les pays, puis les tensions et accords.'));
  tete.append(td);sec.append(tete);
  const corps=el('div',null,'corps');sec.append(corps);
  const liste=el('div',null,'simLignes');corps.append(liste);
@@ -265,6 +267,7 @@ function installer(M){
   L=[...liste.querySelectorAll('.simLigne')].map(l=>[l.querySelector('select').value,(+l.querySelector('input').value||0)*1000]).filter(z=>z[1]>0);
   out.replaceChildren();R=null;if(!L.length){out.append(el('p','Indique au moins un montant.','agPetit'));etape2();etape3();return;}
   R=calculer(M,L);afficher(M,R,out);etape2();etape3();
+  M.etat={R,L,N:()=>Math.max(1,Math.min(15,Math.round(+iDur.value||1)))};(M.ecoutes||[]).forEach(f=>f());
  };
  ancre.parentNode.insertBefore(sec,ancre);
  ancre.parentNode.insertBefore(sec2,ancre);
@@ -335,7 +338,94 @@ async function demarrer(){
  try{
   const cles=Object.keys(F),txt=await Promise.all(cles.map(c=>ghTexte(F[c])));const T={};cles.forEach((c,i)=>T[c]=txt[i]);
   const M=construire(T);att.remove();installer(M);
+  etapesPays(M);
  }catch(e){att.textContent='Lecture impossible : '+e.message;}
+}
+
+/* ---------- etape 4 et tensions et accords : donnees pays de la matrice (matrice.js) ---------- */
+async function etapesPays(M){
+ const ancre=document.getElementById('zone');
+ if(!window.MatriceEco){return;}
+ const att=el('p','Lecture des liens avec chaque pays…','agPetit');ancre.parentNode.insertBefore(att,ancre);
+ let MV;
+ try{const Fm=window.MatriceEco.F,ks=Object.keys(Fm),tx=await Promise.all(ks.map(k=>ghTexte(Fm[k])));const T={};ks.forEach((k,i)=>T[k]=tx[i]);MV=window.MatriceEco.construire(T);}
+ catch(e){att.textContent='Lecture des données pays impossible : '+e.message;return;}
+ att.remove();
+ const V=MV.V,pays=Object.keys(V);
+ /* etape 4 */
+ const sec4=el('section',null,'panneau simPanneau');
+ const t4=el('div',null,'pan-tete');const d4=el('div');d4.append(el('h2','Étape 4 : les pays d’où viennent les importations du scénario'),el('p','Les importations de l’étape 1 (achats directs à l’étranger et achats en chaîne) réparties entre pays selon la part de chacun dans les achats de biens de la France en '+MV.per.bm+'.'));
+ t4.append(d4);sec4.append(t4);const c4=el('div',null,'corps');sec4.append(c4);
+ function etape4(){
+  c4.replaceChildren();const R=M.etat&&M.etat.R;if(!R)return;
+  const imp=R.impDirect+R.impInter;const tot=pays.reduce((a,c)=>a+(V[c].bm||0),0);
+  const ord=pays.filter(c=>V[c].bm).sort((a,b)=>V[b].bm-V[a].bm).slice(0,15);
+  c4.append(el('p','Importations du scénario : '+md(imp)+' par an, dont '+md(R.impDirect)+' achetées directement et '+md(R.impInter)+' dans les achats en chaîne.','agPetit'));
+  const tab=el('table',null,'simTab');const th=el('tr');['Pays','Part des achats de biens','Importations du scénario par an','Fournisseur difficile à remplacer (seuil 10)','Rapport commercial'].forEach(t=>th.append(el('th',t)));tab.append(th);
+  for(const c of ord){const v=V[c],tr=el('tr');const dif=(v.fournit||[]).filter(x=>x.n<10).map(x=>x.famille).join(', ');
+   tr.append(el('td',MV.lib[c]),el('td',nf1.format(v.bm/tot*100)+' %'),el('td',md(imp*v.bm/tot)),el('td',dif||'—','agPetit'),el('td',v.rc==null?'—':nf1.format(v.rc)));tab.append(tr);}
+  c4.append(tab);
+  const det=el('details',null,'simHyp');det.append(el('summary','Hypothèses de l’étape 4'));
+  ['APPROXIMATION : chaque produit importé est réparti comme l’ensemble des achats de biens de la France (M5_ECHANGES_PAYS, Eurostat). Les machines ne viennent pas des mêmes pays que le pétrole : l’affinage par produit demande la correspondance entre produits du tableau entrées-sorties et nomenclature douanière, pas encore au dépôt.',
+   'Les services importés sont répartis de la même façon, faute de détail par pays et par service.',
+   'La fiche de chaque pays, page Échanges et pays, donne le détail de ce qui nous lie.'].forEach(t=>det.append(el('p',t,'agPetit')));
+  c4.append(det);
+ }
+ /* tensions et accords */
+ const Fi=M.finances,E=M.epargne;
+ const sec5=el('section',null,'panneau simPanneau');
+ const t5=el('div',null,'pan-tete');const d5=el('div');d5.append(el('h2','Tensions et accords : chiffrer une rupture ou une négociation'),el('p','Quatre situations, chiffrées sur un trimestre ou un an avec les données du dépôt. Ce sont des ordres de grandeur sous hypothèses affichées ; les accords supposent le consentement des parties, qui n’est jamais acquis.'));
+ t5.append(d5);sec5.append(t5);const c5=el('div',null,'corps');sec5.append(c5);
+ const reg=el('div',null,'simReglages');c5.append(reg);
+ const lh=el('label',null,'simChamp');lh.append(el('span','Horizon'));const sh=el('select');[['0.25','Un trimestre'],['1','Un an']].forEach(([v,l])=>{const o=el('option',l);o.value=v;sh.append(o);});sh.value='1';lh.append(sh);reg.append(lh);
+ const champ=(lib,val,suf)=>{const l=el('label',null,'simChamp');l.append(el('span',lib));const i=el('input');i.type='number';i.min=0;i.max=100;i.step=5;i.value=val;l.append(i);if(suf)l.append(el('span',suf,'agPetit'));reg.append(l);return i;};
+ const iEpa=champ('Part de l’épargne financière nouvelle des ménages prêtée à l’État hors marché',0,'%');
+ const iRen=champ('Part de la dette arrivant à échéance que ses détenteurs résidents renouvellent',0,'%');
+ const lp=el('label',null,'simChamp');lp.append(el('span','Pays pour la compensation et l’échange de titres'));const sp=el('select');
+ pays.filter(c=>(V[c].bm||0)+(V[c].bx||0)>0).sort((a,b)=>((V[b].bm||0)+(V[b].bx||0))-((V[a].bm||0)+(V[a].bx||0))).slice(0,60).forEach(c=>{const o=el('option',MV.lib[c]);o.value=c;sp.append(o);});lp.append(sp);reg.append(lp);
+ const out5=el('div');c5.append(out5);
+ function tensions(){
+  out5.replaceChildren();const h=+sh.value,lib=h===1?'sur un an':'sur un trimestre';
+  const ech=Fi.echeance1an,partEtr=Fi.etranger/Fi.dette;
+  /* A. fermeture des marches */
+  const besoin=(Fi.deficit+(ech||0))*h;
+  const parEpargne=(+iEpa.value||0)/100*E.capacite*h;
+  const parRenouv=(+iRen.value||0)/100*(ech||0)*h*(1-partEtr);
+  const reste=Math.max(0,besoin-parEpargne-parRenouv);
+  out5.append(el('h3','1. Les marchés se ferment à l’État','simH'));
+  const st=el('section',null,'stats');
+  st.append(carte('Besoin de financement '+lib,md(besoin),'Déficit de '+Fi.annee+' ('+md(Fi.deficit)+' par an) et dette arrivant à échéance dans l’année ('+(ech?md(ech):'non disponible')+'), au prorata de la période'),
+   carte('Dont dette détenue à l’étranger qui arrive à échéance',md((ech||0)*h*partEtr),'Si l’étranger détient la même part des titres courts que de toute la dette ('+nf1.format(partEtr*100)+' %) : hypothèse, la répartition par échéance et par détenteur n’est pas publiée'),
+   carte('Trouvé hors marché',md(parEpargne+parRenouv),md(parEpargne)+' d’épargne nouvelle des ménages, '+md(parRenouv)+' de renouvellement par les détenteurs résidents'),
+   carte('Reste à financer',md(reste),'Par la Banque de France (point 2) ou par une baisse de dépenses'));
+  out5.append(st);
+  /* B. Banque de France */
+  out5.append(el('h3','2. La Banque de France finance le reste','simH'));
+  out5.append(el('p','Il faudrait '+md(reste)+' '+lib+', soit '+nf1.format(reste/Fi.pib*100)+' % du PIB de '+Fi.annee+'. La Banque de France détient déjà '+(Fi.bdf?md(Fi.bdf):'un montant non disponible')+' de dette publique française'+(Fi.bdf?' (fin '+Fi.annee+', M7_DETTE_DETENTEURS)':'')+'. Ce financement direct est aujourd’hui interdit par les traités européens : voir l’étude écrite, au dépôt. L’outil ne chiffre ni l’inflation ni le change qui pourraient en résulter.','agPetit'));
+  /* C. compensation */
+  const c=sp.value,v=V[c]||{};
+  const paie=((v.bm||0)+(v.sm||0)+(v.rv||0))*h,recoit=((v.bx||0)+(v.sx||0)+(v.rr||0))*h;
+  out5.append(el('h3','3. Compensation des paiements avec '+MV.lib[c],'simH'));
+  const st3=el('section',null,'stats');
+  st3.append(carte('La France paie au pays '+lib,md(paie),'Biens et services achetés, revenus d’investissement versés'),
+   carte('La France reçoit du pays '+lib,md(recoit),'Biens et services vendus, revenus d’investissement reçus'),
+   carte('Reste à régler après compensation',md(Math.abs(paie-recoit)),(paie>recoit?'Dû par la France au pays':'Dû par le pays à la France')+' ; '+md(Math.min(paie,recoit))+' n’ont plus besoin de circuler'));
+  out5.append(st3);
+  out5.append(el('p','Hypothèses : flux réguliers au cours de l’année ; '+((v.sm==null||v.rv==null)?'services ou revenus non publiés pour ce pays, comptés pour zéro ; ':'')+'la compensation suppose un accord entre les deux pays (chambre de compensation ou banques centrales) : voir l’étude écrite.','agPetit'));
+  /* D. echange de titres */
+  out5.append(el('h3','4. Échange de titres de dette publique avec '+MV.lib[c],'simH'));
+  if(v.tpp==null){out5.append(el('p','Non disponible : ce pays ne publie pas la part publique des titres français qu’il détient (seuls 24 pays la publient, M5_DETTE_PAR_PAYS).','agPetit'));}
+  else{const sw=Math.min(v.tpp,v.tpf||0);
+   const st4=el('section',null,'stats');
+   st4.append(carte('Dette publique française détenue dans le pays',md(v.tpp),'Fin '+MV.per.tpp+', FMI'),carte('Dette publique du pays détenue en France',v.tpf==null?'non disponible':md(v.tpf),'Fin '+MV.per.tpf+', FMI'),
+    carte('Échangeable titre contre titre',md(sw),'Reste détenu dans le pays : '+md(v.tpp-sw)));
+   out5.append(st4);
+   out5.append(el('p','Ces titres appartiennent surtout à des banques, assureurs et fonds, pas aux États : un échange suppose leur accord ou un accord entre États qui les y conduise. Le pays est celui où les titres sont conservés.','agPetit'));}
+ }
+ [sh,iEpa,iRen,sp].forEach(i=>i.addEventListener('change',tensions));
+ M.ecoutes=(M.ecoutes||[]).concat([etape4]);
+ ancre.parentNode.insertBefore(sec4,ancre);ancre.parentNode.insertBefore(sec5,ancre);
+ etape4();tensions();
 }
 if(typeof module!=='undefined')module.exports={construire,calculer,calculer2,panier,a38DuProduit};
 else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);else demarrer();
