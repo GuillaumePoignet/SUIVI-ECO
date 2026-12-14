@@ -171,7 +171,7 @@ function installer(M){
   if(v.fournit&&v.fournit.length){
    fiche.append(el('h3','Fournisseur de produits stratégiques','simH'));
    const S=+seuil.value||10;const tb=el('table',null,'simTab');const h=el('tr');['Famille','Part des achats français (2024)','Achats français au pays','Le reste du monde vend…','Lecture'].forEach(t=>h.append(el('th',t)));tb.append(h);
-   for(const x of v.fournit.sort((a,b)=>a.n-b.n)){const tr=el('tr');tr.append(el('td',x.famille),el('td',nf1(x.part*100)+' %'),el('td',md(x.montant/1e6)+' Md€'),el('td',nf1(x.n)+' fois ce qu’on lui achète'),el('td',x.n<S?'difficile à remplacer':'remplaçable sur le papier'));tb.append(tr);}
+   for(const x of v.fournit.sort((a,b)=>a.n-b.n)){const tr=el('tr');tr.append(el('td',x.famille),el('td',nf1(x.part*100)+' %'),el('td',x.montant<1e8?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(x.montant/1e6)+' M€':md(x.montant/1e6)+' Md€'),el('td',nf1(x.n)+' fois ce qu’on lui achète'),el('td',x.n<S?'difficile à remplacer':'remplaçable sur le papier'));tb.append(tr);}
    fiche.append(tb);
    fiche.append(el('p','Familles dont le pays fournit au moins un quart des achats français (M8_DEPENDANCES_FAMILLES, 2024). « Le reste du monde vend N fois » : exportations mondiales sans ce pays (M8_OFFRE_MONDIALE, 2023, un produit représentatif par famille, M8_SUBSTITUTION) divisées par ce que la France achète au pays ; calculé. Seuil réglable au-dessus de la matrice, '+S+' fois ici. Limites : ce que vendent les autres est déjà acheté par leurs clients ; un fournisseur européen peut n’être qu’un point de passage.','agPetit'));
   }
