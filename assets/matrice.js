@@ -124,17 +124,18 @@ function installer(M){
   if(r==null)return '—';
   if(r>=1.25)return 'Le pays, '+(r>100?'plus de 100':nf(r,1))+' fois plus';
   if(r<=0.8)return 'La France, '+(1/r>100?'plus de 100':nf(1/r,1))+' fois plus';
-  return 'Équilibre ('+nf(r,2)+')';
+  return 'À peu près égal ('+nf(r,2)+')';
  }
  function strat(v){
   const d=difficiles(v),autres=(v.fournit||[]).length-d.length;
   if(!d.length&&!autres)return '—';
-  return (d.length?d.length+' difficile'+(d.length>1?'s':'')+' à remplacer : '+d.map(x=>x.famille.toLowerCase()).join(', '):'aucune difficile à remplacer')+(autres?' ; '+autres+' autre'+(autres>1?'s':'')+' remplaçable'+(autres>1?'s':''):'');
+  const n=d.length+autres;
+  return n+' famille'+(n>1?'s':'')+(d.length?', dont '+d.length+' difficile'+(d.length>1?'s':'')+' à remplacer : '+d.map(x=>x.famille.toLowerCase()).join(', '):(n>1?', toutes remplaçables':', remplaçable'));
  }
  const mdv=x=>x==null?'—':md(x);
  const COLS={
   synthese:[['vp','La France lui achète','Md€ par an, biens et services',v=>mdv(v.vp)],['vf','La France lui vend','Md€ par an',v=>mdv(v.vf)],['vs','Solde','Md€, + : la France vend plus',v=>mdv(v.vs)],
-   ['rc','Commerce : qui dépend le plus de l’autre','rapporté à la taille de chacun',v=>quiDepend(v.rc)],['rf','Avoirs : qui a le plus à perdre','placements et entreprises chez l’autre, rapportés à la taille',v=>quiDepend(v.rf)],
+   ['rc','Commerce : qui dépend le plus de l’autre','rapporté à la taille de chacun ; de 0,8 à 1,25 : à peu près égal',v=>quiDepend(v.rc)],['rf','Avoirs : qui a le plus à perdre','placements et entreprises chez l’autre, rapportés à la taille',v=>quiDepend(v.rf)],
    ['strat','Produits stratégiques qu’il nous fournit','familles dont il fournit au moins 10 % de nos achats',v=>strat(v)]],
   flux:MESURES.filter(m=>m[5]==='flux').map(m=>[m[0],m[3],libPer(M.per[m[0]]),v=>md(v[m[0]])]).concat(SOLDES.filter(x=>x[4]==='flux').map(x=>[x[0],x[1],'calculé',v=>md(v[x[0]])])),
   stock:MESURES.filter(m=>m[5]==='stock'&&!['tpf','tpp','cp','ep'].includes(m[0])).map(m=>[m[0],m[3],libPer(M.per[m[0]]),v=>md(v[m[0]])]).concat(SOLDES.filter(x=>x[4]==='stock').map(x=>[x[0],x[1],'calculé',v=>md(v[x[0]])]))
