@@ -274,3 +274,7 @@ details.explic[open] summary{padding-bottom:2px}
 .simTri.actif{color:var(--accent)}
 .simClic{cursor:pointer}
 .simClic:hover td{background:var(--ligne2)}
+.simFiche{margin-top:14px}
+.simTitreFiche{font-size:19px;margin:18px 0 2px;color:var(--encre)}
+.simBref{margin:6px 0 4px 18px;line-height:1.55;max-width:60rem}
+.simBref li{margin:4px 0}
