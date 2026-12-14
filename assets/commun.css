@@ -267,3 +267,10 @@ details.explic[open] summary{padding-bottom:2px}
 .simChamp>span:first-child{flex-basis:100%}
 .simChamp input{width:6.5rem;padding:6px}
 .simReglages .case{grid-column:1/-1;font-size:13px}
+.simCherche{padding:7px;width:min(100%,16rem)}
+.simDefile{overflow-x:auto;margin-top:8px}
+.simDefile .simTab th{vertical-align:bottom}
+.simTri{cursor:pointer}
+.simTri.actif{color:var(--accent)}
+.simClic{cursor:pointer}
+.simClic:hover td{background:var(--ligne2)}
