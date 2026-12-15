@@ -12,39 +12,42 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261214k"></script>
+<script src="assets/commun.js?v=20261215a"></script>
 <script src="assets/ui.js?v=20261214k"></script>
+<script src="assets/ratios.js?v=20261213c"></script>
 <script>
 pageRubrique({
- "id": "services",
- "titre": "Logement, protection sociale, éducation",
- "sous": "Le logement, la santé et la protection sociale, l’éducation et la recherche : ce que le pays consacre à ces besoins et ce qu’il en obtient.",
- "fichiers": {},
- "panneaux": [
-  {
-   "type": "texte",
-   "ouvert": true,
-   "titre": "Ce que cette rubrique portera",
-   "chapeau": "Le module M9 a été ouvert le 13 décembre 2026. Les indicateurs ci-dessous sont ceux qu’il doit porter, domaine par domaine ; la dépense publique de chaque domaine se lira dans Finances publiques.",
-   "definitions": [
-    [
-     "Logement",
-     "Nombre de logements, Nombre de résidences principales, Nombre de résidences secondaires, Nombre de logements vacants, Part des propriétaires, Part des locataires, Part des locataires du parc social, Prix des logements neufs et anciens, Indice de référence des loyers (IRL), Nombre de logements construits, Nombre de permis de construire, Taux d'effort des ménages, Surpeuplement des logements, Surface moyenne des logements."
-    ],
-    [
-     "Éducation et recherche",
-     "Niveau de diplôme de la population, Taux de scolarisation, Part des diplômés de l'enseignement supérieur, Part des personnes sans diplôme, Sorties précoces du système scolaire, Insertion professionnelle selon le diplôme, Dépenses de recherche et développement, Part du PIB consacrée à la recherche, Inégalités scolaires selon l'origine sociale."
-    ],
-    [
-     "Santé et protection sociale",
-     "Espérance de vie en bonne santé, Espérance de vie selon la catégorie sociale, Nombre de professionnels de santé, Accessibilité des services de santé, État de santé déclaré, Nombre de retraités, Montant moyen des pensions, Renoncement aux soins, Handicap et limitations d'activité."
-    ]
-   ]
-  }
- ],
- "reserves": [
-  "Rubrique ouverte au plan le 13 décembre 2026 : aucune série n’y est encore gravée. La liste ci-dessus vient de la liste de contrôle des indicateurs du dépôt (ECO/savoir/COUVERTURE_INDICATEURS.csv)."
- ]
+  id:'services',
+  titre:'Logement, protection sociale, éducation',
+  sous:'Le logement d’abord, en ligne depuis le 15 décembre 2026 : le parc, qui en est propriétaire, les prix, les loyers, la construction et ce que le logement coûte aux ménages. La protection sociale, la santé et l’éducation suivront.',
+  fichiers:{
+    parc:'ECO/series/M9_PARC_LOGEMENTS.csv',
+    prix:'ECO/series/M9_PRIX_LOGEMENTS_TRIM.csv',
+    loyers:'ECO/series/M9_LOYERS_TRIM.csv',
+    construction:'ECO/series/M9_CONSTRUCTION_LOGEMENTS_MENSUEL.csv',
+    conditions:'ECO/series/M9_CONDITIONS_LOGEMENT_UE.csv'
+  },
+  panneaux:[
+    {type:'cartes',prefs:[
+      {fichier:'parc',motif:'logements_total',et:'Logements'},
+      {fichier:'parc',motif:'logements_vacants',et:'Logements vacants'},
+      {fichier:'parc',motif:'part_locataires_bailleur_public',et:'Locataires du parc social'},
+      {fichier:'construction',motif:'logements_commences',et:'Mises en chantier sur 12 mois'}
+    ]},
+    {type:'multi',fichier:'parc',champ:'grandeur',debut:1982,uniteY:'en milliers de logements',valeurs:['residences_principales','residences_secondaires_occasionnels','logements_vacants'],libelles:{residences_principales:'Résidences principales',residences_secondaires_occasionnels:'Résidences secondaires et occasionnelles',logements_vacants:'Logements vacants'},titre:'Le parc de logements, depuis 1982',quoi:'Le nombre de logements au 1er janvier, selon leur usage. France hors Mayotte.'},
+    {type:'multi',fichier:'parc',champ:'grandeur',debut:1982,uniteY:'en % des résidences principales',valeurs:['part_proprietaires','part_locataires_bailleur_prive','part_locataires_bailleur_public','part_loges_gratuitement'],libelles:{part_proprietaires:'Propriétaires',part_locataires_bailleur_prive:'Locataires d’un bailleur privé',part_locataires_bailleur_public:'Locataires du parc social',part_loges_gratuitement:'Logés gratuitement'},titre:'Propriétaires et locataires, depuis 1982',quoi:'Qui occupe les résidences principales. Le parc social est celui des bailleurs publics (HLM et autres).'},
+    {type:'multi',fichier:'prix',champ:'code',debut:2000,fixe:{grandeur:'prix_logements_anciens',vue:'brut'},uniteY:'indice, 100 = 2015',valeurs:['FHM','11','PROVINCE'],libelles:{FHM:'France',11:'Île-de-France',PROVINCE:'Province'},titre:'Les prix des logements anciens, depuis 2000',quoi:'Indices Notaires-INSEE, à qualité constante. Les prix ont culminé au 3e trimestre 2022 ; le dernier trimestre est provisoire.'},
+    {type:'multi',fichier:'loyers',champ:'grandeur',debut:2020,glissement:true,fixe:{code:'FHM'},uniteY:'hausse sur un an, en %',valeurs:['indice_loyers_tous_secteurs','indice_loyers_secteur_libre','indice_loyers_secteur_social'],libelles:{indice_loyers_tous_secteurs:'Tous secteurs',indice_loyers_secteur_libre:'Secteur libre',indice_loyers_secteur_social:'Secteur social'},titre:'Les loyers payés : hausse sur un an, depuis 2020',quoi:'Les loyers effectivement payés par les locataires, par secteur (indices de l’INSEE, série commencée en 2019).'},
+    {type:'multi',fichier:'loyers',champ:'grandeur',debut:2005,glissement:true,fixe:{code:'FR'},uniteY:'hausse sur un an, en %',valeurs:['indice_reference_loyers'],libelles:{indice_reference_loyers:'Indice de référence des loyers (IRL)'},titre:'L’indice de référence des loyers : hausse sur un an, depuis 2005',quoi:'Le plafond légal de révision annuelle d’un bail en cours. Il suit la hausse des prix à la consommation ; la courbe montre un plafond à 3,5 % de mi-2022 à mi-2024.'},
+    {type:'multi',fichier:'construction',champ:'grandeur',debut:2000,uniteY:'logements sur 12 mois',valeurs:['logements_autorises_12_mois','logements_commences_12_mois'],libelles:{logements_autorises_12_mois:'Autorisés (permis de construire)',logements_commences_12_mois:'Commencés (mises en chantier)'},titre:'La construction de logements, depuis 2000',quoi:'Nombre de logements autorisés et mis en chantier sur les douze derniers mois (données SDES). Les derniers mois sont estimés.'},
+    {type:'multi',fichier:'conditions',champ:'code2',debut:2004,fixe:{code:'FR',grandeur:'taux_effort_excessif'},uniteY:'en % du groupe',valeurs:['ENSEMBLE','PAUVRES'],libelles:{ENSEMBLE:'Ensemble',PAUVRES:'Personnes pauvres'},titre:'Quand le logement coûte plus de 40 % du revenu, depuis 2004',quoi:'Part des personnes dont les dépenses de logement dépassent 40 % de leur revenu disponible (enquête européenne EU-SILC).'},
+    {type:'multi',fichier:'conditions',champ:'code',debut:2004,fixe:{code2:'ENSEMBLE',grandeur:'part_revenu_logement'},uniteY:'en % du revenu disponible',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'La part du revenu consacrée au logement, France et Union, depuis 2004',quoi:'Dépenses de logement rapportées au revenu disponible, en moyenne.'},
+    {type:'multi',fichier:'conditions',champ:'code',debut:2004,fixe:{code2:'ENSEMBLE',grandeur:'taux_surpeuplement'},uniteY:'en % de la population',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'Le surpeuplement des logements, France et Union, depuis 2004',quoi:'Part des personnes vivant dans un logement trop petit pour leur ménage, selon la définition européenne.'},
+    {type:'texte',titre:'Ce que la rubrique portera ensuite',chapeau:'Le module M9 a été ouvert le 13 décembre 2026. Le logement est en ligne ; restent la santé et la protection sociale, l’éducation et la recherche. La dépense publique de chaque domaine se lit dans Finances publiques.',definitions:[['Santé et protection sociale','Espérance de vie en bonne santé, espérance de vie selon la catégorie sociale, professionnels de santé, accès aux soins, état de santé déclaré, retraités et montant des pensions, renoncement aux soins, handicap.'],['Éducation et recherche','Niveau de diplôme, scolarisation, diplômés du supérieur, personnes sans diplôme, sorties précoces, insertion selon le diplôme, dépense de recherche, inégalités scolaires selon l’origine sociale.'],['Logement, encore absent','La surface moyenne des logements et le taux d’effort au sens de l’INSEE (enquête Logement), sans interface de téléchargement.']]}
+  ],
+  reserves:[
+    'Deux sources pour le logement : l’INSEE et le SDES pour le parc, les prix, les loyers et la construction ; l’enquête européenne EU-SILC pour le coût du logement et le surpeuplement, comparables entre pays mais différentes des enquêtes françaises.'
+  ]
 });
 </script>
 </body>
