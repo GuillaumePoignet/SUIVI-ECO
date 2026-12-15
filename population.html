@@ -12,8 +12,8 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215b"></script>
-<script src="assets/ui.js?v=20261214k"></script>
+<script src="assets/commun.js?v=20261215c"></script>
+<script src="assets/ui.js?v=20261215c"></script>
 <script src="assets/carte.js?v=20261213c"></script>
 <script src="assets/fonds/fr-departements.js?v=20261213c"></script>
 <script src="assets/fonds/fr-regions.js?v=20261213c"></script>
@@ -33,6 +33,8 @@ pageRubrique({
     chomLoc:'ECO/series/M3_CHOMAGE_LOCALISE_1982-2026.csv',
     travail:'ECO/series/M3_MARCHE_TRAVAIL_1975-2025.csv',
     regions:'ECO/series/M3_COMPTES_REGIONAUX_1990-2024.csv',
+    vareg:'ECO/series/M3_VALEUR_AJOUTEE_REGIONS.csv',
+    axes10:'ECO/series/M2_BRANCHES_A10.csv',
     parc:'ECO/series/M3_PARC_ENTREPRISES_A21_2014-2024.csv',
     creations:'ECO/series/M3_CREATIONS_ENTREPRISES_2012-2026.csv',
     sexe:'ECO/series/M3_SEXE.csv',
@@ -52,7 +54,7 @@ pageRubrique({
     etab38:'ECO/series/M3_ETABLISSEMENTS_A38_2024.csv',
     entCat:'ECO/series/M3_ENTREPRISES_CATEGORIES_2023.csv'
   },
-  axes:{popDep:'axes',popReg:'axes',chomLoc:'axes',regions:'axes',
+  axes:{popDep:'axes',popReg:'axes',chomLoc:'axes',regions:'axes',vareg:{code:'axes',code2:'axes10'},
         popAges:{code:'axes',code2:'sexe',code3:'ages'},
         chomTrim:{code:'axes',code2:'sexe',code3:'ages'},
         travail:{code2:'sexe',code3:'ages'},
@@ -80,6 +82,13 @@ pageRubrique({
     {type:'carte',fichier:'regions',fond:'FOND_FR_REG',cle:'c',prefMotif:'produit_interieur',
      titre:'Produit intérieur brut par région, 1990-2024',
      quoi:'Produit intérieur brut, emploi et heures travaillées par région, de 1990 à 2024.'},
+    {type:'carte',fichier:'vareg',fond:'FOND_FR_REG',cle:'c',prefMotif:'valeur_ajoutee',
+     titre:'Ce que produit chaque région : valeur ajoutée par grande branche, 2000-2024',
+     quoi:'Valeur ajoutée de chaque région, branche par branche (agriculture, industrie, construction, commerce, finance, services publics...), en millions d’euros courants (comptes régionaux d’Eurostat). Choisis la branche : la carte montre où elle produit.'},
+    {type:'multi',fichier:'vareg',champ:'code2',fixe:{code:'FR',grandeur:'valeur_ajoutee_brute'},uniteY:'en millions d’euros courants',valeurs:['B-E','C','G-I','O-Q','M_N','L'],libelles:{'B-E':'Industrie','C':'dont manufacturière','G-I':'Commerce, transports, hôtellerie','O-Q':'Services publics, santé, enseignement','M_N':'Services aux entreprises','L':'Immobilier'},titre:'Les grandes branches de la France, 2000-2024',quoi:'Valeur ajoutée des principales branches, France entière. Le détail par région se lit dans la carte et l’explorateur.'},
+    {type:'explorer',fichier:'vareg',prefMotif:'valeur_ajoutee',
+     titre:'La production d’une région, branche par branche, 2000-2024',
+     quoi:'Choisis une région et une branche. La dernière année peut manquer pour certaines branches.'},
     {type:'classement',fichier:'popDep',prefMotif:'population',
      titre:'Classement des départements par population',
      quoi:'Le classement complet à l’année choisie. La part rapporte chaque département à la somme des départements affichés.'},

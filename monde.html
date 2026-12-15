@@ -12,8 +12,8 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215b"></script>
-<script src="assets/ui.js?v=20261214k"></script>
+<script src="assets/commun.js?v=20261215c"></script>
+<script src="assets/ui.js?v=20261215c"></script>
 <script src="assets/ratios.js?v=20261213c"></script>
 <script src="assets/tableau.js?v=20261214k"></script>
 <script src="assets/carte.js?v=20261213c"></script>
@@ -35,9 +35,10 @@ pageRubrique({
     axesRegions:'ECO/series/M8_REGIONS_EUROPE.csv',
     pibEurope:'ECO/series/M8_PIB_REGIONAL_EUROPE_2020-2023.csv',
     pibInfra:'ECO/series/M8_PIB_INFRANATIONAL_2021-2022.csv',
-    fret:'ECO/series/M8_PRIX_FRET_1988-2026.csv'
+    fret:'ECO/series/M8_PRIX_FRET_1988-2026.csv',
+    prod:'ECO/series/M8_STRUCTURE_PRODUCTION_MONDE.csv'
   },
-  axes:{fpUE:'axesPays',conj:'axesPays',prix:'axesProduits',pibEurope:'axesRegions',pibInfra:{code:'axesPays'}},
+  axes:{fpUE:'axesPays',conj:'axesPays',prod:'axesPays',prix:'axesProduits',pibEurope:'axesRegions',pibInfra:{code:'axesPays'}},
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'conj',motif:'croissance_pib_volume',code:'WLD',et:'Croissance mondiale'},
@@ -55,6 +56,11 @@ pageRubrique({
     {type:'explorer',fichier:'conj',prefMotif:'croissance_pib_volume',
      titre:'Conjoncture d’un pays, 2000-2025',
      quoi:'Choisis un pays et une grandeur : la série couvre 2000 à 2025.'},
+    {type:'multi',fichier:'prod',champ:'code',fixe:{grandeur:'valeur_ajoutee_industrie_manufacturiere'},uniteY:'en millions de dollars courants',valeurs:['CHN','EUU','USA','JPN','IND','FRA'],libelles:{CHN:'Chine',EUU:'Union européenne',USA:'États-Unis',JPN:'Japon',IND:'Inde',FRA:'France'},titre:'Qui fabrique quoi dans le monde : la production des usines, 2000-2025',quoi:'Valeur ajoutée de l’industrie manufacturière, en dollars courants (Banque mondiale). La série des États-Unis s’arrête en 2021 à la source. En 2025 (Banque mondiale, mise à jour du 11/11/2026), la Chine fait 27,4 % de l’industrie manufacturière mondiale, l’Union européenne 17,2 %, la France 1,8 %.'},
+    {type:'multi',fichier:'prod',champ:'code',fixe:{grandeur:'part_industrie_manufacturiere_pib'},uniteY:'en % du PIB',valeurs:['CHN','DEU','JPN','USA','FRA','WLD'],libelles:{CHN:'Chine',DEU:'Allemagne',JPN:'Japon',USA:'États-Unis',FRA:'France',WLD:'Monde'},titre:'Le poids des usines dans chaque économie, 2000-2025',quoi:'Part de l’industrie manufacturière dans le produit intérieur brut.'},
+    {type:'carte',fichier:'prod',fond:'FOND_MONDE',cle:'c',prefMotif:'part_industrie_manufacturiere',
+     titre:'La structure de la production, pays par pays, 2000-2025',
+     quoi:'Part de l’agriculture, de l’industrie, de l’industrie manufacturière et des services dans le produit intérieur brut, et valeur ajoutée en dollars, pour tous les pays (Banque mondiale). Les parts ne font pas 100 : les impôts sur les produits restent hors branches.'},
     {type:'multi',fichier:'directeurs',champ:'code',debut:1999,uniteY:'en %',valeurs:['XM','US','GB','JP','CN','CH'],libelles:{XM:'Zone euro',US:'États-Unis',GB:'Royaume-Uni',JP:'Japon',CN:'Chine',CH:'Suisse'},titre:'Taux directeurs de six grandes banques centrales, depuis 1999',quoi:'Six banques centrales sur un même graphique : on y lit qui a monté ses taux le premier et qui les a gardés hauts le plus longtemps. Les 49 pays sont dans le panneau suivant.'},
     {type:'explorer',fichier:'directeurs',prefMotif:'',
      titre:'Taux directeurs de 49 banques centrales, 1945-2026',
