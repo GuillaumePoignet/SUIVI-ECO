@@ -8,13 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20261213c">
+<link rel="stylesheet" href="assets/commun.css?v=20261214k">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261213c"></script>
-<script src="assets/ui.js?v=20261213c"></script>
-<script src="assets/tableau.js?v=20261213c"></script>
+<script src="assets/commun.js?v=20261214k"></script>
+<script src="assets/ui.js?v=20261214k"></script>
+<script src="assets/partage.js?v=20261214k"></script>
+<script src="assets/tableau.js?v=20261214k"></script>
 <script src="assets/ratios.js?v=20261213c"></script>
 <script>
 pageRubrique({
@@ -22,6 +23,9 @@ pageRubrique({
   titre:'Production par branche',
   sous:'Qui produit quoi en France : la richesse créée par chaque secteur d’activité, les emplois qu’il fait vivre, ce qu’il vend à l’étranger. Chaque chiffre est lu tel quel dans les fichiers du socle et garde sa source, sa date et son millésime.',
   fichiers:{
+    ipi:'ECO/series/M2_PRODUCTION_INDUSTRIELLE_MENSUEL.csv',
+    climat:'ECO/series/M2_CLIMAT_AFFAIRES_MENSUEL.csv',
+    coutSal:'ECO/series/M2_COUT_TRAVAIL_SALAIRES_TRIM.csv',
     tesSym:'ECO/series/M2_TES_SYMETRIQUE_2022.csv',
     axesTesSym:'ECO/series/M2_TES_CODES.csv',
     axes:'ECO/series/M2_BRANCHES_A17.csv',
@@ -35,13 +39,14 @@ pageRubrique({
     naf:'ECO/series/M2_NAF_COMPLETE.csv',
     esane:'ECO/series/M2_ESANE_CA_BRANCHES_2021-2022.csv',
     tes:'ECO/series/M2_COMPTES_BRANCHES_A17_1949-2024.csv',
+    capitalBr:'ECO/series/M7_CAPITAL_FIXE_BRANCHES.csv',
     comptes38:'ECO/series/M2_COMPTES_BRANCHES_A38_1949-2025.csv',
     comptes88:'ECO/series/M2_COMPTES_BRANCHES_A88_1999-2024.csv',
     emploi38:'ECO/series/M2_EMPLOI_BRANCHES_A38_1949-2025.csv',
     echanges38:'ECO/series/M2_ECHANGES_PRODUITS_A38_1949-2025.csv'
   },
   axes:{tesSym:{code:'axesTesSym',code2:'axesTesSym'},comptes:'axes',emploi:'axes',capacites:'axes',echanges:'axes',
-        tes:'axes',comptes38:'axes38',emploi38:'axes38',echanges38:'axes38',comptes88:'axes88'},
+        tes:'axes',partage:'axes',comptes38:'axes38',emploi38:'axes38',echanges38:'axes38',comptes88:'axes88'},
   panneaux:[
     {type:'cartes',prefs:[
       {fichier:'comptes',motif:'valeur_ajout',et:'Richesse créée'},
@@ -70,6 +75,11 @@ pageRubrique({
      quoi:'Excédent brut d’exploitation rapporté à la valeur ajoutée. Il se mesure APRÈS les salaires, les cotisations et les impôts sur la production — taxe foncière, cotisation foncière des entreprises, versement mobilité, 129,9 milliards d’euros en 2024 — mais AVANT l’impôt sur les bénéfices, les intérêts d’emprunt, les dividendes et l’amortissement des machines. C’est donc ce qui reste pour payer tout cela et investir.',
      num:{fichier:'tes',grandeur:'excedent_brut'},den:{fichier:'tes',grandeur:'valeur_ajoutee'},
      libelle:'Taux de marge, ensemble des branches'},
+    {type:'partage',cle:'partage',comptes:'tes',capital:'capitalBr',emploi:'emploi'},
+    {type:'multi',fichier:'ipi',champ:'code',debut:2015,uniteY:'indice, 100 = 2021',valeurs:['BE','CZ','C1','C3','C4','41'],libelles:{BE:'Industrie',CZ:'Industrie manufacturière',C1:'Agroalimentaire',C3:'Équipements électriques et machines',C4:'Matériels de transport',41:'Construction de bâtiments'},titre:'Production industrielle, mois par mois, depuis 2015',quoi:'Le volume produit chaque mois, corrigé des saisons et des jours ouvrables (100 = moyenne 2021). Au-dessus de 100, on produit plus qu’en 2021.'},
+    {type:'multi',fichier:'climat',champ:'grandeur',debut:2000,uniteY:'100 = moyenne de longue période',valeurs:['climat_affaires','climat_emploi'],libelles:{climat_affaires:'Climat des affaires',climat_emploi:'Climat de l’emploi'},titre:'Climat des affaires et de l’emploi, depuis 2000',quoi:'L’opinion des chefs d’entreprise résumée en un chiffre : 100 est la moyenne de longue période, en dessous ils voient la conjoncture plus sombre que d’habitude.'},
+    {type:'multi',fichier:'coutSal',champ:'grandeur',debut:2000,glissement:true,fixe:{code:'BN'},uniteY:'hausse sur un an, en %',valeurs:['cout_horaire_travail','salaire_horaire_ict'],libelles:{cout_horaire_travail:'Coût horaire du travail',salaire_horaire_ict:'Salaire horaire'},titre:'Coût du travail et salaire horaire : hausse sur un an, depuis 2000',quoi:'Industrie, construction et tertiaire marchand. Le coût ajoute au salaire les cotisations patronales : l’écart entre les courbes dit si les cotisations pèsent plus ou moins.'},
+    {type:'multi',fichier:'coutSal',champ:'code',debut:2018,glissement:true,fixe:{grandeur:'salaire_mensuel_base'},uniteY:'hausse sur un an, en %',valeurs:['ENS_NA','DE_C5','FZ','GZ_RU'],libelles:{ENS_NA:'Ensemble',DE_C5:'Industrie',FZ:'Construction',GZ_RU:'Tertiaire'},titre:'Salaire mensuel de base : hausse sur un an, depuis 2018',quoi:'Le salaire de base hors primes, à structure d’emploi constante (enquête ACEMO, entreprises de 10 salariés ou plus). À comparer à l’inflation de la Vue d’ensemble pour lire le salaire réel.'},
     {type:'explorer',fichier:'tes',prefMotif:'',
      titre:'Partage de la valeur ajoutée, 1949-2024',
      quoi:'Branche par branche : rémunérations, impôts sur la production, subventions reçues et excédent brut d’exploitation. Ces quatre postes font exactement la valeur ajoutée.'},

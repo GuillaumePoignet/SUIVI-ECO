@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20261213c">
+<link rel="stylesheet" href="assets/commun.css?v=20261214k">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261213c"></script>
-<script src="assets/ui.js?v=20261213c"></script>
+<script src="assets/commun.js?v=20261214k"></script>
+<script src="assets/ui.js?v=20261214k"></script>
 <script src="assets/carte.js?v=20261213c"></script>
 <script src="assets/fonds/fr-departements.js?v=20261213c"></script>
 <script src="assets/fonds/fr-regions.js?v=20261213c"></script>
@@ -23,6 +23,8 @@ pageRubrique({
   titre:'Population & territoire',
   sous:'Combien nous sommes, où nous vivons, qui travaille et quelles entreprises tiennent le pays — des cartes colorées par les fichiers du socle, joints par les codes officiels des territoires.',
   fichiers:{
+    emploiBit:'ECO/series/M3_EMPLOI_BIT_TRIM.csv',
+    defaillances:'ECO/series/M3_DEFAILLANCES_MENSUEL.csv',
     axes:'ECO/series/M3_TERRITOIRES.csv',
     popNat:'ECO/series/M3_POPULATION_1901-2026.csv',
     popAges:'ECO/series/M3_POPULATION_AGES_1946-2026.csv',
@@ -88,6 +90,9 @@ pageRubrique({
     {type:'explorer',fichier:'travail',prefMotif:'taux_chomage',
      titre:'Marché du travail, 1975-2025',
      quoi:'Population active, emploi, chômage, halo et sous-emploi, par sexe et par âge, depuis 1975.'},
+    {type:'multi',fichier:'emploiBit',champ:'grandeur',debut:2003,uniteY:'en milliers de personnes',valeurs:['chomeurs_longue_duree','halo_chomage','sous_emploi'],libelles:{chomeurs_longue_duree:'Chômeurs depuis un an ou plus',halo_chomage:'Halo autour du chômage',sous_emploi:'Sous-emploi'},titre:'Au-delà du taux de chômage : longue durée, halo, sous-emploi, depuis 2003',quoi:'Ceux que le taux de chômage ne montre pas ou montre mal : chômeurs depuis plus d’un an, personnes qui voudraient travailler sans être comptées chômeuses, temps partiels qui voudraient travailler plus. France hors Mayotte.'},
+    {type:'multi',fichier:'emploiBit',champ:'grandeur',debut:2003,uniteY:'en %',valeurs:['part_contraints_offre_travail','taux_chomage_longue_duree','taux_sous_emploi','part_temps_partiel_emploi'],libelles:{part_contraints_offre_travail:'Contraints dans leur travail (chômage, halo, sous-emploi)',taux_chomage_longue_duree:'Taux de chômage de longue durée',taux_sous_emploi:'Taux de sous-emploi',part_temps_partiel_emploi:'Part du temps partiel dans l’emploi'},titre:'Les parts qui comptent sur le marché du travail, depuis 2003',quoi:'La première courbe additionne chômage, halo et sous-emploi : la part des personnes contraintes dans leur offre de travail, parmi celles qui travaillent ou le voudraient.'},
+    {type:'multi',fichier:'defaillances',champ:'code',debut:2005,uniteY:'défaillances sur 12 mois',valeurs:['TOUS','CONSTRUCTION','COMMERCE_ET_REPARATION_AUTOMOBILE','HEBERGEMENT_ET_RESTAURATION','SOUTIEN_AUX_ENTREPRISES','INDUSTRIE'],libelles:{TOUS:'Tous secteurs',CONSTRUCTION:'Construction',COMMERCE_ET_REPARATION_AUTOMOBILE:'Commerce',HEBERGEMENT_ET_RESTAURATION:'Hôtels et restaurants',SOUTIEN_AUX_ENTREPRISES:'Services aux entreprises',INDUSTRIE:'Industrie'},titre:'Défaillances d’entreprises sur douze mois, depuis 2005',quoi:'Les procédures de redressement ou de liquidation jugées sur les douze derniers mois. Les secteurs ne s’additionnent pas tout à fait au total : certains jugements n’ont pas de secteur.'},
     {type:'explorer',fichier:'creations',prefMotif:'',
      titre:'Créations d’entreprises, 2012-2026',
      quoi:'Créations trimestrielles depuis 2012, par forme d’entreprise, en données brutes ou corrigées.'},

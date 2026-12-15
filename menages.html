@@ -8,18 +8,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20261213c">
+<link rel="stylesheet" href="assets/commun.css?v=20261214k">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261213c"></script>
-<script src="assets/ui.js?v=20261213c"></script>
+<script src="assets/commun.js?v=20261214k"></script>
+<script src="assets/ui.js?v=20261214k"></script>
+<script src="assets/ratios.js?v=20261214k"></script>
 <script>
 pageRubrique({
   id:'menages',
   titre:'Ménages',
   sous:'Les revenus, la consommation, l’épargne et le niveau de vie des ménages, lus tels quels dans les fichiers du socle.',
   fichiers:{
+    compteTrim:'ECO/series/M4_COMPTE_MENAGES_TRIM.csv',
+    confiance:'ECO/series/M4_CONFIANCE_MENAGES_MENSUEL.csv',
+    smic:'ECO/series/M4_SMIC_MENSUEL.csv',
     axesCoicop:'ECO/series/M4_FONCTIONS_COICOP.csv',
     axesPcs:'ECO/series/M4_PCS.csv',
     compte:'ECO/series/M4_COMPTE_MENAGES_1949-2024.csv',
@@ -36,6 +40,9 @@ pageRubrique({
       {fichier:'niveau',motif:'niveau_vie_median',et:'Niveau de vie médian'}
     ]},
     {type:'multi',fichier:'compte',champ:'grandeur',debut:1949,uniteY:'en milliards d’euros courants',valeurs:['revenu_disponible_brut','depense_consommation_finale','epargne_brute'],libelles:{revenu_disponible_brut:'Revenu disponible brut',depense_consommation_finale:'Dépense de consommation',epargne_brute:'Épargne brute'},titre:'Revenu, consommation et épargne des ménages, 1949-2024',quoi:'Les trois grandeurs du compte qui se lisent ensemble : ce que les ménages ont pour vivre, ce qu’ils dépensent et ce qu’ils mettent de côté. Prix courants.'},
+    {type:'multi',fichier:'confiance',champ:'grandeur',debut:2000,uniteY:'100 = moyenne de longue période',valeurs:['confiance_menages','climat_epargne'],libelles:{confiance_menages:'Confiance des ménages',climat_epargne:'Envie d’épargner'},titre:'Confiance des ménages et envie d’épargner, depuis 2000',quoi:'L’enquête mensuelle de l’INSEE : quand la confiance baisse et que l’envie d’épargner monte, les ménages se préparent à dépenser moins.'},
+    {type:'multi',fichier:'smic',champ:'grandeur',debut:2005,fixe:{code:'FR'},uniteY:'en euros par mois',valeurs:['smic_mensuel_brut_35h','smic_mensuel_net_35h'],libelles:{smic_mensuel_brut_35h:'SMIC mensuel brut',smic_mensuel_net_35h:'SMIC mensuel net'},titre:'Le SMIC mensuel, brut et net, depuis 2005',quoi:'Pour 35 heures par semaine. Le net s’entend après CSG et CRDS. Montants en euros de chaque date, non corrigés des prix.'},
+    {type:'ratio',titre:'Taux d’épargne des ménages, trimestre par trimestre',quoi:'L’épargne brute rapportée au revenu disponible brut, chaque trimestre : la part du revenu que les ménages ne consomment pas.',num:{fichier:'compteTrim',grandeur:'epargne_brute'},den:{fichier:'compteTrim',grandeur:'revenu_disponible_brut'},libelle:'Taux d’épargne'},
     {type:'texte',titre:'Définitions : revenu disponible, épargne, niveau de vie',chapeau:'Le compte des ménages et le niveau de vie ne mesurent pas la même chose : le premier additionne tous les ménages du pays, le second regarde comment le revenu se répartit entre eux.',definitions:[['Revenu disponible brut','Ce qui reste aux ménages pour consommer et épargner : les revenus d’activité et du patrimoine, plus les prestations sociales reçues, moins les impôts sur le revenu et le patrimoine et les cotisations versés.'],['Dépense de consommation finale','Ce que les ménages paient eux-mêmes pour leurs achats de biens et de services. Elle ne compte pas ce que la collectivité finance pour eux — soins remboursés, école —, que la consommation « effective » ajoute.'],['Épargne brute','Le revenu disponible qui n’est pas consommé, après prise en compte des droits à pension. Elle finance d’abord l’achat de logements, puis les placements.'],['Niveau de vie','Le revenu disponible d’un ménage divisé par son nombre d’unités de consommation : 1 pour le premier adulte, 0,5 pour chaque autre personne de 14 ans ou plus, 0,3 pour chaque enfant de moins de 14 ans. Il permet de comparer des ménages de tailles différentes.'],['Médiane et déciles','La médiane partage la population en deux moitiés : l’une vit avec moins, l’autre avec plus. Le premier décile est le niveau de vie sous lequel vivent les 10 % les plus modestes ; le neuvième, celui au-dessus duquel vivent les 10 % les plus aisés.'],['Taux de pauvreté','La part des personnes dont le niveau de vie est inférieur à 60 % de la médiane, le seuil de référence en Europe. Le fichier donne aussi le seuil à 50 %.'],['Indice de Gini','Une mesure des inégalités entre 0 et 1 : 0 si tout le monde a le même niveau de vie, 1 si une seule personne a tout.']]},
     {type:'classement',fichier:'conso',prefMotif:'',
      titre:'Consommation des ménages par fonction, 1949-2025',

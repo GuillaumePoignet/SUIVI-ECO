@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>&Eacute;conomie fran&ccedil;aise &mdash; Commerce ext&eacute;rieur</title>
+<title>&Eacute;conomie fran&ccedil;aise &mdash; Échanges et liens avec chaque pays</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20261214e">
+<link rel="stylesheet" href="assets/commun.css?v=20261214k">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261213g"></script>
-<script src="assets/ui.js?v=20261213g"></script>
+<script src="assets/commun.js?v=20261214k"></script>
+<script src="assets/ui.js?v=20261214k"></script>
 <script src="assets/ratios.js?v=20261213c"></script>
 <script src="assets/carte.js?v=20261213c"></script>
 <script src="assets/fonds/monde.js?v=20261213c"></script>
@@ -23,6 +23,7 @@ pageRubrique({
   titre:'Échanges et liens avec chaque pays',
   sous:'Ce que la France vend et achète, pays par pays et produit par produit, marchandises et services — la carte est jointe par le code à deux lettres que la source européenne porte elle-même.',
   fichiers:{
+    bop:'ECO/series/M5_BALANCE_PAIEMENTS_MENSUEL.csv',
     idePays:'ECO/series/M5_INVESTISSEMENT_DIRECT_PAYS.csv',
     axesPays:'ECO/series/M5_PAYS.csv',
     axesBdp:'ECO/series/M5_CODES_BDP.csv',
@@ -46,6 +47,7 @@ pageRubrique({
       {fichier:'services',motif:'services_solde',code:'WRL_REST',et:'Solde des services'}
     ]},
     {type:'multi',fichier:'echanges',champ:'grandeur',debut:1988,uniteY:'en milliards d’euros',fixe:{code:'WORLD'},valeurs:['exportations','importations'],libelles:{exportations:'Exportations',importations:'Importations'},titre:'Exportations et importations de marchandises, 1988-2025',quoi:'Les deux flux avec le monde entier sur un même graphique : l’écart entre les courbes est le solde commercial des marchandises.'},
+    {type:'multi',fichier:'bop',champ:'grandeur',debut:2009,cumul12:true,uniteY:'en milliards d’euros, cumul sur 12 mois',valeurs:['solde_transactions_courantes','solde_biens','solde_services','solde_revenus_primaires','solde_revenus_secondaires'],libelles:{solde_transactions_courantes:'Transactions courantes',solde_biens:'Biens',solde_services:'Services',solde_revenus_primaires:'Revenus du travail et du capital',solde_revenus_secondaires:'Transferts courants'},titre:'Balance des paiements : les soldes sur douze mois, depuis 2009',quoi:'Ce que la France gagne ou perd chaque année avec le reste du monde. Sous zéro, le pays dépense plus à l’étranger qu’il n’y gagne et doit s’endetter ou vendre des actifs.'},
     {type:'texte',titre:'Définitions : douane et comptes nationaux',chapeau:'Deux sources décrivent le commerce extérieur de la France, et elles ne donnent pas les mêmes chiffres.',definitions:[['Marchandises, source douanière','Ce qui passe la frontière, déclaré marchandise par marchandise. Les pays et les chapitres de produits de cette page en viennent, par la base européenne Comext.'],['Biens et services, comptes nationaux','La mesure retenue pour le PIB : elle ajoute les services et ne compte que les changements de propriété. Les rapports au PIB de cette page s’appuient sur elle.'],['Taux de couverture','Les exportations divisées par les importations. Au-dessus de 100 %, le pays vend plus qu’il n’achète.'],['Solde commercial','Exportations moins importations. Négatif, c’est un déficit : le pays achète plus à l’étranger qu’il ne lui vend.'],['Système harmonisé','La nomenclature mondiale des produits échangés, tenue par l’Organisation mondiale des douanes, découpée en chapitres qui vont des animaux vivants aux objets d’art.']]},
     {type:'carte',fichier:'echanges',fond:'FOND_MONDE',cle:'a2',prefMotif:'exportations',
      titre:'Échanges de marchandises par pays, 1988-2025',

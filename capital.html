@@ -4,22 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>&Eacute;conomie fran&ccedil;aise &mdash; Capital &amp; patrimoine</title>
+<title>&Eacute;conomie fran&ccedil;aise &mdash; Financement, dette et patrimoine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20261213c">
+<link rel="stylesheet" href="assets/commun.css?v=20261214k">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261213g"></script>
-<script src="assets/ui.js?v=20261213c"></script>
+<script src="assets/commun.js?v=20261214k"></script>
+<script src="assets/ui.js?v=20261214k"></script>
+<script src="assets/ratios.js?v=20261214k"></script>
 <script>
 pageRubrique({
   id:'capital',
   titre:'Financement, dette et patrimoine',
   sous:'Qui finance l’État et à quel prix, ce que les ménages épargnent et où, ce que le pays possède et ce qu’il doit : dette publique et ses détenteurs, placements, crédit, investissement et patrimoine.',
   fichiers:{
+    snf:'ECO/series/M7_COMPTE_SNF_TRIM.csv',
     capitalFixe:'ECO/series/M7_CAPITAL_FIXE_BRANCHES.csv',
     axesCapital:'ECO/series/M7_CAPITAL_FIXE_CODES.csv',
     eurosys:'ECO/series/M7_EUROSYSTEME_BDF_MENSUEL.csv',
@@ -45,6 +47,9 @@ pageRubrique({
       {fichier:'patrimoine',motif:'patrimoine_net_national',et:'Patrimoine national'},
       {fichier:'credit',motif:'credits_menages',et:'Crédits aux ménages'}
     ]},
+    {type:'ratio',titre:'Taux de marge des entreprises, trimestre par trimestre',quoi:'Excédent brut d’exploitation des sociétés non financières rapporté à leur valeur ajoutée : ce qui leur reste une fois payés les salaires et les impôts sur la production.',num:{fichier:'snf',grandeur:'excedent_brut_exploitation'},den:{fichier:'snf',grandeur:'valeur_ajoutee'},libelle:'Taux de marge des sociétés non financières'},
+    {type:'ratio',titre:'Dividendes nets versés par les entreprises, en part de leur valeur ajoutée',quoi:'Dividendes versés moins dividendes reçus par les sociétés non financières (une grande part circule entre sociétés d’un même groupe), rapportés à la valeur ajoutée.',num:{fichier:'snf',grandeur:'dividendes_verses'},num2:{fichier:'snf',grandeur:'dividendes_recus'},operation:'moins',den:{fichier:'snf',grandeur:'valeur_ajoutee'},libelle:'Dividendes nets / valeur ajoutée'},
+    {type:'ratio',titre:'Taux d’autofinancement des entreprises',quoi:'Épargne brute des sociétés non financières rapportée à leur investissement : au-dessus de 100 %, elles financent leur investissement sans emprunter.',num:{fichier:'snf',grandeur:'epargne_brute'},den:{fichier:'snf',grandeur:'fbcf'},libelle:'Taux d’autofinancement'},
     {type:'texte',titre:'Définitions : dette, patrimoine, investissement',chapeau:'Cette page parle de stocks — ce qu’on possède et ce qu’on doit à une date — et des flux qui les font bouger chaque année.',definitions:[['Dette au sens de Maastricht','La dette brute des administrations publiques telle que l’Union européenne la mesure : en valeur nominale, consolidée — ce qu’une administration doit à une autre s’annule — et sans déduire ce qu’elles possèdent.'],['Dette nette','La dette brute diminuée de certains actifs financiers des administrations, comme leur trésorerie. Elle dit mieux ce qui reste à rembourser ; l’en-tête du fichier donne la définition retenue.'],['Patrimoine net','Ce que possède un secteur — logements, terrains, machines, placements — moins ce qu’il doit. Pour le pays entier, c’est le patrimoine national.'],['Formation brute de capital fixe','L’investissement : bâtiments, machines, logiciels et logements neufs, achetés pour servir plus d’un an. « Brute » : l’usure du capital existant n’est pas déduite.'],['Capacité ou besoin de financement','Ce qu’un secteur épargne de plus qu’il n’investit — il prête alors aux autres — ou de moins — il emprunte. Pour le pays entier, c’est ce que la France prête au reste du monde ou lui emprunte.'],['Encours de crédit','Le total de ce qui reste dû à une date, tous prêts confondus. Il monte quand on emprunte plus qu’on ne rembourse.'],['Détenteur de la dette','Celui qui possède un titre de dette publique et en touche les intérêts. Non-résident : il vit ou est établi hors de France, quelle que soit sa nationalité.'],['Valeur nominale et valeur de marché','La valeur nominale est ce que l’État remboursera. La valeur de marché est ce que le titre se vend aujourd’hui : elle baisse quand les taux montent. Les deux graphiques de détention n’emploient pas la même.'],['Échéance résiduelle','Le temps qui reste avant le remboursement. La dette à un an au plus doit être refinancée dans l’année, en plus du déficit.']]},
     {type:'multi',fichier:'detenteurs',champ:'code',debut:1995,uniteY:'en milliards d’euros',fixe:{grandeur:'dette_detenue_valeur_nominale'},valeurs:['S2','S121','S12T','S12P','S1U'],libelles:{S2:'Non-résidents',S121:'Banque de France',S12T:'Banques et autres institutions monétaires',S12P:'Assurances et fonds',S1U:'Agents non financiers'},titre:'Qui détient la dette publique, 1995-2025',quoi:'La dette publique au sens européen, en valeur nominale, répartie entre ses détenteurs à la fin de chaque année. Les cinq courbes s’additionnent à la dette totale.'},
     {type:'multi',fichier:'detenteurs',champ:'grandeur',debut:1995,uniteY:'en milliards d’euros',fixe:{code:'TOT'},valeurs:['dette_echeance_residuelle_1_an_au_plus','dette_echeance_residuelle_1_a_5_ans','dette_echeance_residuelle_plus_5_ans'],libelles:{dette_echeance_residuelle_1_an_au_plus:'Un an au plus',dette_echeance_residuelle_1_a_5_ans:'De un à cinq ans',dette_echeance_residuelle_plus_5_ans:'Plus de cinq ans'},titre:'Dette publique par échéance résiduelle, 1995-2025',quoi:'Ce qui reste à rembourser selon le temps qui reste : la part à un an au plus est à refinancer dans l’année.'},
