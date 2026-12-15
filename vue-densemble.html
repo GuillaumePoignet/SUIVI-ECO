@@ -12,8 +12,9 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215c"></script>
+<script src="assets/commun.js?v=20261215d"></script>
 <script src="assets/ui.js?v=20261215c"></script>
+<script src="assets/ratios.js?v=20261213c"></script>
 <script src="assets/tableau.js?v=20261214k"></script>
 <script>
 pageRubrique({
@@ -21,6 +22,8 @@ pageRubrique({
   titre:'Vue d\u2019ensemble',
   sous:'La richesse produite, les prix, le loyer de l\u2019argent et la valeur de l\u2019euro. Chaque chiffre est lu tel quel dans un fichier du socle et garde sa source, sa date et son mill\u00e9sime.',
   fichiers:{
+    rnb:'ECO/series/M1_REVENU_NATIONAL_UE.csv',
+    pibAn:'ECO/series/M1_PIB_FRANCE_1949-2025.csv',
     pibTrim:'ECO/series/M1_PIB_TRIM.csv',
     prixConso:'ECO/series/M1_PRIX_CONSOMMATION_MENSUEL.csv',
     ipch:'ECO/series/M1_IPCH_MENSUEL.csv',
@@ -98,6 +101,10 @@ pageRubrique({
      inverse:{libDirect:'Devises pour 1 euro',libInverse:'Euros pour 1 devise',unite:'euros',uniteY:'en euros pour une unit\u00e9 de la devise'},
      titre:'Taux de change de l\u2019euro, 16 monnaies, au mois',
      quoi:'Choisis la monnaie et le sens de lecture : la courbe donne combien d\u2019unit\u00e9s de cette monnaie s\u2019\u00e9changent contre un euro, en moyenne sur l\u2019ann\u00e9e. Quand la courbe monte, l\u2019euro se renforce. Les seize monnaies sont celles que la Banque centrale europ\u00e9enne publie en r\u00e9f\u00e9rence quotidienne \u2014 le d\u00e9p\u00f4t n\u2019en a choisi aucune.'},
+    {type:'ratio',titre:'Le revenu national rapporté au PIB, depuis 1949',
+     quoi:'Revenu national brut (ce que gagnent les résidents, en France et à l’étranger) rapporté au produit intérieur brut (ce qui est produit en France). Au-dessus de 100 %, les résidents reçoivent du reste du monde plus de revenus (dividendes, intérêts, salaires) qu’ils ne lui en versent. Source : Eurostat et INSEE.',
+     num:{fichier:'rnb',grandeur:'revenu_national_brut',code:'FR'},den:{fichier:'pibAn',colonne:'pib_courant_MEUR'},
+     libelle:'Revenu national brut en % du PIB'}
     ],
   reserves:[
     'Les cours de change sont ceux de la Banque centrale europ\u00e9enne : ils disent combien d\u2019unit\u00e9s d\u2019une monnaie valent UN euro, jamais l\u2019inverse. Pour lire dans l\u2019autre sens, il faut diviser un par la valeur affich\u00e9e.',

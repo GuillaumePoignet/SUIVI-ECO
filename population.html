@@ -12,7 +12,7 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215c"></script>
+<script src="assets/commun.js?v=20261215d"></script>
 <script src="assets/ui.js?v=20261215c"></script>
 <script src="assets/carte.js?v=20261213c"></script>
 <script src="assets/fonds/fr-departements.js?v=20261213c"></script>
@@ -23,6 +23,10 @@ pageRubrique({
   titre:'Population & territoire',
   sous:'Combien nous sommes, où nous vivons, qui travaille et quelles entreprises tiennent le pays — des cartes colorées par les fichiers du socle, joints par les codes officiels des territoires.',
   fichiers:{
+    demo:'ECO/series/M3_DEMOGRAPHIE_UE.csv',
+    prof:'ECO/series/M3_EMPLOI_PROFESSIONS_UE.csv',
+    taille:'ECO/series/M3_ENTREPRISES_TAILLE_UE.csv',
+    agri:'ECO/series/M3_AGRICULTURE_UE.csv',
     emploiBit:'ECO/series/M3_EMPLOI_BIT_TRIM.csv',
     defaillances:'ECO/series/M3_DEFAILLANCES_MENSUEL.csv',
     axes:'ECO/series/M3_TERRITOIRES.csv',
@@ -129,7 +133,15 @@ pageRubrique({
      quoi:'Nombre d’établissements et effectifs salariés au 31 décembre 2024, en 38 secteurs.'},
     {type:'explorer',fichier:'entCat',prefMotif:'',
      titre:'Entreprises par catégorie de taille, 2023',
-     quoi:'Microentreprises, PME, entreprises de taille intermédiaire et grandes entreprises, sur les deux champs de la statistique d’entreprises.'}
+     quoi:'Microentreprises, PME, entreprises de taille intermédiaire et grandes entreprises, sur les deux champs de la statistique d’entreprises.'},
+    {type:'multi',fichier:'demo',champ:'code',fixe:{code2:'ENSEMBLE',grandeur:'indice_conjoncturel_fecondite'},uniteY:'enfants par femme',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'La fécondité, France et Union',quoi:'Nombre moyen d’enfants qu’aurait une femme au long de sa vie avec les taux de l’année (Eurostat).'},
+    {type:'multi',fichier:'demo',champ:'code2',fixe:{code:'FR',grandeur:'esperance_vie_naissance'},uniteY:'en années',valeurs:['FEMMES','HOMMES','ENSEMBLE'],libelles:{FEMMES:'Femmes',HOMMES:'Hommes',ENSEMBLE:'Ensemble'},titre:'L’espérance de vie à la naissance, par sexe',quoi:'Nombre moyen d’années à vivre avec les taux de mortalité de l’année.'},
+    {type:'multi',fichier:'demo',champ:'code',fixe:{code2:'ENSEMBLE',grandeur:'population_projetee'},uniteY:'personnes',valeurs:['FR'],libelles:{FR:'France'},titre:'La population projetée jusqu’en 2100',quoi:'Projection de base d’Eurostat (EUROPOP2023) : hypothèses moyennes de fécondité, de mortalité et de migrations. Une projection n’est pas une prévision.'},
+    {type:'explorer',fichier:'demo',prefMotif:'population_selon',titre:'Démographie : étrangers, personnes nées à l’étranger, naturalisations, mariages, familles',quoi:'Choisis la grandeur et le territoire. « Nées à l’étranger » inclut les Français nés hors de France : ce n’est pas la définition de l’immigré de l’INSEE. Les divorces s’arrêtent en 2016 à la source européenne.'},
+    {type:'multi',fichier:'prof',champ:'code2',fixe:{code:'FR',grandeur:'emploi'},uniteY:'en milliers',valeurs:['PROFESSIONS_INTELLECTUELLES','PROFESSIONS_INTERMEDIAIRES','SERVICES_ET_VENTE','EMPLOYES_ADMINISTRATIFS','ARTISANS_OUVRIERS_QUALIFIES','PROFESSIONS_ELEMENTAIRES'],libelles:{PROFESSIONS_INTELLECTUELLES:'Professions intellectuelles et scientifiques',PROFESSIONS_INTERMEDIAIRES:'Professions intermédiaires',SERVICES_ET_VENTE:'Services et vente',EMPLOYES_ADMINISTRATIFS:'Employés administratifs',ARTISANS_OUVRIERS_QUALIFIES:'Artisans et ouvriers qualifiés',PROFESSIONS_ELEMENTAIRES:'Professions élémentaires (non qualifiées)'},titre:'L’emploi par grand groupe de profession, depuis 1992',quoi:'Classification internationale des professions (enquête européenne sur les forces de travail). Ce n’est pas la PCS de l’INSEE. Rupture en 2011 (changement de classification).'},
+    {type:'multi',fichier:'taille',champ:'code2',fixe:{code:'FR',grandeur:'valeur_ajoutee'},uniteY:'en millions d’euros',valeurs:['250_ET_PLUS','50_249','20_49','10_19','0_9'],libelles:{'250_ET_PLUS':'250 personnes et plus','50_249':'50 à 249','20_49':'20 à 49','10_19':'10 à 19','0_9':'Moins de 10'},titre:'La valeur ajoutée selon la taille des entreprises, depuis 2021',quoi:'Champ marchand non agricole et non financier (Eurostat). En 2024, les 6 210 entreprises de 250 personnes ou plus (0,1 % des entreprises) font 46 % de l’emploi et 56 % de la valeur ajoutée du champ.'},
+    {type:'multi',fichier:'agri',champ:'code',fixe:{code2:'BIOLOGIQUES',grandeur:'part_surface_bio'},uniteY:'en % de la surface agricole',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'La part de l’agriculture biologique, depuis 2000',quoi:'Surface en bio, convertie ou en conversion, en % de la surface agricole utilisée.'},
+    {type:'explorer',fichier:'agri',prefMotif:'exploitations',titre:'Exploitations agricoles et surface agricole utilisée, 2010-2023',quoi:'Recensements agricoles (2010, 2020) et enquêtes de structure (2013, 2016, 2023) : toutes les exploitations, et celles en bio.'}
   ],
   reserves:[
     'Les contours viennent du projet france-geojson et l’outre-mer de ses fichiers régionaux ; les cinq régions d’outre-mer prennent le contour de leur département unique, le rattachement étant lu dans la table des territoires du dépôt. Les 101 départements et les 18 régions du socle ont tous un contour.',

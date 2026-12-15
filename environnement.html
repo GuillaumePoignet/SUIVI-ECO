@@ -12,7 +12,7 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215c"></script>
+<script src="assets/commun.js?v=20261215d"></script>
 <script src="assets/ui.js?v=20261215c"></script>
 <script src="assets/ratios.js?v=20261213c"></script>
 <script>
@@ -21,6 +21,7 @@ pageRubrique({
   titre:'Environnement, énergie, transports',
   sous:'Ce que le pays émet et consomme de ressources, l’énergie qu’il produit, importe et consomme, et comment voyageurs et marchandises se déplacent. Comparaison avec l’Union européenne quand l’échelle le permet.',
   fichiers:{
+    empreinte:'ECO/series/M10_EMPREINTE_CARBONE_UE.csv',
     env:'ECO/series/M10_ENVIRONNEMENT_ENERGIE_UE.csv',
     transports:'ECO/series/M10_TRANSPORTS_UE.csv'
   },
@@ -50,7 +51,8 @@ pageRubrique({
     {type:'multi',fichier:'transports',champ:'code2',fixe:{code:'FR',grandeur:'part_modale_marchandises'},uniteY:'en % des tonnes-kilomètres',valeurs:['ROUTE','FER','FLEUVE'],libelles:{ROUTE:'Route',FER:'Rail',FLEUVE:'Voies navigables'},titre:'Comment voyagent les marchandises',quoi:'Part de chaque mode dans le transport terrestre de marchandises (oléoducs exclus).'},
     {type:'multi',fichier:'transports',champ:'code2',fixe:{code:'FR',grandeur:'immatriculations_voitures_neuves'},uniteY:'voitures neuves par an',valeurs:['ESSENCE','DIESEL','HYBRIDES_ESSENCE','ELECTRIQUES','HYBRIDES_RECHARGEABLES_ESSENCE','TOTAL'],libelles:{ESSENCE:'Essence',DIESEL:'Diesel',HYBRIDES_ESSENCE:'Hybrides essence',ELECTRIQUES:'Électriques',HYBRIDES_RECHARGEABLES_ESSENCE:'Hybrides rechargeables',TOTAL:'Total'},titre:'Les voitures neuves selon leur énergie',quoi:'Immatriculations de voitures particulières neuves. Électriques : 100 % électriques.'},
     {type:'multi',fichier:'transports',champ:'code',fixe:{code2:'VOITURES',grandeur:'voitures_pour_1000_habitants'},uniteY:'voitures pour 1 000 habitants',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'Le parc automobile rapporté à la population',quoi:'Voitures particulières en circulation pour 1 000 habitants.'},
-    {type:'texte',titre:'Ce qui manque encore',chapeau:'Ces indicateurs n’ont pas encore de source branchée.',definitions:[['Climat','L’empreinte carbone (émissions liées à la consommation, importations comprises) : le jeu européen ne répond pas en direct ; le SDES la publie sans interface.'],['Transports','Les déplacements domicile-travail et les temps de trajet (recensement, enquête mobilité), les volumes transportés par mode, l’accès aux équipements et services publics.']]}
+    {type:'texte',titre:'Ce qui manque encore',chapeau:'Ces indicateurs n’ont pas encore de source branchée.',definitions:[['Climat','L’empreinte carbone (émissions liées à la consommation, importations comprises) : le jeu européen ne répond pas en direct ; le SDES la publie sans interface.'],['Transports','Les déplacements domicile-travail et les temps de trajet (recensement, enquête mobilité), les volumes transportés par mode, l’accès aux équipements et services publics.']]},
+    {type:'multi',fichier:'empreinte',champ:'code2',fixe:{code:'FR',grandeur:'empreinte_gaz_effet_serre'},uniteY:'en milliers de tonnes équivalent CO2',valeurs:['TOTAL','CONSOMMATION_MENAGES','INVESTISSEMENT','CONSOMMATION_ADMINISTRATIONS'],libelles:{TOTAL:'Empreinte totale',CONSOMMATION_MENAGES:'Consommation des ménages',INVESTISSEMENT:'Investissement',CONSOMMATION_ADMINISTRATIONS:'Consommation des administrations'},titre:'L’empreinte carbone : ce qu’émet le monde pour la demande française, depuis 2010',quoi:'Émissions de gaz à effet de serre, en France et à l’étranger, pour produire ce que consomment et investissent les résidents (modèle d’Eurostat). En 2024, 459 millions de tonnes, contre 367 émises sur le territoire : un quart de plus, car la France importe davantage d’émissions qu’elle n’en exporte.'}
   ],
   reserves:[
     'Source : Eurostat, qui reprend les données transmises par la France (CITEPA pour les émissions, SDES pour l’énergie, les déchets, l’eau et les transports). Dernière année souvent provisoire. La valeur ajoutée des branches énergie et transport se lit dans Production et branches ; les dépendances en énergie importée dans Monde et dépendances.'

@@ -12,7 +12,7 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215c"></script>
+<script src="assets/commun.js?v=20261215d"></script>
 <script src="assets/ui.js?v=20261215c"></script>
 <script src="assets/partage.js?v=20261214k"></script>
 <script src="assets/tableau.js?v=20261214k"></script>
@@ -23,6 +23,7 @@ pageRubrique({
   titre:'Production par branche',
   sous:'Qui produit quoi en France : la richesse créée par chaque secteur d’activité, les emplois qu’il fait vivre, ce qu’il vend à l’étranger. Chaque chiffre est lu tel quel dans les fichiers du socle et garde sa source, sa date et son millésime.',
   fichiers:{
+    revAgri:'ECO/series/M2_REVENU_AGRICOLE_UE.csv',
     ipi:'ECO/series/M2_PRODUCTION_INDUSTRIELLE_MENSUEL.csv',
     climat:'ECO/series/M2_CLIMAT_AFFAIRES_MENSUEL.csv',
     coutSal:'ECO/series/M2_COUT_TRAVAIL_SALAIRES_TRIM.csv',
@@ -128,7 +129,8 @@ pageRubrique({
      entetes:{code:'Code',libelle:'Activité (sous-classe)',l_groupe:'Groupe',l_division:'Division (= poste 88)',l_section:'Section'},
      titre:'Correspondance détaillée : les 732 sous-classes et leur filiation',
      quoi:'Chaque activité élémentaire avec son groupe, sa division et sa section. La division est exactement le poste en 88 du tableau précédent, ce qui relie ce détail aux branches. Cherche « boulangerie », « notaire » ou « ferroviaire » pour retrouver une activité précise. Les comptes nationaux ne descendent pas sous la division : cette table sert à classer et à chercher.'},
-    {type:'explorer',fichier:'tesSym',prefMotif:'emplois_total',titre:'Qui achète quoi à qui : le tableau entrées-sorties, 2022',quoi:'Pour chaque produit fourni (ligne) et chaque produit qui l’utilise ou chaque emploi final (colonne), ce qui est acheté, dont la part produite en France et la part importée. C’est la matrice qui dit ce qu’un investissement dans une branche fait travailler ailleurs.'}
+    {type:'explorer',fichier:'tesSym',prefMotif:'emplois_total',titre:'Qui achète quoi à qui : le tableau entrées-sorties, 2022',quoi:'Pour chaque produit fourni (ligne) et chaque produit qui l’utilise ou chaque emploi final (colonne), ce qui est acheté, dont la part produite en France et la part importée. C’est la matrice qui dit ce qu’un investissement dans une branche fait travailler ailleurs.'},
+    {type:'multi',fichier:'revAgri',champ:'code',fixe:{code2:'AGRICULTURE',grandeur:'revenu_reel_par_actif'},uniteY:'euros de 2020 par actif à temps plein',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'Le revenu de l’agriculture par actif, depuis 1973',quoi:'Revenu des facteurs (valeur ajoutée nette, plus subventions, moins impôts sur la production) par unité de travail annuel, en euros constants de 2020 (comptes de l’agriculture, Eurostat). Il rémunère le travail, la terre et le capital : ce n’est pas le revenu des ménages agricoles. Dernière année estimée.'}
   ],
   reserves:[
     'Le chiffre d’affaires Esane et la production des comptes nationaux ne s’égalent jamais : le premier somme des comptes d’entreprises sur le champ marchand non agricole et non financier, le second corrige, intègre l’économie non observée et couvre le non marchand. Aucune réconciliation n’est gravée.',

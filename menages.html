@@ -12,7 +12,7 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215c"></script>
+<script src="assets/commun.js?v=20261215d"></script>
 <script src="assets/ui.js?v=20261215c"></script>
 <script src="assets/ratios.js?v=20261214k"></script>
 <script>
@@ -21,6 +21,7 @@ pageRubrique({
   titre:'Ménages',
   sous:'Les revenus, la consommation, l’épargne et le niveau de vie des ménages, lus tels quels dans les fichiers du socle.',
   fichiers:{
+    salaires:'ECO/series/M4_SALAIRES_UE.csv',
     pauvreteUE:'ECO/series/M4_PAUVRETE_INEGALITES_UE.csv',
     compteTrim:'ECO/series/M4_COMPTE_MENAGES_TRIM.csv',
     confiance:'ECO/series/M4_CONFIANCE_MENAGES_MENSUEL.csv',
@@ -61,7 +62,9 @@ pageRubrique({
      quoi:'Médiane, déciles, indice de Gini et taux de pauvreté, tels que le fichier les porte, depuis 1975.'},
     {type:'explorer',fichier:'niveauPcs',prefMotif:'niveau_vie_median',
      titre:'Niveau de vie par catégorie sociale, 1996-2024',
-     quoi:'Les mêmes indicateurs, découpés par catégorie socioprofessionnelle depuis 1996.'}
+     quoi:'Les mêmes indicateurs, découpés par catégorie socioprofessionnelle depuis 1996.'},
+    {type:'multi',fichier:'salaires',champ:'code2',fixe:{code:'FR',grandeur:'salaire_horaire_median'},uniteY:'euros bruts de l’heure',valeurs:['ENSEMBLE','HOMMES','FEMMES'],libelles:{ENSEMBLE:'Ensemble',HOMMES:'Hommes',FEMMES:'Femmes'},titre:'Le salaire horaire brut médian, par sexe, 2006-2022',quoi:'Salaire horaire brut au-dessous duquel se trouve la moitié des salariés des entreprises de 10 salariés ou plus (enquête européenne, tous les quatre ans).'},
+    {type:'multi',fichier:'salaires',champ:'code',fixe:{code2:'ENSEMBLE',grandeur:'ecart_salaire_femmes_hommes'},uniteY:'en % du salaire des hommes',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'L’écart de salaire entre les femmes et les hommes, depuis 2007',quoi:'Écart de salaire horaire brut moyen, non corrigé des différences de poste, de temps de travail ou de secteur (indicateur européen).'}
   ],
   reserves:[
     'Le compte des ménages et le niveau de vie ne couvrent pas le même champ : le second porte sur la France métropolitaine et les personnes en ménage ordinaire, et ne se compare donc pas au compte.',

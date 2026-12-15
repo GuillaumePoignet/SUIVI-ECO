@@ -12,7 +12,7 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215c"></script>
+<script src="assets/commun.js?v=20261215d"></script>
 <script src="assets/ui.js?v=20261215c"></script>
 <script src="assets/ratios.js?v=20261213c"></script>
 <script src="assets/carte.js?v=20261213c"></script>
@@ -23,6 +23,7 @@ pageRubrique({
   titre:'Échanges et liens avec chaque pays',
   sous:'Ce que la France vend et achète, pays par pays et produit par produit, marchandises et services — la carte est jointe par le code à deux lettres que la source européenne porte elle-même.',
   fichiers:{
+    multinat:'ECO/series/M5_MULTINATIONALES_UE.csv',
     bop:'ECO/series/M5_BALANCE_PAIEMENTS_MENSUEL.csv',
     idePays:'ECO/series/M5_INVESTISSEMENT_DIRECT_PAYS.csv',
     axesPays:'ECO/series/M5_PAYS.csv',
@@ -110,7 +111,9 @@ pageRubrique({
       {fichier:'banquesPays',motif:'engagements_envers_la_france',code:'5A',et:'Dû à la France par les banques étrangères'}
     ]},
     {type:'classement',fichier:'banquesPays',prefMotif:'creances_des_banques_en_france',rang:'code',defaut:{niveau:'PAYS'},titre:'Prêts bancaires croisés avec chaque pays, trimestriel, 1999-2026',quoi:'Ce que les banques situées en France détiennent sur chaque pays et lui doivent, et ce que les banques de chaque pays détiennent sur la France et lui doivent : prêts, dépôts, titres de dette, en milliards de dollars. Choisis la mesure et le trimestre.'},
-    {type:'multi',fichier:'banquesPays',champ:'code',debut:1999,fixe:{grandeur:'creances_des_banques_en_france',niveau:'PAYS'},uniteY:'en millions de dollars',valeurs:['GB','US','DE','IT','JP','LU'],libelles:{GB:'Royaume-Uni',US:'États-Unis',DE:'Allemagne',IT:'Italie',JP:'Japon',LU:'Luxembourg'},titre:'À qui prêtent les banques situées en France, 1999-2026',quoi:'Les créances des banques situées en France sur six grands partenaires. Le saut du début de 2018 est une rupture de déclaration, pas un mouvement : la BRI la chiffre à 1 150 milliards de dollars sur l’ensemble des pays.'}
+    {type:'multi',fichier:'banquesPays',champ:'code',debut:1999,fixe:{grandeur:'creances_des_banques_en_france',niveau:'PAYS'},uniteY:'en millions de dollars',valeurs:['GB','US','DE','IT','JP','LU'],libelles:{GB:'Royaume-Uni',US:'États-Unis',DE:'Allemagne',IT:'Italie',JP:'Japon',LU:'Luxembourg'},titre:'À qui prêtent les banques situées en France, 1999-2026',quoi:'Les créances des banques situées en France sur six grands partenaires. Le saut du début de 2018 est une rupture de déclaration, pas un mouvement : la BRI la chiffre à 1 150 milliards de dollars sur l’ensemble des pays.'},
+    {type:'multi',fichier:'multinat',champ:'code2',fixe:{code:'FR',grandeur:'en_france_personnes_occupees'},uniteY:'personnes occupées en France',valeurs:['ETATS_UNIS','ALLEMAGNE','SUISSE','PAYS_BAS','ROYAUME_UNI','CHINE'],libelles:{ETATS_UNIS:'États-Unis',ALLEMAGNE:'Allemagne',SUISSE:'Suisse',PAYS_BAS:'Pays-Bas',ROYAUME_UNI:'Royaume-Uni',CHINE:'Chine'},titre:'Qui emploie en France : les entreprises sous contrôle étranger, depuis 2021',quoi:'Personnes occupées en France dans les entreprises contrôlées par un groupe étranger, selon le pays du groupe (Eurostat). En 2024, 2,4 millions de personnes, 11,6 % de l’emploi du champ marchand non financier.'},
+    {type:'multi',fichier:'multinat',champ:'code2',fixe:{code:'FR',grandeur:'a_l_etranger_personnes_occupees'},uniteY:'personnes occupées à l’étranger',valeurs:['ETATS_UNIS','INDE','ESPAGNE','ALLEMAGNE','BRESIL','ROYAUME_UNI'],libelles:{ETATS_UNIS:'États-Unis',INDE:'Inde',ESPAGNE:'Espagne',ALLEMAGNE:'Allemagne',BRESIL:'Brésil',ROYAUME_UNI:'Royaume-Uni'},titre:'Les groupes français à l’étranger : emploi de leurs filiales, depuis 2021',quoi:'Personnes occupées dans les filiales à l’étranger des groupes français, selon le pays. En 2024, 7,6 millions de personnes au total.'}
   ],
   reserves:[
     'Prêts bancaires croisés : la BRI rattache une banque au pays où elle est située, pas à sa nationalité, et compte les positions entre un siège et ses succursales à l’étranger. Les montants sont en dollars, comme la BRI les publie : une variation mêle mouvement réel et change. Les encours ont des ruptures (1 150 milliards de dollars au début de 2018 sur les créances des banques en France), listées dans l’en-tête du fichier. Côté banques étrangères, certains pays déclarants ne publient pas leurs positions pays par pays : la somme des pays reste sous le total.',
