@@ -281,6 +281,11 @@ function pClassement(zone,cfg,D){
   const filt=document.createElement('div');filt.className='filtres';sh.corps.appendChild(filt);
   for(const f of s.facettes){
     if(f===rang)continue;
+    /* Le niveau d'un code qu'on choisit par boutons (France ou Union) suit ce
+       code : pas de boutons pour lui, pas de filtre. Le niveau du code classe,
+       lui, reste au choix (departements ou regions). */
+    const nv=/^niveau(\d*)$/.exec(f);
+    if(nv&&'code'+nv[1]!==rang&&s.facettes.indexOf('code'+nv[1])>=0){choix[f]=null;continue;}
     /* Des boutons tant qu'ils restent lisibles : on voit tous les choix d'un
        coup, un menu deroulant les cache. */
     if(s.vals[f].length<=20){
@@ -303,8 +308,9 @@ function pClassement(zone,cfg,D){
     for(const o of rows){
       /* On peut classer des postes (codes) ou des grandeurs : les grandeurs se
          nomment par la page ou se lisent en mots, jamais sous leur code. */
-      const lib=/^code\d*$/.test(rang)?libCode(s,axe,o.c[rang],rang):((cfg.libelles&&cfg.libelles[o.c[rang]])||pretty(o.c[rang]));
-      (estTotal(o.c[rang],lib)?tots:items).push({code:o.c[rang],lib,v:o.v,u:o.c.unite||''});
+      const libCfg=cfg.libelles&&cfg.libelles[o.c[rang]];
+      const lib=libCfg||(/^code\d*$/.test(rang)?libCode(s,axe,o.c[rang],rang):pretty(o.c[rang]));
+      (estTotal(o.c[rang],lib)?tots:items).push({code:o.c[rang],lib,v:o.v,u:o.c.unite||'',cfg:!!libCfg});
     }
     items.sort((a,b)=>b.v-a.v);
     /* La part se prend sur l'ensemble publie quand il existe - le monde pour
@@ -322,7 +328,7 @@ function pClassement(zone,cfg,D){
       const part=(somme&&!sansPart)?nf1.format(it.v/somme*100)+' %':'—';
       /* Sans libelle, un code compose - Chine_850760 - s'ecrit en mots et ne
          se repete pas a cote de lui-meme. */
-      const sansLib=String(it.lib)===String(it.code)||!/^code\d*$/.test(rang);
+      const sansLib=it.cfg||String(it.lib)===String(it.code)||!/^code\d*$/.test(rang);
       return '<div class="clsRow"><span class="rg">'+(i+1)+'</span>'+
         '<span class="lb">'+ech(sansLib?String(it.lib).replace(/_/g,' '):it.lib)+(sansLib?'':'<span class="cd">'+ech(it.code)+'</span>')+'</span>'+
         '<span class="barre"><i style="width:'+Math.max(1,Math.abs(it.v)/(vmax||1)*100).toFixed(1)+'%"></i></span>'+
@@ -681,6 +687,11 @@ function pMulti(zone,cfg,D){
   const fixe={};
   for(const f of s.facettes){
     if(f===champ)continue;
+    /* Le niveau d'un code (NAT, ZONE...) suit le code : quand ce code est la
+       facette superposee ou qu'il est fixe par la page, figer aussi son niveau
+       retirerait les lignes d'un autre niveau - l'Union a cote de la France. */
+    const nv=/^niveau(\d*)$/.exec(f);
+    if(nv&&!(cfg.fixe&&cfg.fixe[f]!==undefined)&&(champ==='code'+nv[1]||(cfg.fixe&&cfg.fixe['code'+nv[1]]!==undefined)))continue;
     if(cfg.fixe&&cfg.fixe[f]!==undefined)fixe[f]=cfg.fixe[f];
     else if(f==='vue')fixe[f]=s.vals[f].indexOf('brut')>=0?'brut':s.vals[f][0];
     else fixe[f]=s.vals[f].find(cc=>estTotal(cc,libCode(s,axe,cc,f)))||s.vals[f][0];
