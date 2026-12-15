@@ -12,8 +12,8 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215d"></script>
-<script src="assets/ui.js?v=20261215c"></script>
+<script src="assets/commun.js?v=20261215e"></script>
+<script src="assets/ui.js?v=20261215d"></script>
 <script src="assets/ratios.js?v=20261213c"></script>
 <script>
 pageRubrique({
@@ -23,7 +23,8 @@ pageRubrique({
   fichiers:{
     empreinte:'ECO/series/M10_EMPREINTE_CARBONE_UE.csv',
     env:'ECO/series/M10_ENVIRONNEMENT_ENERGIE_UE.csv',
-    transports:'ECO/series/M10_TRANSPORTS_UE.csv'
+    transports:'ECO/series/M10_TRANSPORTS_UE.csv',
+    mob:'ECO/series/M10_MOBILITE_QUOTIDIENNE_UE.csv'
   },
   panneaux:[
     {type:'cartes',prefs:[
@@ -51,7 +52,10 @@ pageRubrique({
     {type:'multi',fichier:'transports',champ:'code2',fixe:{code:'FR',grandeur:'part_modale_marchandises'},uniteY:'en % des tonnes-kilomètres',valeurs:['ROUTE','FER','FLEUVE'],libelles:{ROUTE:'Route',FER:'Rail',FLEUVE:'Voies navigables'},titre:'Comment voyagent les marchandises',quoi:'Part de chaque mode dans le transport terrestre de marchandises (oléoducs exclus).'},
     {type:'multi',fichier:'transports',champ:'code2',fixe:{code:'FR',grandeur:'immatriculations_voitures_neuves'},uniteY:'voitures neuves par an',valeurs:['ESSENCE','DIESEL','HYBRIDES_ESSENCE','ELECTRIQUES','HYBRIDES_RECHARGEABLES_ESSENCE','TOTAL'],libelles:{ESSENCE:'Essence',DIESEL:'Diesel',HYBRIDES_ESSENCE:'Hybrides essence',ELECTRIQUES:'Électriques',HYBRIDES_RECHARGEABLES_ESSENCE:'Hybrides rechargeables',TOTAL:'Total'},titre:'Les voitures neuves selon leur énergie',quoi:'Immatriculations de voitures particulières neuves. Électriques : 100 % électriques.'},
     {type:'multi',fichier:'transports',champ:'code',fixe:{code2:'VOITURES',grandeur:'voitures_pour_1000_habitants'},uniteY:'voitures pour 1 000 habitants',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'Le parc automobile rapporté à la population',quoi:'Voitures particulières en circulation pour 1 000 habitants.'},
-    {type:'texte',titre:'Ce qui manque encore',chapeau:'Ces indicateurs n’ont pas encore de source branchée.',definitions:[['Climat','L’empreinte carbone (émissions liées à la consommation, importations comprises) : le jeu européen ne répond pas en direct ; le SDES la publie sans interface.'],['Transports','Les déplacements domicile-travail et les temps de trajet (recensement, enquête mobilité), les volumes transportés par mode, l’accès aux équipements et services publics.']]},
+    {type:'classement',fichier:'mob',rang:'code2',prefMotif:'actifs_occupes_selon_duree_trajet',defaut:{code:'FR',grandeur:'actifs_occupes_selon_duree_trajet'},valeurs:['0_min','1_14_min','15_29_min','30_59_min','60_min_et_plus'],libelles:{'0_min':'Travaille chez soi','1_14_min':'Moins d’un quart d’heure','15_29_min':'Un quart d’heure à une demi-heure','30_59_min':'Une demi-heure à une heure','60_min_et_plus':'Une heure ou plus'},titre:'Le temps de trajet domicile-travail, 2019',quoi:'Actifs occupés de 15 à 74 ans selon la durée d’un trajet simple (enquête Emploi européenne, seule année publiée). Le trajet moyen dure 26 minutes en France, 25 dans l’Union.'},
+    {type:'multi',fichier:'mob',champ:'code2',fixe:{code:'FR',grandeur:'actifs_occupes_selon_lieu_travail'},uniteY:'en milliers de personnes',valeurs:['autre_region','etranger'],libelles:{autre_region:'Travaillent dans une autre région',etranger:'Travaillent à l’étranger'},titre:'Travailler hors de sa région ou à l’étranger, depuis 1999',quoi:'Actifs occupés de 15 à 64 ans dont le lieu de travail est hors de leur région de résidence. En 2025, 1,69 million travaillent dans une autre région et 543 000 à l’étranger.'},
+    {type:'classement',fichier:'mob',rang:'code2',prefMotif:'part_usage_transports_publics',defaut:{code:'FR',grandeur:'part_usage_transports_publics'},libelles:{trajet_trop_long:'Trajet trop long',raisons_financieres:'Trop cher',securite:'Sécurité',horaires:'Horaires inadaptés',acces_physique_difficile:'Accès physique difficile',pas_de_service:'Pas de service',autre:'Autre raison',tres_difficile:'Très difficile',difficile:'Difficile',facile:'Facile',tres_facile:'Très facile',tous_les_jours:'Tous les jours',chaque_semaine:'Chaque semaine',chaque_mois:'Chaque mois',moins_une_fois_par_mois:'Moins d’une fois par mois',jamais:'Jamais'},titre:'Prendre les transports publics, 2024',quoi:'Fréquence d’usage chez les 16 ans ou plus : en France, 11,7 % les prennent tous les jours, 65,1 % jamais. Les boutons donnent aussi l’Union, les raisons du non-usage et la difficulté d’accès mesurée en 2012.'},
+    {type:'texte',titre:'Ce qui manque encore',chapeau:'Ces indicateurs n’ont pas encore de source branchée.',definitions:[['Transports','La distance domicile-travail (recensement, enquête mobilité), un temps de trajet plus récent que 2019, les volumes transportés par mode, l’accès aux équipements autres que les transports publics.']]},
     {type:'multi',fichier:'empreinte',champ:'code2',fixe:{code:'FR',grandeur:'empreinte_gaz_effet_serre'},uniteY:'en milliers de tonnes équivalent CO2',valeurs:['TOTAL','CONSOMMATION_MENAGES','INVESTISSEMENT','CONSOMMATION_ADMINISTRATIONS'],libelles:{TOTAL:'Empreinte totale',CONSOMMATION_MENAGES:'Consommation des ménages',INVESTISSEMENT:'Investissement',CONSOMMATION_ADMINISTRATIONS:'Consommation des administrations'},titre:'L’empreinte carbone : ce qu’émet le monde pour la demande française, depuis 2010',quoi:'Émissions de gaz à effet de serre, en France et à l’étranger, pour produire ce que consomment et investissent les résidents (modèle d’Eurostat). En 2024, 459 millions de tonnes, contre 367 émises sur le territoire : un quart de plus, car la France importe davantage d’émissions qu’elle n’en exporte.'}
   ],
   reserves:[
