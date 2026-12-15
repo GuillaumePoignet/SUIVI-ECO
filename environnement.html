@@ -12,35 +12,49 @@
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
-<script src="assets/commun.js?v=20261215a"></script>
+<script src="assets/commun.js?v=20261215b"></script>
 <script src="assets/ui.js?v=20261214k"></script>
+<script src="assets/ratios.js?v=20261213c"></script>
 <script>
 pageRubrique({
- "id": "environnement",
- "titre": "Environnement, énergie, transports",
- "sous": "Les émissions et les ressources, l’énergie produite et consommée, les déplacements et le transport des marchandises.",
- "fichiers": {},
- "panneaux": [
-  {
-   "type": "texte",
-   "ouvert": true,
-   "titre": "Ce que cette rubrique portera",
-   "chapeau": "Le module M10 a été ouvert le 13 décembre 2026. Les indicateurs ci-dessous sont ceux qu’il doit porter ; la valeur ajoutée des branches énergie et transport reste dans Production et branches, les dépendances en énergie importée dans Monde.",
-   "definitions": [
-    [
-     "Environnement et énergie",
-     "Émissions de gaz à effet de serre, Empreinte carbone nationale, Empreinte carbone par habitant, Consommation énergétique, Production énergétique, Intensité énergétique de l'économie, Part des énergies renouvelables, Consommation intérieure de matières, Empreinte matières, Production de déchets, Taux de recyclage, Artificialisation des sols, Prélèvements d'eau, Emplois dans les activités environnementales."
-    ],
-    [
-     "Transports et mobilité",
-     "Déplacements domicile-travail, Temps de trajet, Modes de transport utilisés, Taux de motorisation des ménages, Immatriculations de véhicules, Transport de voyageurs, Transport de marchandises, Accessibilité des équipements et services publics."
-    ]
-   ]
-  }
- ],
- "reserves": [
-  "Rubrique ouverte au plan le 13 décembre 2026 : aucune série n’y est encore gravée. La liste ci-dessus vient de la liste de contrôle des indicateurs du dépôt (ECO/savoir/COUVERTURE_INDICATEURS.csv)."
- ]
+  id:'environnement',
+  titre:'Environnement, énergie, transports',
+  sous:'Ce que le pays émet et consomme de ressources, l’énergie qu’il produit, importe et consomme, et comment voyageurs et marchandises se déplacent. Comparaison avec l’Union européenne quand l’échelle le permet.',
+  fichiers:{
+    env:'ECO/series/M10_ENVIRONNEMENT_ENERGIE_UE.csv',
+    transports:'ECO/series/M10_TRANSPORTS_UE.csv'
+  },
+  panneaux:[
+    {type:'cartes',prefs:[
+      {fichier:'env',motif:'emissions_gaz_effet_serre',code:{code:'FR',code2:'TOTAL_HORS_UTCATF'},et:'Émissions de gaz à effet de serre'},
+      {fichier:'env',motif:'part_energies_renouvelables',code:{code:'FR',code2:'ENSEMBLE'},et:'Part des renouvelables'},
+      {fichier:'env',motif:'dependance_energetique',code:{code:'FR',code2:'TOTAL'},et:'Dépendance énergétique'},
+      {fichier:'transports',motif:'part_modale_voyageurs',code:{code:'FR',code2:'TRAIN'},et:'Part du train dans les voyages'}
+    ]},
+    {type:'multi',fichier:'env',champ:'code2',fixe:{code:'FR',grandeur:'emissions_gaz_effet_serre'},uniteY:'en millions de tonnes équivalent CO2',valeurs:['TOTAL_HORS_UTCATF','TOTAL_AVEC_UTCATF'],libelles:{TOTAL_HORS_UTCATF:'Émissions du territoire',TOTAL_AVEC_UTCATF:'Après absorption par les forêts et les sols'},titre:'Les émissions de gaz à effet de serre, depuis 1990',quoi:'Inventaire national transmis à l’ONU : les émissions produites sur le territoire. L’écart entre les deux courbes est le carbone absorbé par les forêts et les sols, qui a culminé vers 2004-2005 (environ 61 millions de tonnes) et tourne autour de 40 depuis 2021. Les émissions liées aux importations (empreinte carbone) ne sont pas comptées ici.'},
+    {type:'multi',fichier:'env',champ:'code2',fixe:{code:'FR',grandeur:'emissions_gaz_effet_serre'},uniteY:'en millions de tonnes équivalent CO2',valeurs:['TRANSPORTS','AGRICULTURE','INDUSTRIE_COMBUSTION','PROCEDES_INDUSTRIELS','LOGEMENTS','PRODUCTION_ENERGIE'],libelles:{TRANSPORTS:'Transports',AGRICULTURE:'Agriculture',INDUSTRIE_COMBUSTION:'Industrie et construction (combustion)',PROCEDES_INDUSTRIELS:'Procédés industriels (ciment, chimie...)',LOGEMENTS:'Chauffage des logements',PRODUCTION_ENERGIE:'Production d’électricité, raffinage'},titre:'Les émissions par secteur, depuis 1990',quoi:'Les six premiers secteurs émetteurs. Le tertiaire et les déchets, plus petits, ne sont pas tracés ; tous sont dans le fichier.'},
+    {type:'multi',fichier:'env',champ:'grandeur',fixe:{code:'FR',code2:'TOTAL'},uniteY:'en milliers de tonnes équivalent pétrole',valeurs:['production_primaire','importations','exportations','consommation_interieure_brute'],libelles:{production_primaire:'Production nationale',importations:'Importations',exportations:'Exportations',consommation_interieure_brute:'Consommation intérieure brute'},titre:'Le bilan énergétique : produire, importer, consommer',quoi:'Toutes énergies, en équivalent pétrole. La production nationale est surtout l’électricité nucléaire, comptée au contenu de chaleur du réacteur.'},
+    {type:'multi',fichier:'env',champ:'grandeur',fixe:{code:'FR',code2:'TOTAL'},uniteY:'en milliers de tonnes équivalent pétrole',valeurs:['consommation_finale_transports','consommation_finale_menages','consommation_finale_industrie','consommation_finale_tertiaire'],libelles:{consommation_finale_transports:'Transports',consommation_finale_menages:'Logements des ménages',consommation_finale_industrie:'Industrie',consommation_finale_tertiaire:'Commerces et services publics'},titre:'Qui consomme l’énergie',quoi:'Consommation finale d’énergie, hors usages comme matière première (plastiques, engrais).'},
+    {type:'multi',fichier:'env',champ:'code2',fixe:{code:'FR',grandeur:'part_energies_renouvelables'},uniteY:'en % de la consommation finale brute',valeurs:['ENSEMBLE','ELECTRICITE','CHALEUR_FROID','TRANSPORTS'],libelles:{ENSEMBLE:'Ensemble',ELECTRICITE:'Électricité',CHALEUR_FROID:'Chaleur et froid',TRANSPORTS:'Transports'},titre:'La part des énergies renouvelables, depuis 2004',quoi:'Au sens de la directive européenne. Le nucléaire, peu émetteur, n’est pas renouvelable dans cette mesure.'},
+    {type:'multi',fichier:'env',champ:'code',fixe:{code2:'TOTAL',grandeur:'dependance_energetique'},uniteY:'en % de l’énergie disponible',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'La dépendance énergétique, France et Union',quoi:'Importations nettes rapportées à l’énergie disponible. Attention : la convention européenne compte le nucléaire comme production nationale alors que l’uranium est importé ; voir Monde et dépendances.'},
+    {type:'multi',fichier:'env',champ:'code',fixe:{code2:'TOTAL',grandeur:'intensite_energetique'},uniteY:'kg équivalent pétrole pour 1 000 € de PIB',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'L’intensité énergétique de l’économie',quoi:'Énergie consommée pour produire 1 000 euros de PIB (en euros de 2015). Elle baisse quand l’économie produit autant avec moins d’énergie, ou quand l’industrie part à l’étranger.'},
+    {type:'multi',fichier:'env',champ:'grandeur',fixe:{code:'FR',code2:'TOTAL'},uniteY:'tonnes par habitant',valeurs:['consommation_interieure_matieres_par_habitant','empreinte_matieres_par_habitant'],libelles:{consommation_interieure_matieres_par_habitant:'Consommation intérieure de matières',empreinte_matieres_par_habitant:'Empreinte matières'},titre:'Les matières consommées par habitant',quoi:'La consommation intérieure compte ce qui est extrait en France et le poids des marchandises importées ; l’empreinte compte toutes les matières extraites dans le monde pour ce que consomme le pays. L’écart mesure les matières laissées ailleurs.'},
+    {type:'multi',fichier:'env',champ:'code',fixe:{code2:'DECHETS_MUNICIPAUX',grandeur:'taux_recyclage'},uniteY:'en % des déchets municipaux',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'Le recyclage des déchets municipaux, France et Union',quoi:'Part des déchets des ménages et assimilés recyclés ou compostés.'},
+    {type:'cartes',prefs:[
+      {fichier:'env',motif:'dechets_produits_par_habitant',code:{code:'FR',code2:'TOTAL'},et:'Déchets produits par habitant (toutes activités)'},
+      {fichier:'env',motif:'part_sols_artificialises',code:{code:'FR',code2:'TOTAL'},et:'Sols artificialisés'},
+      {fichier:'env',motif:'prelevements_eau_douce',code:{code:'FR',code2:'TOTAL'},et:'Prélèvements d’eau douce'},
+      {fichier:'env',motif:'emplois_activites_environnementales',code:{code:'FR',code2:'TOTAL'},et:'Emplois des activités environnementales'}
+    ]},
+    {type:'multi',fichier:'transports',champ:'code2',fixe:{code:'FR',grandeur:'part_modale_voyageurs'},uniteY:'en % des voyageurs-kilomètres',valeurs:['VOITURE','TRAIN','AUTOCAR_BUS'],libelles:{VOITURE:'Voiture',TRAIN:'Train',AUTOCAR_BUS:'Autocar et bus'},titre:'Comment voyagent les personnes',quoi:'Part de chaque mode dans les distances parcourues sur terre. L’avion, le vélo et la marche ne sont pas comptés.'},
+    {type:'multi',fichier:'transports',champ:'code2',fixe:{code:'FR',grandeur:'part_modale_marchandises'},uniteY:'en % des tonnes-kilomètres',valeurs:['ROUTE','FER','FLEUVE'],libelles:{ROUTE:'Route',FER:'Rail',FLEUVE:'Voies navigables'},titre:'Comment voyagent les marchandises',quoi:'Part de chaque mode dans le transport terrestre de marchandises (oléoducs exclus).'},
+    {type:'multi',fichier:'transports',champ:'code2',fixe:{code:'FR',grandeur:'immatriculations_voitures_neuves'},uniteY:'voitures neuves par an',valeurs:['ESSENCE','DIESEL','HYBRIDES_ESSENCE','ELECTRIQUES','HYBRIDES_RECHARGEABLES_ESSENCE','TOTAL'],libelles:{ESSENCE:'Essence',DIESEL:'Diesel',HYBRIDES_ESSENCE:'Hybrides essence',ELECTRIQUES:'Électriques',HYBRIDES_RECHARGEABLES_ESSENCE:'Hybrides rechargeables',TOTAL:'Total'},titre:'Les voitures neuves selon leur énergie',quoi:'Immatriculations de voitures particulières neuves. Électriques : 100 % électriques.'},
+    {type:'multi',fichier:'transports',champ:'code',fixe:{code2:'VOITURES',grandeur:'voitures_pour_1000_habitants'},uniteY:'voitures pour 1 000 habitants',valeurs:['FR','UE27'],libelles:{FR:'France',UE27:'Union européenne'},titre:'Le parc automobile rapporté à la population',quoi:'Voitures particulières en circulation pour 1 000 habitants.'},
+    {type:'texte',titre:'Ce qui manque encore',chapeau:'Ces indicateurs n’ont pas encore de source branchée.',definitions:[['Climat','L’empreinte carbone (émissions liées à la consommation, importations comprises) : le jeu européen ne répond pas en direct ; le SDES la publie sans interface.'],['Transports','Les déplacements domicile-travail et les temps de trajet (recensement, enquête mobilité), les volumes transportés par mode, l’accès aux équipements et services publics.']]}
+  ],
+  reserves:[
+    'Source : Eurostat, qui reprend les données transmises par la France (CITEPA pour les émissions, SDES pour l’énergie, les déchets, l’eau et les transports). Dernière année souvent provisoire. La valeur ajoutée des branches énergie et transport se lit dans Production et branches ; les dépendances en énergie importée dans Monde et dépendances.'
+  ]
 });
 </script>
 </body>
