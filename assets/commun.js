@@ -22,7 +22,7 @@ const NAV=[
   ['finances','Finances publiques','finances-publiques.html'],
   ['capital','Financement et dette','capital.html'],
   ['monde','Monde','monde.html',[['monde','Conjoncture','monde.html'],['dependances','Dépendances','dependances.html']]],
-  ['services','Logement, social, éducation (à venir)','services.html'],
+  ['services','Logement, social, éducation','services.html'],
   ['environnement','Environnement et énergie (à venir)','environnement.html'],
   ['notes','Notes et études','notes.html'],
   ['outils','Agent et simulation','agent.html',[['agent','Agent Eco','agent.html'],['simulation','Simulation','simulation.html']]]
