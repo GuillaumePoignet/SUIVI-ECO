@@ -14,6 +14,8 @@ function grilleYc(svg,y0,y1,Y,gL,W,gR,div){
   div=div||1;
   const et=y1-y0;let pas=et/6;
   for(const p of [0.01,0.02,0.05,0.1,0.2,0.25,0.5,1,2,2.5,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,500000]){if(et/p<=7){pas=p;break;}}
+  /* Au-dela de la liste (millions de dollars, par exemple) : un pas rond de la meme forme, 1, 2, 2,5 ou 5 fois une puissance de dix. */
+  if(et/pas>7||pas===et/6){const m=Math.pow(10,Math.floor(Math.log10(et/7)));for(const k of [1,2,2.5,5,10]){if(et/(k*m)<=7){pas=k*m;break;}}}
   for(let v=Math.ceil(y0/pas)*pas;v<=y1+1e-9;v+=pas){
     const zero=Math.abs(v)<1e-9;
     svg.appendChild(el('line',{x1:gL,x2:W-gR,y1:Y(v),y2:Y(v),stroke:zero?'#CBD2DE':'var(--ligne2)','stroke-width':1}));
