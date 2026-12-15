@@ -92,7 +92,7 @@ function pTable(zone,cfg,D){
       h+='<tr>';
       cols.forEach(function(c,j){
         const v=x[idx[j]];
-        const aff=num[j]&&nombreOuTexte(v)!=null?nfAuto(nombreOuTexte(v)):(v==null||v===''?'—':v);
+        const aff=num[j]&&nombreOuTexte(v)!=null?nfAuto(nombreOuTexte(v)):(v==null||v===''?'—':(c==='unite'&&typeof pretty==='function'?pretty(v).toLowerCase():v));
         /* Un code d'alerte - offre_mondiale_concentree - est fait pour la
            machine : on l'ecrit en mots, et une liste de codes aussi. */
         const affT=(!num[j]&&typeof aff==='string'&&/[_|]/.test(aff)&&/^[a-z0-9]+(_[a-z0-9]+)*([;|] ?[a-z0-9]+(_[a-z0-9]+)*)*$/i.test(aff))

@@ -81,6 +81,10 @@ function construire(T){
  const coefImp=P.map((j,b)=>x[b]?P.reduce((s,i)=>s+v('emplois_importations',i,j),0)/x[b]:0);
  const coefTax=P.map((j,b)=>x[b]?v('emplois_total','D21X31',j)/x[b]:0);
  const invTot=P.map(i=>v('emplois_total',i,'P51G')),invDom=P.map(i=>v('emplois_production_interieure',i,'P51G'));
+ /* Effet induit (audit du 14/12/2026) : salaires par euro produit, et panier de
+    consommation des menages du tableau 2022 (part produite en France comprise). */
+ const coefW=P.map((j,b)=>x[b]?v('emplois_total','D1',j)/x[b]:0);
+ const conTot=P.map(i=>v('emplois_total',i,'P3_S14')),conDom=P.map(i=>v('emplois_production_interieure',i,'P3_S14'));
  /* controle de Leontief : L x demande finale interieure = production */
  const fd=P.map(i=>v('emplois_production_interieure',i,'TFU'));
  let ecart=0;for(let a=0;a<n;a++){let s=0;for(let b=0;b<n;b++)s+=L[a][b]*fd[b];ecart=Math.max(ecart,Math.abs(s-x[a]));}
@@ -102,7 +106,12 @@ function construire(T){
  /* valeur ajoutee par euro de capital net, branche par branche : ce que rapportent des installations
     nouvelles si elles produisent comme le capital existant de leur branche */
  const rendement={};for(const [e,i] of A38)if(cap[e]&&vaB[i])rendement[e]=vaB[i]/cap[e];
- return {P,n,x,L,coefVA,coefImp,coefTax,coefEmp,coefCap,invTot,invDom,libP,fb,libB,ecart,g38,rendement,finances:finances(T),epargne:epargne(T)};
+ /* Part d'un euro de revenu primaire des menages qui finit en consommation, derniere annee du compte */
+ let anC='',cons=0,prim=0;
+ for(const r of lireLong(T.menages))if(r.vue==='courant'&&r.grandeur==='revenu_primaire_brut'&&r.annee>anC){anC=r.annee;}
+ for(const r of lireLong(T.menages))if(r.annee===anC&&r.vue==='courant'){if(r.grandeur==='depense_consommation_finale')cons=+r.valeur;if(r.grandeur==='revenu_primaire_brut')prim=+r.valeur;}
+ const propension={c:prim?cons/prim:0,annee:anC};
+ return {P,n,x,L,coefVA,coefImp,coefTax,coefEmp,coefCap,invTot,invDom,libP,fb,libB,ecart,g38,rendement,coefW,conTot,conDom,propension,finances:finances(T),epargne:epargne(T)};
 }
 
 /* Point de depart des finances publiques : derniere annee commune aux fichiers */
@@ -138,20 +147,22 @@ function epargne(T){
 /* Etape 2 : deficit et dette, annee par annee, a partir de la derniere annee connue */
 function calculer2(M,R,lignes,o){
  const Fi=M.finances,N=o.duree,H=N+5,I=R.demande;
- const pE=(o.marches+o.epargne)/100,pM=pE?o.marches/(o.marches+o.epargne):1;
+ const mo=o.monetaire||0,pE=(o.marches+o.epargne+mo)/100,pM=pE?o.marches/(o.marches+o.epargne+mo):1,pMo=pE?mo/(o.marches+o.epargne+mo):0;
  const vaOp=lignes.reduce((s,[b,v])=>s+v*(M.rendement[b]||0),0); /* VA d'exploitation par an et par annee d'investissement */
- let dD=0;const ans=[];
+ let dD=0,dMo=0;const ans=[];
  for(let t=1;t<=H;t++){
   const chantier=t<=N?R.va:0;
   const expl=o.continue?vaOp*Math.min(t-1,N):0; /* les installations des annees deja finies produisent */
   const va=chantier+expl;
-  const depense=t<=N?I*pE:0,recettes=Fi.tauxPrel*va,interets=o.taux/100*dD;
-  const deficit=depense-recettes+interets;dD+=deficit;
+  /* La part payee par la Banque de France ne porte pas d'interet net : ceux-ci lui
+     seraient verses et reviendraient a l'Etat par ses benefices (hypothese affichee). */
+  const depense=t<=N?I*pE:0,recettes=Fi.tauxPrel*va,interets=o.taux/100*(dD-dMo);
+  const deficit=depense-recettes+interets;dD+=deficit;dMo+=(t<=N?I*pE*pMo:0);
   const pib=Fi.pib+va;
-  ans.push({t,depense,recettes,interets,deficit,dD,pib,ratio:(Fi.dette+dD)/pib,va});
+  ans.push({t,depense,recettes,interets,deficit,dD,dMo,pib,ratio:(Fi.dette+dD)/pib,va});
  }
- const etr=(Fi.etranger+dD*pM*Fi.etranger/Fi.dette)/(Fi.dette+dD);
- return {ans,N,etr,vaOp};
+ const etr=(Fi.etranger+(dD-dMo)*pM/(1-pMo||1)*Fi.etranger/Fi.dette)/(Fi.dette+dD);
+ return {ans,N,etr,vaOp,pMo};
 }
 
 /* Ce que la branche b achete pour 1 euro investi, produit par produit */
@@ -178,7 +189,26 @@ function calculer(M,lignes){
   production:dx.reduce((a,b)=>a+b,0),va:som(M.coefVA),impInter:som(M.coefImp),taxes:som(M.coefTax),
   emplois:som(M.coefEmp),capital:som(M.coefCap),dx,d,paniers};
  R.bouclage=R.demande-(R.va+R.impDirect+R.impInter+R.taxes);
+ R.induit=induit(M,dx);
  return R;
+}
+/* Effet induit : les salaires verses se depensent, cette depense fait produire,
+   qui verse des salaires, et ainsi de suite, jusqu'a extinction. Option, jamais
+   comptee sans que l'utilisateur coche la case. */
+function induit(M,dx0){
+ const c=M.propension.c,tot=M.conTot.reduce((a,b)=>a+b,0);if(!c||!tot)return null;
+ let dx=dx0,acc={va:0,production:0,emplois:0,imports:0,taxes:0,salaires:0,demande:0,tours:0};
+ for(let k=0;k<60;k++){
+  const W=dx.reduce((s,v,i)=>s+v*M.coefW[i],0);
+  const C=c*W;if(C<1e-6)break;
+  const d=M.conTot.map(v=>C*v/tot),dd=d.map((v,i)=>M.conTot[i]?v*M.conDom[i]/M.conTot[i]:0);
+  const nx=M.L.map(r=>r.reduce((s,l,j)=>s+l*dd[j],0));
+  const som=cc=>nx.reduce((s,v,i)=>s+v*cc[i],0);
+  acc.demande+=C;acc.production+=nx.reduce((a,b)=>a+b,0);acc.va+=som(M.coefVA);acc.emplois+=som(M.coefEmp);
+  acc.imports+=d.reduce((a,b)=>a+b,0)-dd.reduce((a,b)=>a+b,0)+som(M.coefImp);acc.taxes+=som(M.coefTax);acc.salaires+=W;acc.tours=k+1;
+  dx=nx;
+ }
+ return acc;
 }
 
 /* ---------- affichage ---------- */
@@ -206,6 +236,8 @@ function installer(M){
  ligne('D',10);
  const barre=el('div',null,'agLigne');const aj=el('button','Ajouter une branche','lienbtn');aj.type='button';aj.onclick=()=>ligne('F',1);
  const go=el('button','Calculer','btnPlein');go.type='button';barre.append(go,aj);corps.append(barre);
+ const lInd=el('label',null,'case');const cInd=el('input');cInd.type='checkbox';lInd.append(cInd,document.createTextNode(' Compter aussi l’effet des salaires dépensés (effet induit) dans les étapes suivantes'));corps.append(lInd);
+ cInd.addEventListener('change',()=>go.onclick());
  const out=el('div');corps.append(out);
  /* etape 2 */
  const sec2=el('section',null,'panneau simPanneau');
@@ -218,17 +250,18 @@ function installer(M){
  const iMar=champ('Payé par l’emprunt sur les marchés',100,0,100,5,'%');
  const iEpa=champ('Payé par l’épargne des Français (emprunt placé en France)',0,0,100,5,'%');
  const iImp=champ('Payé par un impôt nouveau',0,0,100,5,'%');
+ const iMon=champ('Payé par la Banque de France (crédit nouveau, interdit par le traité)',0,0,100,5,'%');
  const iTx=champ('Taux d’intérêt de la dette nouvelle',(Math.round(M.finances.tauxMarche*10000)/100),0,15,0.05,'% (taux à 10 ans, '+M.finances.periodeTaux+')');
  const lc=el('label',null,'case');const cC=el('input');cC.type='checkbox';lc.append(cC,document.createTextNode(' Après chaque année de chantier, les installations produisent et rapportent des impôts'));reg.append(lc);
  const out2=el('div');c2.append(out2);
  let L=[],R=null;
  function etape2(){
   out2.replaceChildren();if(!R)return;
-  const m=+iMar.value||0,e=+iEpa.value||0,im=+iImp.value||0;
-  if(Math.abs(m+e+im-100)>0.01){out2.append(el('p','Les trois parts de financement doivent faire 100 % (ici '+nf0.format(m+e+im)+' %).','agPetit'));return;}
-  afficher2(M,calculer2(M,R,L,{duree:Math.max(1,Math.min(15,Math.round(+iDur.value||1))),marches:m,epargne:e,taux:+iTx.value||0,continue:cC.checked}),out2,cC.checked);
+  const m=+iMar.value||0,e=+iEpa.value||0,im=+iImp.value||0,mo=+iMon.value||0;
+  if(Math.abs(m+e+im+mo-100)>0.01){out2.append(el('p','Les quatre parts de financement doivent faire 100 % (ici '+nf0.format(m+e+im+mo)+' %).','agPetit'));return;}
+  afficher2(M,calculer2(M,R,L,{duree:Math.max(1,Math.min(15,Math.round(+iDur.value||1))),marches:m,epargne:e,monetaire:mo,taux:+iTx.value||0,continue:cC.checked}),out2,cC.checked);
  }
- [iDur,iMar,iEpa,iImp,iTx,cC].forEach(i=>i.addEventListener('change',etape2));
+ [iDur,iMar,iEpa,iImp,iMon,iTx,cC].forEach(i=>i.addEventListener('change',etape2));
  /* etape 3 */
  const E=M.epargne;
  const sec3=el('section',null,'panneau simPanneau');
@@ -252,7 +285,7 @@ function installer(M){
   out3.append(st);
   const repere=el('p','Repère : 1 % des livrets représente '+md((E.encours.placements_a_vue_livrets||0)/100)+', 1 % de l’assurance-vie '+md((E.encours.assurance_vie||0)/100)+', 1 % de l’épargne financière d’une année '+md(E.capacite/100)+'.','agPetit');out3.append(repere);
   const b=el('button','Reporter cette part dans l’étape 2','lienbtn');b.type='button';
-  b.onclick=()=>{const e=Math.min(100,Math.round(couv*100)),im=Math.min(+iImp.value||0,100-e);iEpa.value=e;iImp.value=im;iMar.value=100-e-im;etape2();sec2.scrollIntoView({behavior:'smooth'});};
+  b.onclick=()=>{const e=Math.min(100,Math.round(couv*100)),im=Math.min(+iImp.value||0,100-e),mo=Math.min(+iMon.value||0,100-e-im);iEpa.value=e;iImp.value=im;iMon.value=mo;iMar.value=100-e-im-mo;etape2();sec2.scrollIntoView({behavior:'smooth'});};
   out3.append(b);
   const det=el('details',null,'simHyp');det.append(el('summary','Hypothèses et sources de l’étape 3'));
   ['Encours : actifs financiers des ménages au '+E.periode+', valeur de marché (M7_PLACEMENTS_MENAGES_TRIM, Banque de France). Le détail par livret réglementé et la part centralisée à la Caisse des dépôts manquent encore au dépôt (clé Banque de France).',
@@ -266,7 +299,9 @@ function installer(M){
  go.onclick=()=>{
   L=[...liste.querySelectorAll('.simLigne')].map(l=>[l.querySelector('select').value,(+l.querySelector('input').value||0)*1000]).filter(z=>z[1]>0);
   out.replaceChildren();R=null;if(!L.length){out.append(el('p','Indique au moins un montant.','agPetit'));etape2();etape3();return;}
-  R=calculer(M,L);afficher(M,R,out);etape2();etape3();
+  R=calculer(M,L);
+  if(cInd.checked&&R.induit){const I=R.induit;R.sansInduit={va:R.va,production:R.production,emplois:R.emplois};R.va+=I.va;R.production+=I.production;R.emplois+=I.emplois;R.impInter+=I.imports;R.taxes+=I.taxes;R.avecInduit=true;}
+  afficher(M,R,out);etape2();etape3();
   M.etat={R,L,N:()=>Math.max(1,Math.min(15,Math.round(+iDur.value||1)))};(M.ecoutes||[]).forEach(f=>f());
  };
  ancre.parentNode.insertBefore(sec,ancre);
@@ -284,6 +319,11 @@ function afficher(M,R,out){
   carte('Importations',md(R.impDirect+R.impInter),'Dont '+md(R.impDirect)+' achetées directement à l’étranger, '+md(R.impInter)+' dans les achats en chaîne'),
   carte('Capital à installer',md(R.capital),'Si la production entraînée devait durer : capital net, au rapport capital / production de 2022'));
  out.append(st);
+ if(R.induit){
+  const I=R.induit;
+  out.append(el('p',(R.avecInduit?'Effet induit COMPRIS dans les chiffres ci-dessus et dans les étapes suivantes : ':'Effet induit, NON compris ci-dessus (coche la case pour l’inclure) : ')+
+   'les salaires versés ('+md(I.salaires)+' sur l’ensemble des tours) se dépensent ; cette consommation ajoute '+md(I.va)+' de valeur ajoutée, '+md(I.production)+' de production et '+nf0.format(I.emplois)+' emplois, dont '+md(I.imports)+' partent en importations. Hypothèse : chaque euro de salaire brut finit en consommation à hauteur de '+nf0.format(M.propension.c*100)+' centimes, rapport de la consommation des ménages à leur revenu primaire en '+M.propension.annee+' (M4_COMPTE_MENAGES), dépensés comme le panier des ménages de 2022.','agPetit'));
+ }
  /* ce qui est achete */
  const h1=el('h3','Ce que l’investissement achète','simH');out.append(h1);
  for(const [b,meur,pa] of R.paniers){
@@ -301,7 +341,7 @@ function afficher(M,R,out){
   'Calcul de Leontief sur le tableau entrées-sorties symétrique 2022 d’Eurostat (M2_TES_SYMETRIQUE_2022) : les proportions d’achats entre produits sont figées à 2022, sans effet sur les prix ni plafond de capacité. Contrôle à l’ouverture : le calcul retrouve la production de 2022 à '+nf1.format(M.ecart)+' million d’euros près.',
   'Ce qu’une branche achète quand elle investit : sa répartition par actif en 2022 (M7_FBCF_ACTIFS_BRANCHES, Eurostat), puis, dans chaque actif, les produits dans les proportions de l’investissement national de 2022 (tableau entrées-sorties). La part produite en France de chaque produit est celle de 2022.',
   'Emplois : emploi total en équivalents temps plein de 2022 par million d’euros produit, branche par branche (INSEE, M2_EMPLOI et M2_COMPTES_BRANCHES_A38). Capital : stock net de 2022 par euro produit (Eurostat, M7_CAPITAL_FIXE_BRANCHES).',
-  'Pas d’effet de comportement : ni la consommation des salaires versés, ni les prix, ni l’éviction d’autres investissements. Les montants sont en euros de 2022.',
+  'Effet induit : en option (case à cocher). Sans la case, l’outil ne compte que les achats en chaîne entre branches et sous-estime donc l’activité. Avec, il ajoute la consommation des salaires versés, tour après tour. Jamais compté : les prix, l’éviction d’autres investissements, les plafonds de capacité. Les montants sont en euros de 2022.',
   'Bouclage : valeur ajoutée + importations + impôts nets sur les produits = montant investi, écart '+nf1.format(Math.abs(R.bouclage))+' million d’euros.'
  ].forEach(t=>det.append(el('p',t,'agPetit')));
  out.append(det);
@@ -326,7 +366,8 @@ function afficher2(M,S,out,continue_){
   'Impôts rapportés : valeur ajoutée créée × '+pt(Fi.tauxPrel)+' %, rapport des impôts et cotisations reçus par les administrations au PIB en '+Fi.annee+' (M6_COMPTE_APU, INSEE ; calculé). Un impôt nouveau est supposé sans effet sur l’activité.',
   'Intérêts : dette nouvelle de l’année précédente × le taux choisi. Par défaut, le taux de l’État à 10 ans de '+Fi.periodeTaux+' (M8_TAUX_SOUVERAINS_MENSUEL) ; le taux moyen payé sur toute la dette en '+Fi.annee+' est de '+pt(Fi.tauxMoyen)+' % (intérêts versés / dette ; calculé).',
   continue_?'Installations en service : chaque année de chantier finie produit ensuite, chaque année, la valeur ajoutée que rapporte un euro de capital net dans sa branche en 2022 (valeur ajoutée INSEE / capital net Eurostat), soit '+md(S.vaOp)+' par année d’investissement, sans usure ni montée en charge.':'Après le chantier, l’activité s’arrête : seuls les intérêts continuent. Coche la case pour compter la production des installations.',
-  'Détenteurs : la dette placée sur les marchés est détenue à l’étranger dans la même proportion qu’aujourd’hui ; celle placée auprès de l’épargne des Français est détenue en France.'
+  'Détenteurs : la dette placée sur les marchés est détenue à l’étranger dans la même proportion qu’aujourd’hui ; celle placée auprès de l’épargne des Français, et celle prise par la Banque de France, est détenue en France.',
+  S.pMo?'Banque de France : '+md(fin.dMo)+' de dette à la fin du chantier. C’est un crédit nouveau, qui crée la monnaie au lieu de mobiliser une épargne existante : l’investissement précède alors l’épargne. Les intérêts qu’elle recevrait reviendraient pour l’essentiel à l’État par ses bénéfices : l’outil les compte à zéro (hypothèse). L’article 123 du traité sur le fonctionnement de l’Union européenne l’interdit aujourd’hui ; l’outil ne chiffre ni l’inflation ni le change qui pourraient en résulter (voir l’étude sur les paiements en cas de rupture).':'Banque de France : part nulle. Ce mode de paiement (crédit nouveau, qui crée la monnaie) est interdit aujourd’hui par l’article 123 du traité ; il est proposé pour comparer.'
  ].forEach(t=>det.append(el('p',t,'agPetit')));
  out.append(det);
 }

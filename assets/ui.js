@@ -483,6 +483,22 @@ function majHeures(){
   $('heures').innerHTML=t;
 }
 
+/* ---------- sommaire ----------
+   Une page de quinze panneaux ne se lit pas sans plan : la liste des titres,
+   en tete, mene a chacun d'un clic (audit du 14/12/2026). */
+function sommaire(zone){
+  const pans=[...zone.children].filter(e=>e.classList&&e.classList.contains('panneau'));
+  const items=pans.map(function(p,i){
+    const t=p.querySelector('h2,summary .lib');
+    if(!t||!t.textContent.trim())return null;
+    p.id=p.id||('panneau-'+(i+1));
+    return '<li><a href="#'+p.id+'">'+ech(t.textContent.trim())+'</a></li>';
+  }).filter(Boolean);
+  if(items.length<6)return;
+  const nav=document.createElement('details');nav.className='sommaire';
+  nav.innerHTML='<summary>Sommaire de la page : '+items.length+' panneaux</summary><ol>'+items.join('')+'</ol>';
+  zone.insertBefore(nav,zone.firstChild);
+}
 /* ---------- demarrage ---------- */
 function pageRubrique(config){
   gabarit(config);
@@ -526,7 +542,9 @@ function pageRubrique(config){
       else if(p.type==='texte')pTexte(zone,p,D);
       else if(p.type==='colonne')pColonne(zone,p,D);
       else if(p.type==='multi')pMulti(zone,p,D);
+      else if(p.type==='partage'&&typeof pPartage==='function')pPartage(zone,p,D);
     }
+    sommaire(zone);
     rendreSources(config,D);
     rendreReserves(config);
     majHeures();
@@ -670,9 +688,25 @@ function pMulti(zone,cfg,D){
     const ch={};for(const k in fixe)ch[k]=fixe[k];ch[champ]=v;
     const rows=filtrer(s,ch);
     unite=unite||uniteDe(rows);
-    const pts=serieTemps(rows).pts;
+    let pts=serieTemps(rows).pts;
+    /* Glissement sur un an : un indice de prix se lit par sa hausse, pas par
+       son niveau. Le point d'il y a un an doit exister, sinon pas de point. */
+    if(cfg.glissement){
+      const m={};pts.forEach(p=>{m[p.t]=p.v;});
+      pts=pts.map(function(p){const tp=String(p.t).replace(/^(\d{4})/,y=>String(+y-1));const vp=m[tp];
+        return (vp!=null&&vp!==0)?{t:p.t,x:p.x,v:(p.v/vp-1)*100}:null;}).filter(Boolean);
+    }
+    /* Cumul sur douze mois : une donnee mensuelle brute se lit en cumul, les
+       saisons s'annulent. Seulement si les douze mois sont tous la. */
+    if(cfg.cumul12){
+      pts=pts.map(function(p,k){
+        if(k<11)return null;const w=pts.slice(k-11,k+1);
+        if(Math.abs((w[11].x-w[0].x)-11/12)>0.02)return null;
+        return {t:p.t,x:p.x,v:w.reduce((a,b)=>a+b.v,0)};}).filter(Boolean);
+    }
     if(pts.length)toutes.push({cle:v,lib:(cfg.libelles&&cfg.libelles[v])||libFacette(s,axe,champ,v),pts:pts,couleur:COULEURS[i%COULEURS.length]});
   });
+  if(cfg.glissement)unite='pct';
   if(!toutes.length){sh.corps.innerHTML='<p class="note">Aucune valeur sur cette sélection.</p>';return;}
   /* Les boutons sont cumulatifs : on retire ou remet une courbe sans perdre les
      autres, et on ne peut pas toutes les eteindre. */
