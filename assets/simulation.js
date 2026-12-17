@@ -23,7 +23,7 @@ const F={
  detenteurs:'ECO/series/M7_DETTE_DETENTEURS_1995-2025.csv',
  taux:'ECO/series/M8_TAUX_SOUVERAINS_MENSUEL.csv',
  placements:'ECO/series/M7_PLACEMENTS_MENAGES_TRIM_1996-2026.csv',
- menages:'ECO/series/M4_COMPTE_MENAGES_1949-2024.csv'
+ menages:'ECO/series/M4_COMPTE_MENAGES.csv'
 };
 /* Groupes d'actifs et produits qui les composent (lecture de la colonne
    investissement du tableau entrees-sorties ; marges de commerce et de

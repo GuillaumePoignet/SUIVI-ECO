@@ -340,7 +340,7 @@
     {
       "domain": "Ménages",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Revenu disponible brut",
       "filters": {
@@ -352,7 +352,7 @@
     {
       "domain": "Ménages",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Consommation finale",
       "filters": {
@@ -364,7 +364,7 @@
     {
       "domain": "Ménages",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Épargne brute",
       "filters": {
@@ -376,7 +376,7 @@
     {
       "domain": "Ménages",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Rémunérations reçues",
       "filters": {
@@ -388,7 +388,7 @@
     {
       "domain": "Ménages",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Revenus de la propriété reçus",
       "filters": {
@@ -761,7 +761,7 @@
     {
       "domain": "Protection sociale",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Prestations sociales reçues par les ménages",
       "filters": {
@@ -773,7 +773,7 @@
     {
       "domain": "Protection sociale",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Cotisations sociales versées par les ménages",
       "filters": {
@@ -785,7 +785,7 @@
     {
       "domain": "Ménages",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Revenu primaire brut des ménages",
       "filters": {
@@ -797,7 +797,7 @@
     {
       "domain": "Ménages",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Revenu disponible ajusté des ménages",
       "filters": {
@@ -809,7 +809,7 @@
     {
       "domain": "Fiscalité",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Impôts courants versés par les ménages",
       "filters": {
@@ -821,7 +821,7 @@
     {
       "domain": "Ménages",
       "page": "menages.html",
-      "path": "ECO/series/M4_COMPTE_MENAGES_1949-2024.csv",
+      "path": "ECO/series/M4_COMPTE_MENAGES.csv",
       "freq": "annuel",
       "label": "Capacité ou besoin de financement des ménages",
       "filters": {
