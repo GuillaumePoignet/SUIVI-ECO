@@ -47,7 +47,7 @@ function pPartage(zone,cfg,D){
       const k0=kDe(String(+a-1),code)??kDe(a,code);
       if(ebe!=null&&k0)lignes.push([a,code,'A17','taux_profit_brut','calcul',(ebe/k0*100).toFixed(2),'pct'].join(';'));
       const k=kDe(a,code),em=mE[a+'|'+code+'|emploi_total_etp'];
-      if(k&&em)lignes.push([a,code,'A17','capital_par_emploi','calcul',(k/em).toFixed(1),'milliers_euros'].join(';'));
+      if(k&&em)lignes.push([a,code,'A17','capital_par_emploi','calcul',(k/em).toFixed(1),'milliers_EUR'].join(';'));
     }
   }
   const txt=lignes.join('\n');

@@ -168,7 +168,7 @@ async function loadBranches(){
         if(!sectors.has(row.code))sectors.set(row.code,{});
         const fields=sectors.get(row.code);
         if(row.grandeur in fields)throw Error('Doublon branche/année');
-        const expected={heures_travaillees_total:'MILLIONS_HEURES',emploi_total_etp:'MILLIERS'}[row.grandeur]||'MEUR';
+        const expected={heures_travaillees_total:'millions_heures',emploi_total_etp:'milliers_personnes'}[row.grandeur]||'MEUR';
         if(row.unite!==expected)throw Error('Unité inattendue : '+row.grandeur);
         fields[row.grandeur]=C.numeric(row.valeur);
       }
