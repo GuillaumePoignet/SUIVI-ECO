@@ -28,7 +28,7 @@ pageRubrique({
     smic:'ECO/series/M4_SMIC_MENSUEL.csv',
     axesCoicop:'ECO/series/M4_FONCTIONS_COICOP.csv',
     axesPcs:'ECO/series/M4_PCS.csv',
-    compte:'ECO/series/M4_COMPTE_MENAGES_1949-2024.csv',
+    compte:'ECO/series/M4_COMPTE_MENAGES.csv',
     conso:'ECO/series/M4_CONSO_MENAGES_COICOP_1949-2025.csv',
     niveau:'ECO/series/M4_NIVEAU_VIE_1975-2024.csv',
     niveauPcs:'ECO/series/M4_NIVEAU_VIE_PCS_1996-2024.csv',
@@ -43,7 +43,7 @@ pageRubrique({
       {fichier:'compte',motif:'epargne',et:'Épargne brute'},
       {fichier:'niveau',motif:'niveau_vie_median',et:'Niveau de vie médian'}
     ]},
-    {type:'multi',fichier:'compte',champ:'grandeur',debut:1949,uniteY:'en milliards d’euros courants',valeurs:['revenu_disponible_brut','depense_consommation_finale','epargne_brute'],libelles:{revenu_disponible_brut:'Revenu disponible brut',depense_consommation_finale:'Dépense de consommation',epargne_brute:'Épargne brute'},titre:'Revenu, consommation et épargne des ménages, 1949-2024',quoi:'Les trois grandeurs du compte qui se lisent ensemble : ce que les ménages ont pour vivre, ce qu’ils dépensent et ce qu’ils mettent de côté. Prix courants.'},
+    {type:'multi',fichier:'compte',champ:'grandeur',debut:1949,uniteY:'en milliards d’euros courants',valeurs:['revenu_disponible_brut','depense_consommation_finale','epargne_brute'],libelles:{revenu_disponible_brut:'Revenu disponible brut',depense_consommation_finale:'Dépense de consommation',epargne_brute:'Épargne brute'},titre:'Revenu, consommation et épargne des ménages, depuis 1949',quoi:'Les trois grandeurs du compte qui se lisent ensemble : ce que les ménages ont pour vivre, ce qu’ils dépensent et ce qu’ils mettent de côté. Prix courants.'},
     {type:'multi',fichier:'confiance',champ:'grandeur',debut:2000,uniteY:'100 = moyenne de longue période',valeurs:['confiance_menages','climat_epargne'],libelles:{confiance_menages:'Confiance des ménages',climat_epargne:'Envie d’épargner'},titre:'Confiance des ménages et envie d’épargner, depuis 2000',quoi:'L’enquête mensuelle de l’INSEE : quand la confiance baisse et que l’envie d’épargner monte, les ménages se préparent à dépenser moins.'},
     {type:'multi',fichier:'smic',champ:'grandeur',debut:2005,fixe:{code:'FR'},uniteY:'en euros par mois',valeurs:['smic_mensuel_brut_35h','smic_mensuel_net_35h'],libelles:{smic_mensuel_brut_35h:'SMIC mensuel brut',smic_mensuel_net_35h:'SMIC mensuel net'},titre:'Le SMIC mensuel, brut et net, depuis 2005',quoi:'Pour 35 heures par semaine. Le net s’entend après CSG et CRDS. Montants en euros de chaque date, non corrigés des prix.'},
     {type:'multi',fichier:'pa',champ:'grandeur',debut:1990,uniteY:'évolution sur un an, en %',valeurs:['evol_pouvoir_achat','evol_pouvoir_achat_par_uc','evol_pouvoir_achat_arbitrable_par_uc'],libelles:{evol_pouvoir_achat:'Pouvoir d’achat de l’ensemble des ménages',evol_pouvoir_achat_par_uc:'Par unité de consommation',evol_pouvoir_achat_arbitrable_par_uc:'Par unité de consommation, une fois payées les dépenses pré-engagées'},titre:'Le pouvoir d’achat, au niveau de chacun et une fois payées les dépenses contraintes, depuis 1990',quoi:'Le pouvoir d’achat de l’ensemble des ménages grossit avec la population ; rapporté à l’unité de consommation, il se rapproche de ce que vit un ménage. En 2025, il recule de 0,7 % par unité de consommation, après +2,2 % en 2024 ; une fois payés le logement, l’énergie, les abonnements et les assurances, le recul est de 1,4 %. Source : INSEE, comptes de la Nation 2025.'},
