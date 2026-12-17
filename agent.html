@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20261214k">
+<link rel="stylesheet" href="assets/commun.css?v=20261217a">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
 <script src="assets/commun.js?v=20261215e"></script>
-<script src="assets/ui.js?v=20261215d"></script>
+<script src="assets/ui.js?v=20261217a"></script>
 <script>
 pageRubrique({
  "id": "agent",
@@ -29,6 +29,10 @@ pageRubrique({
     [
      "Ce qu’il lit",
      "Le catalogue du dépôt, puis les fichiers de séries, les notes, les études et le plan, à sa demande, avec ta clé GitHub. La liste des fichiers lus s’affiche sous chaque réponse."
+    ],
+    [
+     "Ce qu’il calcule",
+     "Les rapports, parts, évolutions et comparaisons entre fichiers : il les calcule dans ce navigateur avec le moteur DuckDB, sur les fichiers du dépôt lus à l’instant (les mêmes données que la base), et montre la requête sous la réponse. Le moteur se télécharge au premier calcul depuis jsdelivr, un service de diffusion qui voit l’adresse du navigateur ; quelques secondes la première fois."
     ],
     [
      "Ce qu’il s’interdit",
@@ -47,6 +51,6 @@ pageRubrique({
  ]
 });
 </script>
-<script src="assets/agent.js?v=20261213f"></script>
+<script src="assets/agent.js?v=20261217a"></script>
 </body>
 </html>
