@@ -286,3 +286,7 @@ details.explic[open] summary{padding-bottom:2px}
 .sommaire li{margin:3px 0;break-inside:avoid}
 .sommaire a{color:inherit}
 @media (max-width:720px){.sommaire ol{columns:1}}
+/* Telecharger en tableur (audit du 17/12/2026) */
+.telech{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:12px 2px 0;font-size:12.5px;color:var(--muet)}
+.telech span{font-weight:600}
+.telech .lienbtn{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:var(--texte)}

@@ -43,6 +43,46 @@ function etiquetteFin(svg,x,y,txt,couleur){
 }
 
 /* ---------- composant courbe (svg + infobulle + curseur) ---------- */
+/* ---------- telecharger (audit du 17/12/2026) ----------
+   Chaque panneau donne ses donnees en tableur : le graphique tel qu'affiche, et
+   le fichier source du depot avec son en-tete (source, millesime, controles).
+   Separateur point-virgule et virgule decimale : le tableur francais l'ouvre
+   tel quel. */
+function champTableur(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function nombreTableur(v){return (typeof v==='number'&&isFinite(v))?String(+v.toPrecision(12)).replace('.',','):'';}
+function nomTableur(t){return (String(t||'donnees').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,70)||'donnees')+'.csv';}
+function telechargerTexte(nom,texte){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+texte],{type:'text/csv;charset=utf-8'}));
+  a.download=nom;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+}
+function lienTelecharger(sec,lib,titre,fn){
+  if(!sec)return;
+  let bar=sec.querySelector(':scope > .corps > .telech, :scope > .telech');
+  if(!bar){bar=document.createElement('p');bar.className='telech';bar.innerHTML='<span>Télécharger en tableur :</span>';(sec.querySelector(':scope > .corps')||sec).appendChild(bar);}
+  const b=document.createElement('button');b.type='button';b.className='lienbtn';b.textContent=lib;b.title=titre||'';
+  b.addEventListener('click',fn);bar.appendChild(b);
+}
+/* Les lignes de l'en-tete qui disent d'ou vient le fichier : source, extraction, actualisation. */
+function lignesSource(txt){
+  const L=String(txt||'').split(/\r?\n/).filter(l=>l.startsWith('#'));
+  const out=[];let dans=false;
+  for(const l of L){
+    if(/^#\s*(SOURCE|Source|ACTUALISE|REVISION|Idbanks|Fichiers)/.test(l)){dans=true;out.push(l);continue;}
+    if(dans&&/^#\s{2,}/.test(l)){out.push(l);continue;}
+    dans=false;
+  }
+  return out.slice(0,14);
+}
+function titrePanneau(sec){const h=sec&&sec.querySelector('h2, summary .lib');return h?h.textContent.trim():'';}
+function enteteTableur(sec,lignes){
+  const t=['# '+champTableur(titrePanneau(sec))].concat(lignes.filter(Boolean).map(l=>'# '+champTableur(l)));
+  for(const s of (sec&&sec._sources)||[])t.push(champTableur(s));
+  t.push('# Exporté du site SUIVI-ECO le '+new Date().toLocaleDateString('fr-FR')+' (dépôt DEPOT-AGENT-ECO)');
+  return t.join('\n')+'\n\n';
+}
+
 function composantCourbe(host){
   const bloc=document.createElement('div');
   bloc.innerHTML='<div class="chartbox"><svg viewBox="0 0 1000 400" role="img"></svg><div class="tip" hidden></div></div>'+
@@ -51,6 +91,11 @@ function composantCourbe(host){
     '<span class="exp-an"></span></div></div>'+
     '<p class="metaC"></p>';
   host.appendChild(bloc);
+  lienTelecharger(host.closest('.panneau'),'ce graphique','Les valeurs affichées, période par période',function(){
+    const sec=bloc.closest('.panneau');
+    const corps=['periode;valeur'].concat(pts.map(p=>champTableur(p.t)+';'+nombreTableur(p.v))).join('\n');
+    telechargerTexte(nomTableur(titrePanneau(sec)+' '+(ctx.lib||'')),enteteTableur(sec,['Sélection : '+(ctx.lib||''),'Unité : '+(ctx.u||''),ctx.meta||''])+corps+'\n');
+  });
   const box=bloc.querySelector('.chartbox'),svg=box.querySelector('svg'),tip=box.querySelector('.tip');
   const slider=bloc.querySelector('input'),expAn=bloc.querySelector('.exp-an'),meta=bloc.querySelector('.metaC');
   const expVal={innerHTML:'',textContent:''};
@@ -537,9 +582,44 @@ function pageRubrique(config){
     }catch(err){heureGravure=null;}
     heureLecture=new Date();echecLecture=false;
   }
+  /* Les fichiers qu'un panneau lit : les cles « fichier » de sa configuration (et
+     celles du panneau de partage de la valeur : comptes, capital, emploi). */
+  function fichiersDe(cfg,acc){
+    acc=acc||[];
+    if(Array.isArray(cfg)){cfg.forEach(x=>fichiersDe(x,acc));return acc;}
+    if(cfg&&typeof cfg==='object')for(const k in cfg){
+      const v=cfg[k];
+      if(/^(fichier|comptes|capital|emploi)$/.test(k)&&typeof v==='string'&&D[v]&&/\.csv$/.test(D[v].chemin)&&acc.indexOf(v)<0)acc.push(v);
+      else if(v&&typeof v==='object')fichiersDe(v,acc);
+    }
+    return acc;
+  }
+  function brancherTelechargement(sec,cfg){
+    const cles=fichiersDe(cfg);
+    if(!cles.length)return;
+    sec._sources=[];
+    cles.forEach(function(k){
+      const F=D[k],nom=String(F.chemin).split('/').pop();
+      sec._sources.push('# Fichier : '+F.chemin);
+      lignesSource(F.txt).forEach(l=>sec._sources.push(champTableur(l)));
+      lienTelecharger(sec,'fichier source '+nom.replace(/\.csv$/,''),'Le fichier complet du dépôt, avec son en-tête : source, millésime, contrôles',function(){
+        const L=String(F.txt).replace(/^\ufeff/,'').split(/\r?\n/);
+        let iV=-1,vu=false;
+        const out=L.map(function(l){
+          if(!l||l.startsWith('#'))return l;
+          const c=l.split(';');
+          if(!vu){vu=true;iV=c.indexOf('valeur');return l;}
+          if(iV>=0&&c[iV]!==undefined&&/^-?\d+(\.\d+)?(e-?\d+)?$/i.test(c[iV]))c[iV]=c[iV].replace('.',',');
+          return c.join(';');
+        });
+        telechargerTexte(nom,out.join('\n'));
+      });
+    });
+  }
   function rendre(){
     const zone=$('zone');zone.innerHTML='';
     for(const p of config.panneaux){
+      const avant=zone.children.length;
       if(p.type==='cartes')pCartes(zone,p,D);
       else if(p.type==='classement')pClassement(zone,p,D);
       else if(p.type==='explorer')pExplorer(zone,p,D);
@@ -551,6 +631,7 @@ function pageRubrique(config){
       else if(p.type==='colonne')pColonne(zone,p,D);
       else if(p.type==='multi')pMulti(zone,p,D);
       else if(p.type==='partage'&&typeof pPartage==='function')pPartage(zone,p,D);
+      if(p.type!=='texte')for(let i=avant;i<zone.children.length;i++)brancherTelechargement(zone.children[i],p);
     }
     sommaire(zone);
     rendreSources(config,D);
@@ -750,6 +831,16 @@ function pMulti(zone,cfg,D){
     '<input type="range" min="0" max="0" value="0" step="1"><span class="exp-an"></span></div>';
   sh.corps.appendChild(zoneC);
   const leg=document.createElement('div');leg.className='legende';sh.corps.appendChild(leg);
+  lienTelecharger(sh.sec,'ce graphique','Les courbes affichées, période par période, une colonne par courbe',function(){
+    const series=toutes.filter(t=>actives[t.cle]);
+    const vus={},ordre=[];
+    for(const se of series)for(const p of se.pts){if(cfg.debut&&p.x<cfg.debut)continue;if(!(p.t in vus)){vus[p.t]=p.x;ordre.push(p.t);}}
+    ordre.sort((a,b)=>vus[a]-vus[b]);
+    const idx=series.map(se=>{const m={};se.pts.forEach(p=>{m[p.t]=p.v;});return m;});
+    const corps=[['periode'].concat(series.map(se=>champTableur(se.lib))).join(';')]
+      .concat(ordre.map(t=>[champTableur(t)].concat(idx.map(m=>nombreTableur(m[t]))).join(';'))).join('\n');
+    telechargerTexte(nomTableur(cfg.titre),enteteTableur(sh.sec,['Unité : '+(cfg.glissement?'hausse sur un an, en %':unite||''),cfg.cumul12?'Cumul sur douze mois':''])+corps+'\n');
+  });
   const curseur=zoneC.querySelector('input'),pastille=zoneC.querySelector('.exp-an'),cadre=zoneC.querySelector('.valSel');
   const svg=box.querySelector('svg'),tip=box.querySelector('.tip');
   const W=1000,H=400,gL=104,gR=24,gT=22,gB=34;
