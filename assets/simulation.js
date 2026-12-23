@@ -22,7 +22,7 @@ const F={
  pib:'ECO/series/M1_PIB_FRANCE_1949-2025.csv',
  detenteurs:'ECO/series/M7_DETTE_DETENTEURS_1995-2025.csv',
  taux:'ECO/series/M8_TAUX_SOUVERAINS_MENSUEL.csv',
- placements:'ECO/series/M7_PLACEMENTS_MENAGES_TRIM_1996-2026.csv',
+ placements:'ECO/series/M7_PLACEMENTS_MENAGES_TRIM.csv',
  menages:'ECO/series/M4_COMPTE_MENAGES.csv'
 };
 /* Groupes d'actifs et produits qui les composent (lecture de la colonne
