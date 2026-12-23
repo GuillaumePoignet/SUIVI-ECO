@@ -8,22 +8,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/commun.css?v=20261217a">
+<link rel="stylesheet" href="assets/commun.css?v=20261220a">
 </head>
 <body>
 <noscript>Cette page a besoin de JavaScript pour lire le d&eacute;p&ocirc;t.</noscript>
 <script src="assets/commun.js?v=20261215e"></script>
-<script src="assets/ui.js?v=20261217a"></script>
+<script src="assets/ui.js?v=20261220a"></script>
 <script src="assets/carte.js?v=20261213c"></script>
 <script src="assets/tableau.js?v=20261214k"></script>
+<script src="assets/dependances.js?v=20261220a"></script>
 <script src="assets/fonds/monde.js?v=20261213c"></script>
 <script>
 pageRubrique({
   id:'dependances',
   titre:'Dépendances stratégiques',
-  sous:'De quoi la France dépend, auprès de qui, et ce qui se substitue — les huit briques du chantier géopolitique, telles qu’elles sont gravées au dépôt.',
+  sous:'De quoi la France dépend vraiment, à quel point, et qui pourrait la fournir autrement : les dix dépendances qui comptent, puis une fiche par famille. Les tableaux détaillés, repliés en bas, permettent de tout vérifier.',
   fichiers:{
     axesPays:'ECO/series/M5_PAYS.csv',
+    paysFr:'ECO/series/M5_CORRESPONDANCE_ISO.csv',
     bord:'ECO/series/M8_TABLEAU_BORD_DEPENDANCES_2024.csv',
     synthese:'ECO/series/M8_SYNTHESE_DEPENDANCES_2024.csv',
     familles:'ECO/series/M8_DEPENDANCES_FAMILLES_2024.csv',
@@ -39,52 +41,56 @@ pageRubrique({
     miniere:'ECO/series/M8_PRODUCTION_MINIERE_2024.csv',
     douaneHs6:'ECO/series/M8_DROITS_DOUANE_HS6_2023.csv',
     douanePays:'ECO/series/M8_DROITS_DOUANE_1988-2022.csv',
-    note:'ECO/notes/2026-08-04_DEPENDANCES.md'
+    note:'ECO/notes/2026-12-23_DEPENDANCES.md'
   },
   axes:{familles:{code2:'axesPays'},miroir:{code2:'axesPays'},offre:{code2:'axesPays'},douanePays:'axesPays'},
   panneaux:[
-    {type:'texte',titre:'Définitions : mesurer une dépendance',chapeau:'Le tableau de bord croise plusieurs façons de mesurer une dépendance ; aucune ne suffit seule, et la plus grosse importation n’est pas la plus fragile.',definitions:[['Famille stratégique','Un groupe de produits que l’étude fondatrice du dépôt juge indispensables au fonctionnement du pays : semi-conducteurs, batteries, cellules photovoltaïques, aimants permanents, énergie, engrais, et d’autres.'],['Concentration de l’offre mondiale','Le nombre de pays qui font 80 % des exportations mondiales du produit, et la part du premier exportateur. Moins ils sont nombreux, plus l’offre est fragile.'],['Couverture des alternatives','Si le premier fournisseur de la France disparaissait, la part de son besoin que couvriraient tous les autres exportateurs mondiaux réunis.'],['Poids chez le fournisseur','Ce que la France représente dans les ventes de son fournisseur. Un petit client est le premier à manquer en cas de pénurie.'],['Exposition aux détroits','La part des importations qui passe par Malacca ou par Ormuz, deux passages maritimes dont la fermeture couperait une route.'],['Criticité d’usage','Le nombre de branches de l’économie française qui achètent le produit : plus il sert partout, plus une rupture se propage.']]},
-    {type:'tableau',fichier:'bord',titre:'Tableau de bord : 47 familles stratégiques, 2024',
+    {type:'dependances',titre:'Les dix dépendances qui comptent',
+     quoi:'Les familles stratégiques qui cumulent le plus de signaux de fragilité : un fournisseur dominant hors Union, une offre mondiale tenue par très peu de pays, peu d’alternatives, un détroit sur la route, une France petite cliente. La règle est affichée et se règle sous la liste.'},
+    {type:'ficheFamille',titre:'Fiche d’une famille stratégique',
+     quoi:'Tout ce que le dépôt sait d’une famille : qui la fournit, qui d’autre pourrait, par où elle passe, ce que pèse la France chez ses fournisseurs, les droits de douane et les mesures de l’Union. Choisis une famille, ou clique « Voir la fiche » dans la liste.'},
+    {type:'texte',replie:true,titre:'Définitions : mesurer une dépendance',chapeau:'Le tableau de bord croise plusieurs façons de mesurer une dépendance ; aucune ne suffit seule, et la plus grosse importation n’est pas la plus fragile.',definitions:[['Famille stratégique','Un groupe de produits que l’étude fondatrice du dépôt juge indispensables au fonctionnement du pays : semi-conducteurs, batteries, cellules photovoltaïques, aimants permanents, énergie, engrais, et d’autres.'],['Concentration de l’offre mondiale','Le nombre de pays qui font 80 % des exportations mondiales du produit, et la part du premier exportateur. Moins ils sont nombreux, plus l’offre est fragile.'],['Couverture des alternatives','Si le premier fournisseur de la France disparaissait, la part de son besoin que couvriraient tous les autres exportateurs mondiaux réunis.'],['Poids chez le fournisseur','Ce que la France représente dans les ventes de son fournisseur. Un petit client est le premier à manquer en cas de pénurie.'],['Exposition aux détroits','La part des importations qui passe par Malacca ou par Ormuz, deux passages maritimes dont la fermeture couperait une route.'],['Criticité d’usage','Le nombre de branches de l’économie française qui achètent le produit : plus il sert partout, plus une rupture se propage.']]},
+    {type:'tableau',replie:true,fichier:'bord',titre:'Tableau de bord : 47 familles stratégiques, 2024',
      quoi:'Une ligne par famille stratégique, les critères en regard et les alertes déclenchées par des seuils explicites. Clique une colonne pour trier : c’est le seul endroit du dépôt où un jugement est encodé, et les valeurs brutes figurent à côté pour qu’on puisse le refaire autrement.'},
-    {type:'tableau',fichier:'synthese',titre:'Synthèse par famille : fournisseur, valeur, droit de douane',
+    {type:'tableau',replie:true,fichier:'synthese',colonnes:['famille','valeur_importee_EUR','premier_fournisseur','part_pct','premier_hors_ue','part_hors_ue_pct','droit_douane_moyen_pct'],titre:'Synthèse par famille : fournisseur, valeur, droit de douane',
      quoi:'Pour chaque famille : la valeur importée, le premier fournisseur, le premier hors Union européenne, le droit de douane moyen et le régime européen visant ce fournisseur s’il en existe un.'},
-    {type:'tableau',fichier:'substitution',titre:'Substituabilité : concentration de l’offre mondiale, 2024',
+    {type:'tableau',replie:true,fichier:'substitution',titre:'Substituabilité : concentration de l’offre mondiale, 2024',
      quoi:'Part du premier exportateur mondial, nombre de pays nécessaires pour couvrir 80 % du marché, et couverture des alternatives rapportée au besoin français.'},
-    {type:'tableau',fichier:'maritime',titre:'Exposition aux détroits de Malacca et d’Ormuz, 2024',
+    {type:'tableau',replie:true,fichier:'maritime',titre:'Exposition aux détroits de Malacca et d’Ormuz, 2024',
      quoi:'La part de chaque famille qui transite par Malacca ou par Ormuz. Ce n’est pas une mesure mais une déduction géographique : aucune source ne publie la route d’une cargaison.'},
-    {type:'tableau',fichier:'criticite',titre:'Criticité d’usage : nombre de branches utilisatrices, 2023',
+    {type:'tableau',replie:true,fichier:'criticite',titre:'Criticité d’usage : nombre de branches utilisatrices, 2023',
      quoi:'Combien de branches achètent chaque produit, et si son usage est dispersé ou concentré : un produit peut arrêter plusieurs chaînes à la fois.'},
-    {type:'classement',fichier:'familles',prefMotif:'importations',rang:'code2',defaut:{code:'Semi-conducteurs'},
+    {type:'classement',replie:true,fichier:'familles',prefMotif:'importations',rang:'code2',defaut:{code:'Semi-conducteurs'},
      titre:'Pays fournisseurs d’une famille stratégique, 2024',
      quoi:'Choisis une famille : ses pays fournisseurs classés par valeur importée par la France en 2024, avec la part de chacun. Le total par famille se lit dans le tableau de bord, plus haut.'},
-    {type:'carte',fichier:'familles',fond:'FOND_MONDE',cle:'a2',geo:'code2',prefMotif:'importations',defaut:{code:'Semi-conducteurs'},
+    {type:'carte',replie:true,fichier:'familles',fond:'FOND_MONDE',cle:'a2',geo:'code2',prefMotif:'importations',defaut:{code:'Semi-conducteurs'},
      titre:'Pays fournisseurs par famille, 2024',
      quoi:'Choisis une famille : la carte montre les pays fournisseurs et ce qu’ils pèsent.'},
-    {type:'classement',fichier:'offre',prefMotif:'',rang:'code2',
+    {type:'classement',replie:true,fichier:'offre',prefMotif:'',rang:'code2',
      titre:'Parts mondiales d’exportation par produit, 2023',
      quoi:'Choisis un produit à six chiffres : ses trente premiers exportateurs mondiaux en 2023, en dollars, avec la part de chacun.'},
-    {type:'classement',fichier:'miroir',prefMotif:'vers_client',rang:'code2',
+    {type:'classement',replie:true,fichier:'miroir',prefMotif:'vers_client',rang:'code2',
      titre:'Poids de la France chez ses fournisseurs, 2023',
      quoi:'Choisis un fournisseur et un produit : ses clients classés par ce qu’il leur vend, et la place de la France parmi eux, vue depuis les déclarations de l’exportateur.'},
-    {type:'classement',fichier:'miniere',prefMotif:'',rang:'code2',
+    {type:'classement',replie:true,fichier:'miniere',prefMotif:'',rang:'code2',
      titre:'Production minière mondiale par matière, 2024',
      quoi:'Choisis une matière : les pays producteurs classés en 2024. Les unités diffèrent d’une matière à l’autre : ne jamais comparer deux matières.'},
-    {type:'explorer',fichier:'douaneHs6',prefMotif:'',
+    {type:'explorer',replie:true,fichier:'douaneHs6',prefMotif:'',
      titre:'Droits de douane par produit à six chiffres, 2023',
      quoi:'Droits appliqués par l’Union, les États-Unis et la Chine en 2023, produit à six chiffres.'},
-    {type:'explorer',fichier:'douanePays',prefMotif:'',
+    {type:'explorer',replie:true,fichier:'douanePays',prefMotif:'',
      titre:'Droits de douane moyens par pays, 1988-2022',
      quoi:'Droits moyens appliqués par 189 pays, de 1988 à 2022.'},
-    {type:'tableau',fichier:'routes',titre:'Grille des routes maritimes par pays',
+    {type:'tableau',replie:true,fichier:'routes',titre:'Grille des routes maritimes par pays',
      quoi:'La grille qui rattache chaque pays fournisseur au passage maritime qu’il emprunte pour livrer l’Europe.'},
-    {type:'tableau',fichier:'sanctions',titre:'Régimes de sanctions de l’Union européenne',
-     quoi:'Les 55 régimes de mesures restrictives appliqués par l’Union, avec le pays visé, l’autorité et les familles de mesures. Un pays présent ici n’est pas forcément sanctionné : lis l’intitulé.'},
-    {type:'tableau',fichier:'numeriques',titre:'Dépendances numériques : repères cités',
+    {type:'tableau',replie:true,fichier:'sanctions',titre:'Régimes de sanctions de l’Union européenne',colonnes:['pays','nature','intitule_fr','autorite','derniere_modification','intitule','mesures'],entetes:{intitule_fr:'Intitulé (traduction)',intitule:'Intitulé officiel',nature:'Ce qu’il touche'},
+     quoi:'Les 55 régimes de mesures restrictives appliqués par l’Union. La colonne « ce qu’il touche » les classe : seuls ceux qui restreignent des biens peuvent gêner un approvisionnement ; le régime des États-Unis est une protection de l’Union, pas une sanction. L’intitulé officiel fait foi.'},
+    {type:'tableau',replie:true,fichier:'numeriques',titre:'Dépendances numériques : repères cités',
      quoi:'Des repères cités, chacun avec sa source, son millésime et son périmètre. Le dépôt n’a calculé aucun de ces chiffres.'},
-    {type:'tableau',fichier:'horsDouane',titre:'Dépendances hors douane : fret, assurance, paiements, brevets',
+    {type:'tableau',replie:true,fichier:'horsDouane',titre:'Dépendances hors douane : fret, assurance, paiements, brevets',
      quoi:'Fret, assurance maritime, paiements, brevets : ce qu’aucune statistique douanière ne montrera jamais.'},
-    {type:'document',fichier:'note',titre:'Note de synthèse du 4 août 2026',lien:'Lire la note du 4 août 2026 sur les dépendances',
-     quoi:'Ce que les huit briques donnent une fois croisées, avec ce qu’elles ne disent pas.'}
+    {type:'document',replie:true,fichier:'note',titre:'Note de synthèse du 23 décembre 2026',lien:'Lire la note du 23 décembre 2026 sur les dépendances',
+     quoi:'Ce que dit le classement, famille par famille, et ce que les données ne disent pas. La note du 4 août 2026 reste au dépôt.'}
   ],
   reserves:[
     'Les repères numériques et hors douane ne sont pas des séries : ce sont des chiffres cités d’autres producteurs, qui ne s’additionnent pas, ne se rapportent pas les uns aux autres et ne se prolongent pas.',
