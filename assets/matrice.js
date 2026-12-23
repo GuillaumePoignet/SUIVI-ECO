@@ -210,6 +210,8 @@ function installer(M){
  vue.onchange=()=>{rendre();};cherche.oninput=rendre;seuil.onchange=()=>{rendre();dessinerCarte();if(courant)montrer(courant,true);};
  ancre.parentNode.insertBefore(sec,ancre);
  rendre();dessinerCarte();
+ /* Lien profond (20/12/2026) : commerce.html#pays=CN ouvre la fiche du pays, depuis la page Dependances. */
+ const lp=/[#&]pays=([A-Z]{2})\b/.exec(location.hash);if(lp&&M.V[lp[1]])montrer(lp[1]);
 }
 
 async function demarrer(){

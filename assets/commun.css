@@ -290,3 +290,20 @@ details.explic[open] summary{padding-bottom:2px}
 .telech{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:12px 2px 0;font-size:12.5px;color:var(--muet)}
 .telech span{font-weight:600}
 .telech .lienbtn{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:var(--texte)}
+/* Page Dependances (refonte du 20/12/2026) */
+.depListe{margin:6px 0 0;padding-left:1.4em}
+.depItem{padding:12px 0;border-bottom:1px solid var(--ligne2)}
+.depTete{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.depTete strong{font-size:16px;color:var(--encre)}
+.depMontant{font-variant-numeric:tabular-nums;color:var(--muet);font-size:13px}
+.depTete .lienbtn{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:13px}
+.depTexte{margin:6px 0 0;max-width:80ch;line-height:1.55}
+.depRegle{margin-top:14px}
+.depGrille{display:grid;gap:8px;margin-top:8px}
+.depLigne{font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.depSeuil{width:5.5em;padding:4px 6px;border:1px solid var(--ligne);border-radius:6px;font:inherit}
+.depFiche{margin-top:6px}
+.depBloc{margin-top:18px}
+.depBloc .simTab td,.depBloc .simTab th{padding:6px 10px;white-space:normal;text-align:left}
+@media (max-width:720px){.depTete strong{font-size:15px}}
+

@@ -616,6 +616,16 @@ function pageRubrique(config){
       });
     });
   }
+  /* Un panneau replie (cfg.replie, 20/12/2026) : son titre reste visible, son
+     contenu s'ouvre au clic. Pour les donnees detaillees qui fondent une synthese. */
+  function replier(sec){
+    if(!sec||sec.tagName==='DETAILS')return;
+    const d=document.createElement('details');d.className=sec.className+' explic replie';
+    const s=document.createElement('summary');s.innerHTML='<span class="lib">'+ech(titrePanneau(sec))+'</span>';d.appendChild(s);
+    const h=sec.querySelector(':scope > .pan-tete h2');if(h)h.remove();
+    while(sec.firstChild)d.appendChild(sec.firstChild);
+    d._sources=sec._sources;sec.replaceWith(d);
+  }
   function rendre(){
     const zone=$('zone');zone.innerHTML='';
     for(const p of config.panneaux){
@@ -631,7 +641,10 @@ function pageRubrique(config){
       else if(p.type==='colonne')pColonne(zone,p,D);
       else if(p.type==='multi')pMulti(zone,p,D);
       else if(p.type==='partage'&&typeof pPartage==='function')pPartage(zone,p,D);
+      else if(p.type==='dependances'&&typeof pDependances==='function')pDependances(zone,p,D);
+      else if(p.type==='ficheFamille'&&typeof pFicheFamille==='function')pFicheFamille(zone,p,D);
       if(p.type!=='texte')for(let i=avant;i<zone.children.length;i++)brancherTelechargement(zone.children[i],p);
+      if(p.replie)for(let i=avant;i<zone.children.length;i++)replier(zone.children[i]);
     }
     sommaire(zone);
     rendreSources(config,D);
